@@ -1,0 +1,144 @@
+ARTÇI: Deprem ve Sonrası — kullanılan hazır model ve dokuların kaynakları
+========================================================================
+
+1) POLY HAVEN (polyhaven.com) — lisans: CC0 (serbest kullanım, kredi zorunlu değil)
+
+Model_OgrenciSirasi
+    "School Desk 01" — Ethan Place — https://polyhaven.com/a/SchoolDesk_01
+Model_Sandalye
+    "School Chair 01" — Ethan Place — https://polyhaven.com/a/SchoolChair_01
+Model_EvSandalyesi
+    "Dining Chair 02" — James Ray Cock — https://polyhaven.com/a/dining_chair_02
+Model_OgretmenMasasi
+    "Metal Office Desk" — Ulan Cabanilla — https://polyhaven.com/a/metal_office_desk
+Model_Dolap
+    "Drawer Cabinet" — Ulan Cabanilla — https://polyhaven.com/a/drawer_cabinet
+Model_Kitaplik, Model_AlcakKitaplik
+    "Wooden Bookshelf Worn" — Ulan Cabanilla — https://polyhaven.com/a/wooden_bookshelf_worn
+Model_Kitaplar (kitaplıklardaki kitaplar)
+    "Book Encyclopedia Set 01" — John Malcolm — https://polyhaven.com/a/book_encyclopedia_set_01
+Model_YemekMasasi
+    "Dining Table" — Aron Łyczek — https://polyhaven.com/a/dining_table
+Model_CalismaMasasi
+    "Wooden Table 02" — Serhii Khromov — https://polyhaven.com/a/wooden_table_02
+Model_Komodin
+    "Side Table 01" — James Ray Cock — https://polyhaven.com/a/side_table_01
+Model_TvUnitesi
+    "Modern Wooden Cabinet" — Patrik Pangerl — https://polyhaven.com/a/modern_wooden_cabinet
+Model_Avize
+    "Modern Ceiling Lamp 01" — James Ray Cock — https://polyhaven.com/a/modern_ceiling_lamp_01
+Model_MasaLambasi
+    "Desk Lamp Arm 01" — Yann Kervran, Kuutti Siitonen — https://polyhaven.com/a/desk_lamp_arm_01
+Model_Saksi
+    "Potted Plant 02" — Rico Cilliers — https://polyhaven.com/a/potted_plant_02
+Model_Koli
+    "Cardboard Box 01" — Rahul Chaudhary — https://polyhaven.com/a/cardboard_box_01
+Model_DuvarSaati
+    "Wall Clock" — PierreB3D — https://polyhaven.com/a/wall_clock
+Model_YanginAlarmi
+    "Fire Alarm" — Slinc — https://polyhaven.com/a/fire_alarm
+Model_ElFeneri
+    "Small Plastic Torch" — Abiyyu Panggalih (Abiyyu_xyz) — https://polyhaven.com/a/small_plastic_torch
+Model_TekerlekliSandalye
+    "Wheelchair 01" — Garreth Dean — https://polyhaven.com/a/wheelchair_01
+Model_SokakLambasi
+    "Street Lamp 01" — Josh Dean — https://polyhaven.com/a/street_lamp_01
+Model_Boru
+    "Modular Industrial Pipes 01" — Jorge Camacho — https://polyhaven.com/a/modular_industrial_pipes_01
+Model_Levye (demir çubuk)
+    "Crowbar 01" — Alexander Otterbeck — https://polyhaven.com/a/crowbar_01
+Doku_Parke
+    "Herringbone Parquet" — Jenelle van Heerden, Sergej Majboroda — https://polyhaven.com/a/herringbone_parquet
+Doku_Fayans
+    "Interior Tiles" — Charlotte Baglioni — https://polyhaven.com/a/interior_tiles
+Doku_Siva
+    "Plastered Wall" — Amal Kumar — https://polyhaven.com/a/plastered_wall
+Doku_DuvarFayansi
+    "Floor Tiles 08" — Rob Tuytel — https://polyhaven.com/a/floor_tiles_08
+Doku_Beton
+    "Concrete Wall 003" — Dimitrios Savva, Rico Cilliers — https://polyhaven.com/a/concrete_wall_003
+Doku_Cim
+    "Leafy Grass" — Charlotte Baglioni — https://polyhaven.com/a/leafy_grass
+Doku_Asfalt
+    "Asphalt 02" — Rob Tuytel — https://polyhaven.com/a/asphalt_02
+Doku_Kaldirim
+    "Concrete Pavement" — Charlotte Baglioni — https://polyhaven.com/a/concrete_pavement
+Doku_Ahsap
+    "Oak Veneer 01" — Jenelle van Heerden — https://polyhaven.com/a/oak_veneer_01
+Doku_Hali
+    "Dirty Carpet" — Rohit Seervi — https://polyhaven.com/a/dirty_carpet
+
+Yapılan değişiklikler: ağır modellerin üçgen sayısı azaltıldı, avizenin kablosu kısaltıldı,
+alçak kitaplık aynı kitaplığın raf sayısı azaltılarak yapıldı, dokular URP maskesine çevrildi,
+sıva, halı, çim ve duvar fayansı dokularının rengi düzeltildi.
+
+2) SKETCHFAB (sketchfab.com) — lisans: CC-BY 4.0 (CC Attribution), Model_CopKutusu: Free Standard
+
+Model_YaziTahtasi
+    "Chalkboard" — hellfa — CC-BY 4.0 — https://sketchfab.com/3d-models/84c2350e2e54442ea4b7066014759e97
+Model_TavanLambasi
+    "Fluorescent Light Fixtures" — Mark Peters — CC-BY 4.0 — https://sketchfab.com/3d-models/2a05034d61dc49bf81b33de44add7aa8
+Model_Projeksiyon
+    "Projector" — GokouFG — CC-BY 4.0 — https://sketchfab.com/3d-models/0f1c6b1fa0bd4d5bbe5ac10e9eee31de
+Model_SirtCantasi
+    "Small Black Backpack" — Jungle Jim — CC-BY 4.0 — https://sketchfab.com/3d-models/3f584ae6b16e45c8ae69081f4609d75a
+Model_CopKutusu
+    "Plastic round bin" — Sousinho — Free Standard — https://sketchfab.com/3d-models/cf7c9f627f344138a291a431c42beaae
+Model_Agac
+    "Petiolate oak tree" — Georgeous — CC-BY 4.0 — https://sketchfab.com/3d-models/748ebed1c5f244bb8f470c4ad5557431
+Model_OfisKapisi
+    "Office doors" — Sousinho — CC-BY 4.0 — https://sketchfab.com/3d-models/6515d00b831b461695d01591a5b732fd
+Model_OkulDolabi
+    "Locker" — andree — CC-BY 4.0 — https://sketchfab.com/3d-models/6ab96c76558f43a3b0e1442bc0065f68
+Model_AcilLamba
+    "Emergency Escape Light" — Gurazh — CC-BY 4.0 — https://sketchfab.com/3d-models/ffef66624e0840b489868628dda1736e
+Model_Koltuk
+    "Sofa" — Meerschaum Digital — CC-BY 4.0 — https://sketchfab.com/3d-models/959bc21f62964c068e441622e8d1103a
+Model_Televizyon
+    "Flat Screen Television" — HippoStance — CC-BY 4.0 — https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591
+Model_Buzdolabi
+    "Refrigerator Grey Polished Metal" — Glowbox 3D — CC-BY 4.0 — https://sketchfab.com/3d-models/2071bda681b642218b6829b82e4fd93b
+Model_MutfakTezgahi, Model_MutfakDolabi_Dar, Model_MutfakDolabi_Genis
+    "Small Kitchen with Oven" — AleixoAlonso — CC-BY 4.0 — https://sketchfab.com/3d-models/e783d6d64f8c453ab534bdde715b210d
+Model_Tava
+    "Old frying pan" — Qwert Models — CC-BY 4.0 — https://sketchfab.com/3d-models/a976c9fadff94869919f4210b887586f
+Model_Ayakkabi
+    "Worn Sneakers" — AntonCla — CC-BY 4.0 — https://sketchfab.com/3d-models/50c4880321f74c06a1253cf16867b6db
+Model_YanginSondurucu
+    "Fire Extinguisher" — Kantemir — CC-BY 4.0 — https://sketchfab.com/3d-models/7fbd47c7e423461b86d599d30f4dfb33
+Model_Kapi_Kanat, Model_Kapi_Kasa
+    "Interior Wood Doors Pack 1" — Hawtor Studio — CC-BY 4.0 — https://sketchfab.com/3d-models/32707dcfa6304f49bf99148d0211f5f7
+Model_Yatak
+    "Dark Modern Bed" — Ren Viro Store — CC-BY 4.0 — https://sketchfab.com/3d-models/d3aeb724e09c44af96ef09cd20885220
+Model_Gardirop
+    "Modern Wooden Wardrobe" — M4nT1Core — CC-BY 4.0 — https://sketchfab.com/3d-models/aff452c30e724283ae2c4f17297e0ef7
+Model_Asansor
+    "Modern Apartment Elevator" — cyclonicninja69 — CC-BY 4.0 — https://sketchfab.com/3d-models/176d932048b44ca0aeb3207ae92d8f41
+Model_YasliKadin
+    "Old Lady FBX" — silran666 — CC-BY 4.0 — https://sketchfab.com/3d-models/72bf09c435aa49aaa8ecf0e979051f12
+Model_Araba, Model_Araba2
+    "Renault Broadway" — ARDmation — CC-BY 4.0 — https://sketchfab.com/3d-models/6cb18fbc481742328e71a59ed5303e62
+Model_Telefon
+    "Apple iPhone 13 Pro Max" — DatSketch — CC-BY 4.0 — https://sketchfab.com/3d-models/4328dea00e47497dbeac73c556121bc9
+Model_Duduk
+    "Coach Whistle" — TiimB — CC-BY 4.0 — https://sketchfab.com/3d-models/3e953bfa5f52463197a6c9cdbaab97fe
+Model_Moloz
+    "A Pile Of Concrete Debris" — Alben Tan — CC-BY 4.0 — https://sketchfab.com/3d-models/194bec2429da4b74b3926ac981616da8
+
+Yapılan değişiklikler: bütün modeller gerçek dünya ölçüsüne (1 birim = 1 m) ve +Z ön yüzüne
+getirildi; ağır modellerde üçgen sayısı VR için azaltıldı; dokular URP/Lit maskesine çevrildi;
+yaşlı kadın modeli iskeletle tekerlekli sandalyeye oturtuldu; ofis kapısındaki yazılar silindi;
+mutfak dolapları, kapı kasası/kanadı ve ikinci araç rengi ayrı parçalara ayrıldı.
+
+3) ITCH.IO — ATEŞ EFEKTİ
+
+VFX_Fire_01_Medium (Assets/Models/Vefects_Ates/)
+    "Free Fire VFX Unity URP" — Vefects — https://vefects.itch.io/free-fire-vfx-unity-urp
+
+Yapılan değişiklikler: yalnızca parçacık, shader, doku ve materyal dosyaları eklendi;
+ısı dalgası (Distortion) ve parçacık ışıkları VR performansı için kaldırıldı.
+
+4) PROSEDÜREL PARÇALAR
+
+Model_BetonParca_1, Model_BetonParca_2, Model_BetonParca_3
+    Prosedürel kırık beton parçaları (Poly Haven "Concrete Wall 003" dokusuyla kaplandı).

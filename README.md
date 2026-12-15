@@ -336,9 +336,11 @@ OyunYoneticisi.Ornek.Ceza(50, "uyarı", "karne olayı", "AFAD önerisi");
 
 Hocanın geri bildirimi: **modeller low-poly olmasın, daha gerçekçi olsun.** Oyun mantığı aynen kalacak, sadece görüntü değişecek.
 
-**Sistem hazır:** `Assets/Models` klasörünün içine (alt klasör serbest, öneri: `Assets/Models/ARTCI/`) aşağıdaki isimlerle bir **prefab ya da FBX** koyun ve **ARTCI → 1** ile sahneleri yeniden kurun. Kurucu modeli bulur, yer tutucu kutunun boyutuna orantılı sığdırır, tabanını yere oturtur ve kutuyu gizler. Çarpışma kutuları ve oyun scriptleri kutuda kaldığı için **oyun mantığı hiç değişmez**. Model yoksa kutu görünür kalır, oyun bozulmaz.
+**Sistem hazır:** `Assets/Models` klasörünün içine (alt klasör serbest, öneri: `Assets/Models/ARTCI/`) aşağıdaki isimlerle bir **prefab ya da FBX** koyun ve **ARTCI → 1** ile sahneleri yeniden kurun. Kurucu modeli bulur, **gerçek ölçüsünü koruyarak** (1 birim = 1 m) kutunun yerine koyar, tabanını yere oturtur ve kutuyu gizler. Yalnızca birimi yanlış gelen (2,5 kattan fazla büyük ya da küçük) modeller kutuya sığdırılır ve Console'a uyarı yazılır. Çarpışma kutuları ve oyun scriptleri kutuda kaldığı için **oyun mantığı hiç değişmez**. Model yoksa kutu görünür kalır, oyun bozulmaz.
 
 **ARTCI → 6 - Model ve Doku Durumu** hangi modellerin bulunduğunu ve hangilerinin eksik olduğunu gösterir.
+
+**Hazır gelen modeller:** `Assets/Models/ARTCI/` içindedir. `Kaynak/` (OBJ, gerçek ölçüde), `Dokular_Model/` ve `modeller.json` elle değiştirilmez; **ARTCI → 7 - Model Prefablarini Hazirla** bunlardan `Malzemeler/` (URP/Lit) ve `Prefablar/` klasörlerini üretir. `Prefablar/` içinde elle yapılan değişiklikler bu menüde silinir. 3000 üçgenden büyük modellerde Unity'nin Mesh LOD özelliği açıktır (uzakta sadeleşir).
 
 ### Modellerin hazırlanma kuralları
 - **Kaynaklar:** Poly Haven (ücretsiz, gerçekçi), Sketchfab (ücretsiz ve indirilebilir olanlar), Unity Asset Store (ücretsiz paketler), Mixamo (karakter ve animasyon)
@@ -352,10 +354,10 @@ Hocanın geri bildirimi: **modeller low-poly olmasın, daha gerçekçi olsun.** 
 ### Model yuvaları (prefab adları)
 | Level | Prefab adları |
 |---|---|
-| Okul | `Model_OgrenciSirasi`, `Model_Sandalye`, `Model_OgretmenMasasi`, `Model_Dolap`, `Model_Kitaplik`, `Model_YaziTahtasi`, `Model_TavanLambasi`, `Model_Projeksiyon`, `Model_SirtCantasi`, `Model_CopKutusu`, `Model_Saksi`, `Model_Agac` |
-| Ev | `Model_YemekMasasi`, `Model_CalismaMasasi`, `Model_Koltuk`, `Model_Televizyon`, `Model_Buzdolabi`, `Model_MutfakTezgahi`, `Model_Tava`, `Model_Ayakkabi`, `Model_Avize`, `Model_YanginSondurucu` |
-| Apartman | `Model_Yatak`, `Model_Komodin`, `Model_Gardirop`, `Model_ElFeneri`, `Model_TekerlekliSandalye`, `Model_YasliKadin`, `Model_Araba`, `Model_SokakLambasi` |
-| Enkaz | `Model_Duduk`, `Model_Boru`, `Model_Moloz` |
+| Okul | `Model_OgrenciSirasi`, `Model_Sandalye`, `Model_OgretmenMasasi`, `Model_Dolap`, `Model_Kitaplik`, `Model_YaziTahtasi`, `Model_TavanLambasi`, `Model_Projeksiyon`, `Model_SirtCantasi`, `Model_CopKutusu`, `Model_Saksi`, `Model_Agac`, `Model_AlcakKitaplik`, `Model_Koli`, `Model_DuvarSaati`, `Model_YanginAlarmi`, `Model_OfisKapisi`, `Model_OkulDolabi`, `Model_AcilLamba`, `Model_YanginSondurucu` |
+| Ev | `Model_YemekMasasi`, `Model_CalismaMasasi`, `Model_Koltuk`, `Model_Televizyon`, `Model_Buzdolabi`, `Model_MutfakTezgahi`, `Model_MutfakDolabi_Dar`, `Model_MutfakDolabi_Genis`, `Model_Tava`, `Model_Ayakkabi`, `Model_Avize`, `Model_YanginSondurucu`, `Model_EvSandalyesi`, `Model_TvUnitesi`, `Model_MasaLambasi`, `Model_Telefon`, `Model_Kapi_Kanat`, `Model_Kapi_Kasa`, `Model_AcilLamba`, `VFX_Fire_01_Medium` |
+| Apartman | `Model_Yatak`, `Model_Komodin`, `Model_Gardirop`, `Model_ElFeneri`, `Model_TekerlekliSandalye`, `Model_YasliKadin`, `Model_Araba`, `Model_Araba2`, `Model_SokakLambasi`, `Model_Asansor`, `Model_Kapi_Kanat`, `Model_Kapi_Kasa`, `Model_AcilLamba`, `Model_Telefon` |
+| Enkaz | `Model_Duduk`, `Model_Boru`, `Model_Moloz`, `Model_Levye`, `Model_BetonParca_1`, `Model_BetonParca_2`, `Model_BetonParca_3` |
 
 ### Dokular (duvar, zemin)
 `Assets/Models/ARTCI/Dokular/` içine (Poly Haven → Textures, 1K, jpg/png):
@@ -363,7 +365,8 @@ Hocanın geri bildirimi: **modeller low-poly olmasın, daha gerçekçi olsun.** 
 | Doku adı | Nerede kullanılır |
 |---|---|
 | `Doku_Parke` | Sınıf, salon ve 1. kat zemini |
-| `Doku_Fayans` | Koridor ve mutfak zemini, mutfak duvarı |
+| `Doku_Fayans` | Koridor ve mutfak zemini |
+| `Doku_DuvarFayansi` | Mutfak duvarı |
 | `Doku_Siva` | İç duvarlar ve bina cepheleri |
 | `Doku_Beton` | Merdiven, enkaz |
 | `Doku_Cim` | Bahçe ve park |
@@ -372,7 +375,7 @@ Hocanın geri bildirimi: **modeller low-poly olmasın, daha gerçekçi olsun.** 
 | `Doku_Ahsap` | Ahşap mobilyalar (kutu hâlindekiler) |
 | `Doku_Hali` | Halılar |
 
-Renk haritasını `Doku_Parke.jpg`, normal haritasını `Doku_Parke_Normal.jpg` diye adlandırın (normal harita isteğe bağlı, kurucu türünü kendisi ayarlar). Dokular duvar ve zeminlere **gerçek ölçüde döşenir**, gerilmez.
+Renk haritasını `Doku_Parke.jpg`, normal haritasını `Doku_Parke_Normal.jpg` diye adlandırın (normal harita isteğe bağlı, kurucu türünü kendisi ayarlar). `Doku_Parke_Maske.png` de isteğe bağlıdır: R = metal, G = gölge (AO), A = parlaklık. Dokular duvar ve zeminlere **gerçek ölçüde döşenir**, gerilmez.
 
 ---
 
@@ -386,7 +389,7 @@ Renk haritasını `Doku_Parke.jpg`, normal haritasını `Doku_Parke_Normal.jpg` 
 
 ### Kalan işler (raporla tam uyum için)
 - [x] Model ve doku yuvası sistemi (kod tarafı hazır)
-- [ ] Gerçekçi modelleri ve dokuları indirip `Assets/Models` içine koymak (bölüm 12)
+- [x] Gerçekçi modelleri ve dokuları indirip `Assets/Models` içine koymak (bölüm 12)
 - [x] Level 3'te artçı sarsıntı
 - [x] Level 2'de yangının yerinin rastgele olması
 - [x] Dumanda ekranın kararması ve öksürük sesi, hasarda ekranın kızarması

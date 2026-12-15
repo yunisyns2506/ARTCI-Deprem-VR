@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/AnaMenu.unity
+    guid: 73f936b914e2fc64fbf67766a1b5db16
+  - enabled: 1
+    path: Assets/Scenes/Level1_Okul.unity
+    guid: 8eb3df2961ca498429ac8f279fbacde3
+  - enabled: 1
+    path: Assets/Scenes/Level2_Ev.unity
+    guid: ed51301a09acd25468acf860503c1b45
+  - enabled: 1
+    path: Assets/Scenes/Level3_Apartman.unity
+    guid: e8c34c8d9abdf4d4681b628fc5a78e7c
+  - enabled: 1
+    path: Assets/Scenes/Level4_Enkaz.unity
+    guid: 82e231f422791614682bc85cdce9da47
+  m_configObjects:
+    com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+    com.unity.xr.management.loader_settings: {fileID: 11400000, guid: c01ed0c7fa0f98546a49038ed223478a, type: 2}
+    com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 66c004d4ba353f846abe34bb1c61564f, type: 2}

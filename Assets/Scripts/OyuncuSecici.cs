@@ -1,0 +1,92 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.XR;
+
+/// <summary>
+/// Sahnede iki oyuncu vardır: VR oyuncusu (gözlük) ve masaüstü test oyuncusu (klavye-fare).
+/// Oyun başlarken ayara göre (Ana Menü > Mod) bunlardan birini açar, diğerini kapatır.
+/// VR seçili ama gözlük takılı değilse otomatik olarak masaüstü moduna geçer.
+/// </summary>
+public class OyuncuSecici : MonoBehaviour
+{
+    public static OyuncuSecici Ornek;
+
+    public GameObject vrOyuncusu;
+    public GameObject masaustuOyuncusu;
+    public OyuncuDurumu oyuncuDurumu;
+    [Tooltip("VR seçiliyken gözlük bulunamazsa masaüstü moduna geç.")]
+    public bool gozlukYoksaMasaustu = true;
+
+    [Header("Durum (otomatik)")]
+    public bool masaustuAcik;
+
+    void Awake()
+    {
+        Ornek = this;
+        MasaustuTestKontrol.hareketKilitli = false;   // her sahne serbest başlar
+        bool masaustu = Ilerleme.MasaustuModu || vrOyuncusu == null;
+        ModuAyarla(masaustu);
+    }
+
+    IEnumerator Start()
+    {
+        if (masaustuAcik || !gozlukYoksaMasaustu) yield break;
+        yield return new WaitForSeconds(1.5f);
+        if (!XRSettings.isDeviceActive && masaustuOyuncusu != null)
+        {
+            Vector3 konum = vrOyuncusu.transform.position;
+            float aci = vrOyuncusu.transform.eulerAngles.y;
+            ModuAyarla(true);
+            Isinla(konum, aci);
+            Debug.Log("ARTCI: VR gözlük bulunamadı, masaüstü test moduna geçildi.");
+        }
+    }
+
+    void ModuAyarla(bool masaustu)
+    {
+        masaustuAcik = masaustu;
+        if (vrOyuncusu != null) vrOyuncusu.SetActive(!masaustu);
+        if (masaustuOyuncusu != null) masaustuOyuncusu.SetActive(masaustu);
+
+        GameObject aktif = masaustu ? masaustuOyuncusu : vrOyuncusu;
+        if (oyuncuDurumu != null && aktif != null)
+        {
+            oyuncuDurumu.govde = aktif.transform;
+            Camera kamera = aktif.GetComponentInChildren<Camera>(true);
+            if (kamera != null) oyuncuDurumu.kafa = kamera.transform;
+        }
+    }
+
+    public GameObject AktifOyuncu
+    {
+        get { return masaustuAcik ? masaustuOyuncusu : vrOyuncusu; }
+    }
+
+    /// Aktif oyuncuyu verilen noktaya taşır ve verilen yöne çevirir.
+    public static void Isinla(Vector3 konum, float yAcisi)
+    {
+        if (Ornek == null || Ornek.AktifOyuncu == null) return;
+        Transform t = Ornek.AktifOyuncu.transform;
+        CharacterController cc = t.GetComponent<CharacterController>();
+        bool ccAcikti = cc != null && cc.enabled;
+        if (ccAcikti) cc.enabled = false;
+        t.position = konum;
+        t.rotation = Quaternion.Euler(0f, yAcisi, 0f);
+        if (ccAcikti) cc.enabled = true;
+    }
+
+    /// Oyuncunun yürümesini/ışınlanmasını kapatır ya da açar (enkaz altında sıkışma).
+    public static void HareketiAyarla(bool acik)
+    {
+        MasaustuTestKontrol.hareketKilitli = !acik;
+        if (Ornek == null || Ornek.vrOyuncusu == null) return;
+        Behaviour[] parcalar = Ornek.vrOyuncusu.GetComponentsInChildren<Behaviour>(true);
+        for (int i = 0; i < parcalar.Length; i++)
+        {
+            if (parcalar[i] == null) continue;
+            string ad = parcalar[i].GetType().Name;
+            if (ad.Contains("MoveProvider") || ad.Contains("TeleportationProvider") || ad.Contains("ClimbProvider"))
+                parcalar[i].enabled = acik;
+        }
+    }
+}
