@@ -61,7 +61,7 @@ public static partial class ArtciSahneKurucu
         pano.baslikYazisi = YerelYazi("Baslik", "GÖREVLER", kok.transform, new Vector3(-gen * 0.44f, yuk * 0.5f - 0.10f, -0.004f), 0.011f, Color.white, TextAnchor.MiddleLeft);
         pano.asamaYazisi = YerelYazi("Asama", "AŞAMA: HAZIRLIK", kok.transform, new Vector3(gen * 0.44f, yuk * 0.5f - 0.10f, -0.004f), 0.007f, new Color(1f, 0.85f, 0.45f), TextAnchor.MiddleRight);
 
-        pano.satirYazilari = new TextMesh[adet];
+        pano.satirYazilari = new TMPro.TextMeshPro[adet];
         pano.satirArkalari = new Renderer[adet];
 
         float ilkY = yuk * 0.5f - 0.27f;
@@ -129,7 +129,7 @@ public static partial class ArtciSahneKurucu
 
         GameObject sayac = Yazi("LDemir_Sayac", "L-DEMİRLER  0 / " + adet,
             konum + Vector3.up * 0.28f, yAci, 0.0055f, new Color(0.95f, 0.9f, 0.65f), grup);
-        if (yonetici != null) yonetici.sayacYazisi = sayac.GetComponent<TextMesh>();
+        if (yonetici != null) yonetici.sayacYazisi = sayac.GetComponent<TMPro.TextMeshPro>();
     }
 
     /// Yüksek dolap/kitaplık üst duvar birleşimine parlak yeşil L-demir sabitleme yuvası koyar.
@@ -197,7 +197,7 @@ public static partial class ArtciSahneKurucu
         AfetCantasi ac = kok.AddComponent<AfetCantasi>();
         ac.gorev = gorev;
         ac.toplamEsya = toplamEsya;
-        ac.sayacYazisi = sayac.GetComponent<TextMesh>();
+        ac.sayacYazisi = sayac.GetComponent<TMPro.TextMeshPro>();
         ac.hedefHalka = halka;
         return ac;
     }

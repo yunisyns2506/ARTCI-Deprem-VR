@@ -240,6 +240,14 @@ public static partial class ArtciSahneKurucu
         if (rp != null)
         {
             rp.msaaSampleCount = 4;
+            // Nesne başına tek yansıma sondası: Forward+ sonda atlası pişmiş sondaları çizmiyor, bu yol hem doğru hem ucuz.
+            SerializedObject so = new SerializedObject(rp);
+            so.FindProperty("m_ReflectionProbeBlending").boolValue = false;
+            so.FindProperty("m_LightProbeSystem").intValue = 1;     // Adaptive Probe Volumes: eşyalar piksel piksel aydınlanır
+            so.FindProperty("m_ColorGradingMode").intValue = 1;     // HDR: parlak yerler bembeyaz patlamaz
+            so.FindProperty("m_MainLightShadowmapResolution").intValue = 4096;   // yakın gölgeler eşyanın dibinden başlasın
+            so.FindProperty("m_Cascade4Split").vector3Value = new Vector3(0.075f, 0.22f, 0.5f);
+            so.ApplyModifiedProperties();
             rp.shadowDistance = 42f;
             EditorUtility.SetDirty(rp);
         }

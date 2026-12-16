@@ -46,6 +46,14 @@ public class DepremYoneticisi : MonoBehaviour
     public float sure;
     public float kalanSure;
 
+    [Header("Öncü titreşim (P dalgası)")]
+    [Tooltip("Asıl sarsıntıdan önceki hafif titreşim (saniye). Dikkatli oyuncu bu sürede korunur.")]
+    public float oncuSure = 0f;
+
+    /// Sarsıntının o andaki gücü (0-1).
+    public float Guc { get { return depremVar ? Zarf() : 0f; } }
+
+    float yonAcisi;
     float gecenSure;
     float titresimSayaci;
     float[] isikGucleri;
@@ -61,6 +69,11 @@ public class DepremYoneticisi : MonoBehaviour
         gecenSure = 0f;
         depremVar = true;
         comelmekKorur = false;
+
+        yonAcisi = (float)rastgele.NextDouble() * 360f;
+        sure += oncuSure;
+        kalanSure = sure;
+        for (int i = 0; i < DevrilenMobilya.Hepsi.Count; i++) DevrilenMobilya.Hepsi[i].DepremBasladi();
 
         // Asılı nesneleri serbest bırak.
         for (int i = 0; i < dusecekler.Count; i++)
@@ -102,7 +115,7 @@ public class DepremYoneticisi : MonoBehaviour
     public bool OyuncuKorunuyor(OyuncuDurumu oyuncu)
     {
         if (oyuncu == null) return false;
-        if (oyuncu.guvenliBolgede) return true;
+        if (oyuncu.guvenliBolgede || (comelmekKorur && Tutunma.Tutunuyor)) return true;
         return comelmekKorur && oyuncu.KafaYuksekligi < 1.15f;
     }
 
@@ -121,7 +134,9 @@ public class DepremYoneticisi : MonoBehaviour
     /// Depremin o andaki gücü (0-1). Yavaş başlar, sonuna doğru söner.
     float Zarf()
     {
-        float baslangic = Mathf.Clamp01(gecenSure / 2f);
+        if (gecenSure < oncuSure) return 0.10f * Mathf.Clamp01(gecenSure / 0.5f);
+        float baslangic = Mathf.Clamp01((gecenSure - oncuSure) / 2f);
+        if (oncuSure > 0f) baslangic = Mathf.Max(0.10f, baslangic);
         float bitis = Mathf.Clamp01(kalanSure / 3f);
         return Mathf.Min(baslangic, bitis);
     }
@@ -135,7 +150,12 @@ public class DepremYoneticisi : MonoBehaviour
         Vector3 ivme = new Vector3(
             Mathf.Sin(t * 11f) + 0.5f * Mathf.Sin(t * 23f),
             0f,
-            Mathf.Sin(t * 9f + 1.3f) + 0.5f * Mathf.Sin(t * 19f)) * siddet * Zarf();
+            Mathf.Sin(t * 9f + 1.3f) + 0.5f * Mathf.Sin(t * 19f));
+        // Uzun periyotlu ana dalga: yüksek mobilyayı asıl deviren budur. Yönü her depremde farklıdır.
+        ivme += Quaternion.Euler(0f, yonAcisi + 25f * Mathf.Sin(t * 0.7f), 0f) * Vector3.forward * (1.1f * Mathf.Sin(t * 5.2f));
+        ivme *= siddet * Zarf();
+
+        for (int i = 0; i < DevrilenMobilya.Hepsi.Count; i++) DevrilenMobilya.Hepsi[i].Sars(ivme * 0.55f);
 
         for (int i = 0; i < sarsilacaklar.Count; i++)
         {
@@ -171,7 +191,7 @@ public class DepremYoneticisi : MonoBehaviour
         OyuncuDurumu oyuncu = OyuncuDurumu.Ornek;
         if (oyuncu != null)
         {
-            float carpan = oyuncu.guvenliBolgede ? guvenliBolgeCarpani : (OyuncuKorunuyor(oyuncu) ? 0.3f : 1f);
+            float carpan = oyuncu.guvenliBolgede ? (Tutunma.Tutunuyor ? 0f : guvenliBolgeCarpani) : (OyuncuKorunuyor(oyuncu) ? 0.3f : 1f);
             oyuncu.HasarAl(saniyedeHasar * carpan * guc * Time.deltaTime);
         }
 

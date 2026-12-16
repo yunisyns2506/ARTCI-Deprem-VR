@@ -8,13 +8,14 @@ using UnityEngine;
 public class SonucPaneli : MonoBehaviour
 {
     public GameObject icerik;
-    public TextMesh baslik;
-    public TextMesh yildizYazisi;
-    public TextMesh govdeYazisi;
+    public TMPro.TextMeshPro baslik;
+    public TMPro.TextMeshPro yildizYazisi;
+    public TMPro.TextMeshPro govdeYazisi;
     public EtkilesimNesnesi sonrakiButonu;
     public EtkilesimNesnesi tekrarButonu;
     public EtkilesimNesnesi menuButonu;
-    public float uzaklik = 1.6f;
+    public float uzaklik = 1.5f;
+    public Renderer[] yildizlar = new Renderer[0];
 
     void Awake()
     {
@@ -25,6 +26,7 @@ public class SonucPaneli : MonoBehaviour
     {
         PanelYerlesimi.OnuneGetir(transform, uzaklik, -0.1f);
         if (icerik != null) icerik.SetActive(true);
+        OnuAc();
 
         if (baslik != null)
         {
@@ -33,19 +35,43 @@ public class SonucPaneli : MonoBehaviour
         }
         if (yildizYazisi != null)
         {
-            string y = "";
-            for (int i = 0; i < 3; i++) y += i < yildiz ? "* " : "- ";
-            yildizYazisi.text = basarili ? y.Trim() + "\n" + yildiz + " / 3 YILDIZ" : "";
+            yildizYazisi.text = "";
+            for (int i = 0; i < yildizlar.Length; i++)
+            {
+                if (yildizlar[i] == null) continue;
+                yildizlar[i].enabled = basarili;
+                yildizlar[i].material.color = i < yildiz ? new Color(1f, 0.74f, 0.20f) : new Color(0.20f, 0.23f, 0.28f);
+            }
         }
         if (govdeYazisi != null)
         {
-            govdeYazisi.text = Karne.SatirlaraBol(aciklama, 34)
-                + "\n\nPUAN: " + puan + (rekor ? "   (YENİ REKOR!)" : "")
-                + "\nZorluk: " + Ilerleme.ZorlukAdi;
+            govdeYazisi.text = Karne.SatirlaraBol(aciklama, 52)
+                + "\nPuan: " + puan + (rekor ? "  <color=#FFB238>Yeni rekor!</color>" : "")
+                + "     Zorluk: " + Ilerleme.ZorlukAdi;
         }
 
         OyunYoneticisi oyun = OyunYoneticisi.Ornek;
+        if (govdeYazisi != null && oyun != null) govdeYazisi.text += Karne.SonucOzeti(oyun.levelNo, 4);
         bool sonLevel = oyun != null && oyun.levelNo >= Ilerleme.LevelSayisi;
         PanelYerlesimi.ButonAyarla(sonrakiButonu, sonLevel ? "KARNE" : "SONRAKİ", sonrakiVar);
+    }
+
+    /// Panelin içine ya da önüne giren kişiler görüşü kapatmasın.
+    void OnuAc()
+    {
+        OyuncuDurumu o = OyuncuDurumu.Ornek;
+        if (o == null || o.kafa == null) return;
+        Vector3 a = o.KafaKonumu, b = transform.position;
+        a.y = b.y = 0f;
+        Vector3 yon = (b - a).normalized;
+        for (int i = Insan.Hepsi.Count - 1; i >= 0; i--)
+        {
+            Insan k = Insan.Hepsi[i];
+            k.Dur();
+            Vector3 p = k.transform.position;
+            p.y = 0f;
+            float u = Vector3.Dot(p - a, yon);
+            if (u > -0.2f && u < Vector3.Distance(a, b) + 0.5f && (p - a - yon * u).magnitude < 0.95f) k.gameObject.SetActive(false);
+        }
     }
 }

@@ -13,6 +13,7 @@ using UnityEditor.Events;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
 
 public static partial class ArtciSahneKurucu
@@ -32,9 +33,10 @@ public static partial class ArtciSahneKurucu
     static bool vrVar;
     static int vrBaglanacakSayisi;
 
+    static readonly Color RenkKoyu = new Color(0.26f, 0.31f, 0.39f);
     static readonly Color RenkMavi = new Color(0.16f, 0.38f, 0.72f);
-    static readonly Color RenkTuruncu = new Color(0.85f, 0.42f, 0.13f);
-    static readonly Color RenkYesil = new Color(0.18f, 0.55f, 0.3f);
+    static readonly Color RenkTuruncu = new Color(0.68f, 0.38f, 0.14f);
+    static readonly Color RenkYesil = new Color(0.17f, 0.50f, 0.28f);
     static readonly Color RenkKirmizi = new Color(0.75f, 0.2f, 0.18f);
     static readonly Color RenkGri = new Color(0.35f, 0.37f, 0.4f);
 
@@ -125,6 +127,7 @@ public static partial class ArtciSahneKurucu
         Mat("Ten", 0.87f, 0.68f, 0.55f, 0.1f);
         Mat("Mor_Hirka", 0.45f, 0.25f, 0.5f, 0.0f);
         Mat("Panel", 0.07f, 0.10f, 0.16f, 0.2f);
+        Mat("Buton_Koyu", RenkKoyu.r, RenkKoyu.g, RenkKoyu.b, 0.3f);
         Mat("Buton_Mavi", RenkMavi.r, RenkMavi.g, RenkMavi.b, 0.3f);
         Mat("Buton_Turuncu", RenkTuruncu.r, RenkTuruncu.g, RenkTuruncu.b, 0.3f);
         Mat("Buton_Yesil", RenkYesil.r, RenkYesil.g, RenkYesil.b, 0.3f);
@@ -438,27 +441,35 @@ public static partial class ArtciSahneKurucu
         secilebilirler.Add(t);
     }
 
-    static Material yazi3BMat;
+    static readonly Dictionary<string, TMPro.TMP_FontAsset> yaziTipleri = new Dictionary<string, TMPro.TMP_FontAsset>();
 
-    /// Duvar arkasından görünmeyen (ZTest LEqual) 3B yazı materyali.
-    static Material Yazi3BMateryali(Font font)
+    /// Barlow (açık lisans, Türkçe harfler tam): her boyutta keskin görünen SDF yazı tipi.
+    static TMPro.TMP_FontAsset YaziTipi(bool kalin = false)
     {
-        if (yazi3BMat != null) return yazi3BMat;
-        const string yol = "Assets/Materials/M_Yazi3B.mat";
-        Shader sh = Shader.Find("ARTCI/Yazi3B");
-        if (sh == null || font == null) return font != null ? font.material : null;
-        Material m = AssetDatabase.LoadAssetAtPath<Material>(yol);
-        if (m == null)
+        string ad = kalin ? "Barlow-SemiBold" : "Barlow-Medium";
+        TMPro.TMP_FontAsset f;
+        if (yaziTipleri.TryGetValue(ad, out f) && f != null) return f;
+        string yol = "Assets/Fonts/" + ad + " SDF.asset";
+        f = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(yol);
+        if (f == null)
         {
-            m = new Material(sh);
-            AssetDatabase.CreateAsset(m, yol);
+            Font kaynak = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/" + ad + ".ttf");
+            if (kaynak == null) return TMPro.TMP_Settings.defaultFontAsset;
+            f = TMPro.TMP_FontAsset.CreateFontAsset(kaynak, 72, 8, UnityEngine.TextCore.LowLevel.GlyphRenderMode.SDFAA, 2048, 1024,
+                TMPro.AtlasPopulationMode.Dynamic, false);
+            AssetDatabase.CreateAsset(f, yol);
+            f.atlasTexture.name = ad + " Atlas";
+            f.material.name = ad + " Malzeme";
+            AssetDatabase.AddObjectToAsset(f.atlasTexture, f);
+            AssetDatabase.AddObjectToAsset(f.material, f);
+            string harfler = " !\"#%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]_abcdefghijklmnopqrstuvwxyz{|}°·–—‘’“”•…ÇĞİÖŞÜçğıöşüâîû²×";
+            string eksik;
+            if (!f.TryAddCharacters(harfler, out eksik)) Debug.LogWarning("ARTCI: yazı tipinde eksik harf: " + eksik);
+            EditorUtility.SetDirty(f);
+            AssetDatabase.SaveAssets();
         }
-        else if (m.shader != sh) m.shader = sh;
-        m.mainTexture = font.material.mainTexture;
-        m.color = Color.white;
-        EditorUtility.SetDirty(m);
-        yazi3BMat = m;
-        return m;
+        yaziTipleri[ad] = f;
+        return f;
     }
 
     /// 3B yazı. yDonus = 180 ise yazı -Z yönüne bakan birine okunur.
@@ -466,22 +477,17 @@ public static partial class ArtciSahneKurucu
     static GameObject Yazi(string ad, string metin, Vector3 konum, float yDonus, float harfBoyu, Color renk, Transform ebeveyn)
     {
         GameObject g = new GameObject(ad);
-        TextMesh tm = g.AddComponent<TextMesh>();
-        tm.text = metin;
-        tm.fontSize = 64;
-        tm.characterSize = harfBoyu;
-        tm.anchor = TextAnchor.MiddleCenter;
-        tm.alignment = TextAlignment.Center;
+        TMPro.TextMeshPro tm = g.AddComponent<TMPro.TextMeshPro>();
+        tm.font = YaziTipi(harfBoyu >= 0.0095f);
+        tm.fontSize = harfBoyu * 54f;
+        tm.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+        tm.overflowMode = TMPro.TextOverflowModes.Overflow;
+        tm.rectTransform.sizeDelta = Vector2.zero;
+        tm.alignment = TMPro.TextAlignmentOptions.Center;
         tm.color = renk;
-
-        Font font = YaziTipi();
+        tm.text = metin;
         MeshRenderer mr = g.GetComponent<MeshRenderer>();
-        if (mr == null) mr = g.AddComponent<MeshRenderer>();
-        if (font != null)
-        {
-            tm.font = font;
-            mr.sharedMaterial = Yazi3BMateryali(font);
-        }
+        mr.shadowCastingMode = ShadowCastingMode.Off;
         g.transform.position = konum;
         g.transform.rotation = Quaternion.Euler(0f, yDonus, 0f);
         if (ebeveyn != null) g.transform.SetParent(ebeveyn, true);
@@ -489,7 +495,7 @@ public static partial class ArtciSahneKurucu
     }
 
     /// Bir ebeveynin içinde yerel konumlu yazı (paneller için). Ebeveynin ölçeği telafi edilir.
-    static TextMesh YerelYazi(string ad, string metin, Transform ebeveyn, Vector3 yerel, float harfBoyu, Color renk, TextAnchor capa)
+    static TMPro.TextMeshPro YerelYazi(string ad, string metin, Transform ebeveyn, Vector3 yerel, float harfBoyu, Color renk, TextAnchor capa)
     {
         GameObject g = Yazi(ad, metin, Vector3.zero, 0f, harfBoyu, renk, null);
         g.transform.SetParent(ebeveyn, false);
@@ -497,26 +503,11 @@ public static partial class ArtciSahneKurucu
         g.transform.localPosition = new Vector3(yerel.x / s.x, yerel.y / s.y, yerel.z / s.z);
         g.transform.localRotation = Quaternion.identity;
         g.transform.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z);
-        TextMesh tm = g.GetComponent<TextMesh>();
-        tm.anchor = capa;
-        tm.alignment = (capa == TextAnchor.UpperLeft || capa == TextAnchor.MiddleLeft) ? TextAlignment.Left : TextAlignment.Center;
+        TMPro.TextMeshPro tm = g.GetComponent<TMPro.TextMeshPro>();
+        tm.alignment = capa == TextAnchor.UpperLeft ? TMPro.TextAlignmentOptions.TopLeft
+            : capa == TextAnchor.MiddleLeft ? TMPro.TextAlignmentOptions.Left
+            : capa == TextAnchor.UpperCenter ? TMPro.TextAlignmentOptions.Top : TMPro.TextAlignmentOptions.Center;
         return tm;
-    }
-
-    static Font YaziTipi()
-    {
-        try
-        {
-#if UNITY_2022_2_OR_NEWER
-            return Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-#else
-            return Resources.GetBuiltinResource<Font>("Arial.ttf");
-#endif
-        }
-        catch (Exception)
-        {
-            return null;
-        }
     }
 
     // =================================================================
@@ -589,6 +580,7 @@ public static partial class ArtciSahneKurucu
     static void ToplanmaAlaniGorseli(Vector3 merkez, float cap, float levhaYonu, Transform grup)
     {
         GameObject daire = Silindir("ToplanmaAlani_Zemin", merkez + new Vector3(0f, 0.012f, 0f), cap, 0.02f, "Toplanma_Mavi", grup);
+        ColliderKaldir(daire);      // yassı silindirin kapsül çarpıştırıcısı görünmez bir kubbe olur
         zeminler.Add(daire);
         Vector3 geri = Quaternion.Euler(0f, levhaYonu, 0f) * Vector3.forward;
         Vector3 direk = merkez + geri * (cap * 0.5f + 0.4f);
@@ -641,6 +633,7 @@ public static partial class ArtciSahneKurucu
         if (renk == RenkYesil) return "Buton_Yesil";
         if (renk == RenkKirmizi) return "Buton_Kirmizi";
         if (renk == RenkGri) return "Buton_Gri";
+        if (renk == RenkKoyu) return "Buton_Koyu";
         return "Buton_Mavi";
     }
 
@@ -652,10 +645,14 @@ public static partial class ArtciSahneKurucu
         b.transform.SetParent(ebeveyn, false);
         b.transform.localPosition = yerel;
         b.transform.localScale = new Vector3(boyut.x, boyut.y, 0.04f);
-        b.GetComponent<Renderer>().sharedMaterial = mat[ButonMatAdi(renk)];
+        b.GetComponent<MeshFilter>().sharedMesh = YuvarlakLevha(boyut, Mathf.Min(0.028f, boyut.y * 0.25f));
+        MeshRenderer br = b.GetComponent<MeshRenderer>();
+        br.sharedMaterial = ArayuzMat(ButonMatAdi(renk), renk);
+        br.shadowCastingMode = ShadowCastingMode.Off;
         YerelYazi("Yazi", yazi, b.transform, new Vector3(0f, 0f, -0.026f), harfBoyu, Color.white, TextAnchor.MiddleCenter);
         EtkilesimNesnesi e = Etkilesim(b, yazi.Replace('\n', ' '), false, false);
         e.butonRengi = renk;
+        e.buton = true;
         return e;
     }
 
@@ -666,7 +663,10 @@ public static partial class ArtciSahneKurucu
         p.transform.SetParent(ebeveyn, false);
         p.transform.localPosition = yerel + new Vector3(0f, 0f, 0.03f);
         p.transform.localScale = new Vector3(boyut.x, boyut.y, 0.015f);
-        p.GetComponent<Renderer>().sharedMaterial = mat["Panel"];
+        p.GetComponent<MeshFilter>().sharedMesh = YuvarlakLevha(boyut, 0.045f);
+        MeshRenderer pr = p.GetComponent<MeshRenderer>();
+        pr.sharedMaterial = ArayuzMat("Panel", new Color(0.125f, 0.145f, 0.175f));
+        pr.shadowCastingMode = ShadowCastingMode.Off;
         ColliderKaldir(p);
         return p;
     }
@@ -840,24 +840,11 @@ public static partial class ArtciSahneKurucu
         k.oyun.oyuncu = k.oyuncu;
         oyunNesne.transform.SetParent(gSistem, true);
 
-        GameObject hud = Yazi("HUD_Gosterge", "CAN 100    SÜRE 0:45    PUAN 0",
-            baslangic + Quaternion.Euler(0f, yAci, 0f) * new Vector3(0f, 1.45f, 1.5f), yAci, 0.0056f, Color.white, gSistem);
-        Font hudFont = YaziTipi();
-        if (hudFont != null) hud.GetComponent<MeshRenderer>().sharedMaterial = hudFont.material;
-        // 1. videodaki gibi sade koyu yarı saydam kart arka planı
-        GameObject hudKart = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        hudKart.name = "HUD_Kart";
-        hudKart.transform.SetParent(hud.transform, false);
-        hudKart.transform.localPosition = new Vector3(0f, -0.17f, 0.02f);
-        hudKart.transform.localScale = new Vector3(0.95f, 0.38f, 0.005f);
-        hudKart.GetComponent<Renderer>().sharedMaterial = mat["Hud_Arka"];
-        hudKart.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
-        ColliderKaldir(hudKart);
-        TextMesh tm = hud.GetComponent<TextMesh>();
-        tm.anchor = TextAnchor.UpperCenter;
+        GameObject hud = new GameObject("Arayuz");
+        hud.transform.SetParent(gSistem, true);
         HudGosterge gosterge = hud.AddComponent<HudGosterge>();
-        gosterge.yazi = tm;
-        gosterge.yukseklikFarki = 0.24f;
+        gosterge.yaziTipi = YaziTipi();
+        gosterge.yaziTipiKalin = YaziTipi(true);
         k.hud = gosterge;
 
         k.sonuc = SonucPaneliKur(gSistem, k.oyun);
@@ -930,13 +917,16 @@ public static partial class ArtciSahneKurucu
         govde.center = new Vector3(0f, 0.85f, 0f);
         govde.skinWidth = 0.02f;
         govde.slopeLimit = 50f;
-        govde.stepOffset = 0.3f;
+        govde.stepOffset = 0.22f;
 
         GameObject kamera = new GameObject("Kamera");
         kamera.tag = "MainCamera";
         Camera c = kamera.AddComponent<Camera>();
         c.nearClipPlane = 0.05f;
         KameraPostProcessAc(c);
+        UniversalAdditionalCameraData ek = c.GetComponent<UniversalAdditionalCameraData>();
+        ek.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;   // masaüstünde MSAA'ya ek; VR'da kapalı
+        ek.antialiasingQuality = AntialiasingQuality.High;
         kamera.AddComponent<AudioListener>();
         kamera.transform.SetParent(m.transform, false);
         kamera.transform.localPosition = new Vector3(0f, 1.6f, 0f);
@@ -1025,6 +1015,78 @@ public static partial class ArtciSahneKurucu
         return null;
     }
 
+    // ---------------- Arayüz yüzeyleri ----------------
+    /// Işıktan etkilenmeyen düz renkli arayüz malzemesi (her ortamda aynı okunur).
+    static Material ArayuzMat(string ad, Color renk)
+    {
+        string yol = "Assets/Materials/M_Arayuz_" + ad + ".mat";
+        Material m = AssetDatabase.LoadAssetAtPath<Material>(yol);
+        if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(m, yol); }
+        m.SetColor("_BaseColor", renk);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static readonly Dictionary<string, Mesh> arayuzAglari = new Dictionary<string, Mesh>();
+
+    /// Birim küpe sığan, köşeleri yuvarlak levha. Nesnenin ölçeği "boyut" olunca köşeler düzgün daire olur.
+    static Mesh YuvarlakLevha(Vector2 boyut, float yaricap)
+    {
+        string ad = "Levha_" + boyut.x.ToString("0.000") + "x" + boyut.y.ToString("0.000") + "_" + yaricap.ToString("0.000");
+        Mesh m;
+        if (arayuzAglari.TryGetValue(ad, out m) && m != null) return m;
+        const int n = 8;
+        List<Vector2> c = new List<Vector2>();
+        for (int k = 0; k < 4; k++)
+            for (int i = 0; i <= n; i++)
+            {
+                float a = (k + i / (float)n) * Mathf.PI * 0.5f;
+                Vector2 o = new Vector2((k == 0 || k == 3 ? 1f : -1f) * (boyut.x * 0.5f - yaricap), (k < 2 ? 1f : -1f) * (boyut.y * 0.5f - yaricap));
+                Vector2 p = o + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * yaricap;
+                c.Add(new Vector2(p.x / boyut.x, p.y / boyut.y));
+            }
+        m = LevhaAgi(ad, c, 0.5f);
+        arayuzAglari[ad] = m;
+        return m;
+    }
+
+    static Mesh YildizAgi()
+    {
+        Mesh m;
+        if (arayuzAglari.TryGetValue("Yildiz", out m) && m != null) return m;
+        List<Vector2> c = new List<Vector2>();
+        for (int i = 0; i < 10; i++)
+        {
+            float a = Mathf.PI * 0.5f + i * Mathf.PI / 5f, r = i % 2 == 0 ? 1f : 0.45f;
+            c.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
+        }
+        m = LevhaAgi("Yildiz", c, 0.05f);
+        arayuzAglari["Yildiz"] = m;
+        return m;
+    }
+
+    /// Saat yönünün tersine verilen çokgenden ön yüzü -Z'ye bakan ince levha yapar.
+    static Mesh LevhaAgi(string ad, List<Vector2> c, float yari)
+    {
+        List<Vector3> v = new List<Vector3> { new Vector3(0f, 0f, -yari) }, nr = new List<Vector3> { Vector3.back };
+        List<int> t = new List<int>();
+        int k = c.Count;
+        foreach (Vector2 p in c) { v.Add(new Vector3(p.x, p.y, -yari)); nr.Add(Vector3.back); }
+        for (int i = 0; i < k; i++) { t.Add(0); t.Add(1 + (i + 1) % k); t.Add(1 + i); }
+        for (int i = 0; i < k; i++)
+        {
+            Vector2 a = c[i], b = c[(i + 1) % k];
+            Vector3 y = new Vector3(b.y - a.y, a.x - b.x, 0f).normalized;
+            int s0 = v.Count;
+            v.Add(new Vector3(a.x, a.y, -yari)); v.Add(new Vector3(b.x, b.y, -yari)); v.Add(new Vector3(b.x, b.y, yari)); v.Add(new Vector3(a.x, a.y, yari));
+            for (int q = 0; q < 4; q++) nr.Add(y);
+            t.AddRange(new[] { s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3 });
+        }
+        Mesh m = new Mesh { name = ad };
+        m.SetVertices(v); m.SetNormals(nr); m.SetTriangles(t, 0); m.RecalculateBounds();
+        return m;
+    }
+
     // ---------------- Sonuç paneli ----------------
     static SonucPaneli SonucPaneliKur(Transform grup, OyunYoneticisi oyun)
     {
@@ -1036,14 +1098,27 @@ public static partial class ArtciSahneKurucu
         icerik.transform.SetParent(kok.transform, false);
         p.icerik = icerik;
 
-        PanelArka("Arka", icerik.transform, Vector3.zero, new Vector2(1.25f, 0.95f));
-        p.baslik = YerelYazi("Baslik", "TEBRİKLER!", icerik.transform, new Vector3(0f, 0.37f, 0f), 0.013f, Color.white, TextAnchor.MiddleCenter);
-        p.yildizYazisi = YerelYazi("Yildizlar", "* * *", icerik.transform, new Vector3(0f, 0.23f, 0f), 0.009f, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter);
-        p.govdeYazisi = YerelYazi("Govde", "", icerik.transform, new Vector3(0f, 0.12f, 0f), 0.0075f, Color.white, TextAnchor.UpperCenter);
+        PanelArka("Arka", icerik.transform, Vector3.zero, new Vector2(1.42f, 1.30f));
+        p.baslik = YerelYazi("Baslik", "TEBRİKLER!", icerik.transform, new Vector3(0f, 0.53f, 0f), 0.020f, Color.white, TextAnchor.MiddleCenter);
+        p.yildizYazisi = YerelYazi("Yildizlar", "", icerik.transform, new Vector3(0f, 0.16f, 0f), 0.008f, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter);
+        p.yildizlar = new Renderer[3];
+        for (int i = 0; i < 3; i++)
+        {
+            GameObject y = new GameObject("Yildiz_" + (i + 1));
+            y.transform.SetParent(icerik.transform, false);
+            y.transform.localPosition = new Vector3((i - 1) * 0.17f, i == 1 ? 0.395f : 0.38f, 0f);
+            y.transform.localScale = Vector3.one * (i == 1 ? 0.075f : 0.062f);
+            y.AddComponent<MeshFilter>().sharedMesh = YildizAgi();
+            MeshRenderer yr = y.AddComponent<MeshRenderer>();
+            yr.sharedMaterial = ArayuzMat("Yildiz", new Color(1f, 0.74f, 0.20f));
+            yr.shadowCastingMode = ShadowCastingMode.Off;
+            p.yildizlar[i] = yr;
+        }
+        p.govdeYazisi = YerelYazi("Govde", "", icerik.transform, new Vector3(0f, 0.28f, 0f), 0.0105f, Color.white, TextAnchor.UpperCenter);
 
-        p.sonrakiButonu = Buton("Buton_Sonraki", "SONRAKİ", icerik.transform, new Vector3(-0.4f, -0.36f, 0f), new Vector2(0.36f, 0.13f), RenkYesil, 0.01f);
-        p.tekrarButonu = Buton("Buton_Tekrar", "TEKRAR", icerik.transform, new Vector3(0f, -0.36f, 0f), new Vector2(0.36f, 0.13f), RenkTuruncu, 0.01f);
-        p.menuButonu = Buton("Buton_Menu", "MENÜ", icerik.transform, new Vector3(0.4f, -0.36f, 0f), new Vector2(0.36f, 0.13f), RenkMavi, 0.01f);
+        p.sonrakiButonu = Buton("Buton_Sonraki", "SONRAKİ", icerik.transform, new Vector3(-0.44f, -0.54f, 0f), new Vector2(0.40f, 0.13f), RenkYesil, 0.0115f);
+        p.tekrarButonu = Buton("Buton_Tekrar", "TEKRAR", icerik.transform, new Vector3(0f, -0.54f, 0f), new Vector2(0.40f, 0.13f), RenkTuruncu, 0.0115f);
+        p.menuButonu = Buton("Buton_Menu", "MENÜ", icerik.transform, new Vector3(0.44f, -0.54f, 0f), new Vector2(0.40f, 0.13f), RenkKoyu, 0.0115f);
         Bagla(p.sonrakiButonu, oyun.SonrakiLevel);
         Bagla(p.tekrarButonu, oyun.YenidenBaslat);
         Bagla(p.menuButonu, oyun.AnaMenuyeDon);
@@ -1072,17 +1147,17 @@ public static partial class ArtciSahneKurucu
         icerik.transform.SetParent(kok.transform, false);
         p.icerik = icerik;
 
-        PanelArka("Arka", icerik.transform, Vector3.zero, new Vector2(1.3f, 1.05f));
-        p.soruYazisi = YerelYazi("Soru", "", icerik.transform, new Vector3(0f, 0.47f, 0f), 0.008f, Color.white, TextAnchor.UpperCenter);
+        PanelArka("Arka", icerik.transform, Vector3.zero, new Vector2(1.42f, 1.22f));
+        p.soruYazisi = YerelYazi("Soru", "", icerik.transform, new Vector3(0f, 0.55f, 0f), 0.0122f, Color.white, TextAnchor.UpperCenter);
         p.butonlar = new EtkilesimNesnesi[3];
         for (int i = 0; i < 3; i++)
         {
             EtkilesimNesnesi b = Buton("Secenek_" + (i + 1), "Seçenek", icerik.transform,
-                new Vector3(0f, 0.12f - i * 0.17f, 0f), new Vector2(1.1f, 0.14f), RenkMavi, 0.0075f);
+                new Vector3(0f, 0.09f - i * 0.17f, 0f), new Vector2(1.24f, 0.145f), RenkKoyu, 0.0112f);
             BaglaSayi(b, p.Cevapla, i);
             p.butonlar[i] = b;
         }
-        p.geriBildirim = YerelYazi("GeriBildirim", "", icerik.transform, new Vector3(0f, -0.42f, 0f), 0.0068f, new Color(1f, 0.9f, 0.5f), TextAnchor.MiddleCenter);
+        p.geriBildirim = YerelYazi("GeriBildirim", "", icerik.transform, new Vector3(0f, -0.48f, 0f), 0.0090f, Color.white, TextAnchor.MiddleCenter);
         return p;
     }
 

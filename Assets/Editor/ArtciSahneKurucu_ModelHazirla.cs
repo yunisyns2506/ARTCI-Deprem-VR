@@ -53,6 +53,20 @@ public static partial class ArtciSahneKurucu
         EditorUtility.DisplayDialog("ARTÇI", sonuc, "Tamam");
     }
 
+    /// Pencere açmadan hazırlar (komut satırı ve araçlar için).
+    public static string ModelleriSessizHazirla() { return ModelleriHazirla(); }
+    /// Yalnız adı verilen modelleri yeniden hazırlar.
+    public static string ModelHazirla(params string[] adlar)
+    {
+        DokulariAyarla();
+        string s = "";
+        foreach (ModelKaydi k in JsonUtility.FromJson<ModelKayitlari>(File.ReadAllText(ArtciModelKlasoru + "/modeller.json")).modeller)
+            if (Array.IndexOf(adlar, k.ad) >= 0) s += k.ad + ":" + PrefabHazirla(k) + " ";
+        AssetDatabase.SaveAssets();
+        return s;
+    }
+    public static string SessizKur(int index) { string s = SahneKur(index); BuildAyarlariniYap(); return s; }
+
     static string ModelleriHazirla()
     {
         string liste = ArtciModelKlasoru + "/modeller.json";

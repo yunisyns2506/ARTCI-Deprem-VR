@@ -73,13 +73,13 @@ public class ElAleti : MonoBehaviour
         OyunYoneticisi oyun = OyunYoneticisi.Ornek;
         if (oyun == null) return;
         if (tur == AletTuru.Sondurucu)
-            oyun.Uyar(pimCekildi ? "Söndürücü elinde. Tetiğe (masaüstü: F) basılı tutarak sık." : "Söndürücüyü aldın. Önce pimi çek: tetiğe (masaüstü: F) bir kez bas.");
+            oyun.Uyar(pimCekildi ? "Söndürücü elinde. Tetiğe (masaüstü: sol tık) basılı tutarak sık." : "Söndürücüyü aldın. Önce pimi çek: tetiğe (masaüstü: sol tık) bir kez bas.");
         else if (tur == AletTuru.Fener)
-            oyun.Uyar("Feneri aldın. Tetik (masaüstü: F) ile aç / kapa.");
+            oyun.Uyar("Feneri aldın. Tetik (masaüstü: sol tık) ile aç / kapa.");
         else if (tur == AletTuru.Duduk)
-            oyun.Uyar("Düdüğü aldın. Ağzına götür ve tetiğe bas (masaüstü: F). Sessizlik anını bekle!");
+            oyun.Uyar("Düdüğü aldın. Ağzına götür ve tetiğe bas (masaüstü: sol tık). Sessizlik anını bekle!");
         else
-            oyun.Uyar("Demir çubuğu aldın. Boruya vur (masaüstü: boruya bakıp F).");
+            oyun.Uyar("Demir çubuğu aldın. Boruya vur (masaüstü: boruya bakıp sol tık).");
     }
 
     public void Birakildi()

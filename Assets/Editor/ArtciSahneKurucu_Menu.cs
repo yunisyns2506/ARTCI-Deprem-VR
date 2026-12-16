@@ -14,22 +14,42 @@ public static partial class ArtciSahneKurucu
         Transform gPark = Grup("--- PARK ---");
         Transform gMenu = Grup("--- MENU ---");
 
-        AtmosferKur(AtmosferTuru.Gunduz, gIsik, new Vector3(0f, 3f, 2f), new Vector3(36f, 18f, 36f));
-        Gunes(gIsik, 1.75f, new Color(1f, 0.94f, 0.84f), new Vector3(35f, -40f, 0f));
+        KatAyarla(0f, 3f);
+        yuzeyler.Clear();
+        disbukeyler.Clear();
+        if (!UnityEditor.AssetDatabase.IsValidFolder("Assets/Scenes/Veri")) UnityEditor.AssetDatabase.CreateFolder("Assets/Scenes", "Veri");
+        ArtciYapi.DosyaBaslat("Assets/Scenes/Veri/Menu_Aglar.asset");
 
-        // ---------------- Çevre: çok katlı Türk apartmanlarıyla çevrili mahalle parkı ----------------
-        zeminler.Add(Kutu("Zemin_Park", new Vector3(0f, -0.06f, 4f), new Vector3(54f, 0.1f, 54f), "Cim", gPark));
-        Susle(Kutu("Yol", new Vector3(0f, -0.005f, 0f), new Vector3(2f, 0.02f, 12f), "Yol_Tasi", gPark));
-        ToplanmaAlaniGorseli(new Vector3(-6f, 0f, 6f), 4f, 0f, gPark);
-        DisApartmanKur("Bina_1", new Vector3(-13f, 0f, 17f), 11f, 9f, 5, "Dis_Cephe_Krem", 180f, false, 401, gPark);
-        DisApartmanKur("Bina_2", new Vector3(0f, 0f, 22f), 13f, 9f, 4, "Dis_Cephe", 180f, false, 402, gPark);
-        DisApartmanKur("Bina_3", new Vector3(13f, 0f, 17f), 11f, 9f, 5, "Dis_Cephe_Gri", 180f, false, 403, gPark);
-        DisApartmanKur("Bina_4", new Vector3(18f, 0f, 4f), 10f, 8f, 4, "Dis_Cephe_Krem", -90f, false, 404, gPark);
-        float[,] agac = { { -4f, -3f }, { 5f, -2f }, { 7f, 7f }, { -9f, 1f }, { 9f, 12f } };
-        for (int i = 0; i < agac.GetLength(0); i++)
-            Agac("Agac_" + (i + 1), new Vector3(agac[i, 0], 0f, agac[i, 1]), gPark);
+        // ---------------- Çevre: apartmanların arasında mahalle parkı ----------------
+        Material cim = Yuzey("Cimen", "Doku_Cim", 2.2f, new Color(0.62f, 0.66f, 0.55f), 1f, 0.5f), tas = Yuzey("OkulTas", "Doku_Kaldirim", 1.8f, new Color(0.80f, 0.80f, 0.80f), 1f, 0.7f);
+        ZeminYap("Zemin_Park", cim, -60f, 60f, -50f, 60f, -0.03f, gPark);
+        ZeminYap("Yol", tas, -3.2f, 3.2f, -14f, 6f, 0f, gPark);
+        ZeminYap("Yol_Alistirma", tas, 3.2f, 12f, -3f, 6f, 0f, gPark);
+        ZeminYap("Yol_Toplanma", tas, -13f, -3.2f, 1.5f, 11f, 0f, gPark);
+        ToplanmaAlaniYap(new Vector3(-8.4f, 0f, 6.4f), 3.2f, Vector3.right, gPark);
+        Color[] br = { new Color(0.94f, 0.87f, 0.74f), new Color(0.93f, 0.93f, 0.91f), new Color(0.84f, 0.62f, 0.42f), new Color(0.62f, 0.70f, 0.78f), new Color(0.88f, 0.78f, 0.60f) };
+        float[,] bn = { { -26f, 30f, 180f, 5f }, { -8f, 33f, 180f, 4f }, { 10f, 32f, 180f, 5f }, { 28f, 30f, 180f, 6f }, { 36f, 6f, -90f, 5f }, { -36f, 6f, 90f, 5f }, { -14f, -32f, 0f, 5f }, { 12f, -33f, 0f, 4f } };
+        for (int i = 0; i < bn.GetLength(0); i++) KomsuBina("Bina_" + i, new Vector3(bn[i, 0], 0f, bn[i, 1]), bn[i, 2], 15f, 11f, (int)bn[i, 3], Cephe("K" + i % 5, br[i % 5]), 400 + i, gPark);
+        float[,] agac = { { -5.5f, -4f }, { 5.8f, -6f }, { 4.6f, 10f }, { -14f, 0f }, { 14f, 10f }, { -3.5f, 14f }, { -17f, 15f }, { 17f, -3f }, { 22f, 18f } };
+        for (int i = 0; i < agac.GetLength(0); i++) EkModel("Agac_" + i, AgacModeli(i), new Vector3(agac[i, 0], 0f, agac[i, 1]), i * 67f, gPark).transform.localScale = Vector3.one * (0.80f + (i * 37 % 10) * 0.035f);
+        for (int i = 0; i < 3; i++) EkModel("SokakLambasi_" + i, "Model_SokakLambasi", new Vector3(-3.6f, 0f, -10f + i * 9f), 90f, gPark);
+        // Park bankları
+        ArtciYapi bk = new ArtciYapi("Banklar", gPark, false);
+        Material ah = Yuzey("ManavTahta", "Doku_Mese", 1.2f, new Color(0.72f, 0.56f, 0.38f), 0.7f, 0.6f), dm = Duz("CitDemiri", new Color(0.075f, 0.095f, 0.085f), 0.45f, 0.3f);
+        foreach (Vector3 o in new[] { new Vector3(3.0f, 0f, -3.6f), new Vector3(3.0f, 0f, -8.2f) })
+        {
+            for (int i = 0; i < 4; i++) bk.Kutu(ah, o + new Vector3(-0.42f + i * 0.11f, 0.42f, -0.85f), o + new Vector3(-0.33f + i * 0.11f, 0.46f, 0.85f), 0.006f);
+            for (int i = 0; i < 3; i++) bk.Kutu(ah, o + new Vector3(0.06f + i * 0.03f, 0.56f + i * 0.13f, -0.85f), o + new Vector3(0.09f + i * 0.03f, 0.66f + i * 0.13f, 0.85f), 0.006f);
+            foreach (float z in new[] { -0.65f, 0.65f }) bk.Boru(dm, 0.02f, 8, ArtciYapi.Yuvarla(0.05f, o + new Vector3(-0.40f, 0f, z), o + new Vector3(-0.38f, 0.41f, z), o + new Vector3(0.05f, 0.40f, z), o + new Vector3(0.17f, 0.95f, z)));
+            foreach (float z in new[] { -0.65f, 0.65f }) bk.Boru(dm, 0.02f, 8, o + new Vector3(0.02f, 0.40f, z), o + new Vector3(0.10f, 0f, z));
+            bk.Carpisma(o + new Vector3(-0.15f, 0.25f, 0f), new Vector3(0.6f, 0.5f, 1.7f));
+        }
+        bk.Bitir();
 
         // ---------------- Başlık ----------------
+        GameObject bz = new GameObject("BaslikZemini");
+        bz.transform.SetParent(gMenu, false);
+        PanelArka("Arka", bz.transform, new Vector3(0f, 2.62f, 2.6f), new Vector2(1.9f, 0.66f));
         Yazi("Baslik", "ARTÇI", new Vector3(0f, 2.78f, 2.6f), 0f, 0.04f, new Color(1f, 0.55f, 0.2f), gMenu);
         Yazi("AltBaslik", "Deprem ve Sonrası", new Vector3(0f, 2.43f, 2.6f), 0f, 0.016f, Color.white, gMenu);
 
@@ -93,13 +113,14 @@ public static partial class ArtciSahneKurucu
             "VR GÖZLÜK\n" +
             "Yan tuş (kavrama): seç / tut\n" +
             "Tetik: tuttuğun aleti kullan\n" +
+            "X: yakındakilere seslen\n" +
             "Sol çubuk: yürü\n" +
             "Sağ çubuk: ışınlan / dön\n" +
             "Çömelmek için gerçekten eğil\n\n" +
             "MASAÜSTÜ\n" +
-            "WASD yürü, sağ tık bak\n" +
-            "Sol tık seç, E al, F kullan\n" +
-            "Q bırak, C eğil, Esc menü",
+            "WASD yürü, fareyle bak\n" +
+            "E al / aç / tutun, sol tık kullan\n" +
+            "F seslen, C eğil, Q bırak",
             yardim.transform, new Vector3(0f, 0.44f, 0f), 0.0068f, Color.white, TextAnchor.UpperCenter);
 
         GameObject ekip = new GameObject("Ekip");
@@ -129,12 +150,14 @@ public static partial class ArtciSahneKurucu
         alistirma.hedefDaire = Nokta("Hedef_Daire_Merkez", new Vector3(8f, 0f, 0.9f), 0f, gAlistirma);
         alistirma.daireYaricapi = 0.8f;
 
-        SaglamMasa("Fener_Masasi", new Vector3(6.6f, 0f, 2.4f), 1.0f, 0.6f, "Ahsap_Acik", gAlistirma);
-        alistirma.fener = FenerKur(new Vector3(6.6f, 0.82f, 2.4f), 0f, gAlistirma);
-        Yazi("Fener_Etiket", "EL FENERİ", new Vector3(6.6f, 1.05f, 2.4f), 0f, 0.006f, Color.white, gAlistirma);
+        GameObject kmd = SabitEsya("Model_Komodin", new Vector3(6.4f, 0f, 2.4f), 180f, gAlistirma);
+        float kust = 0f;
+        foreach (Renderer rr in kmd.GetComponentsInChildren<Renderer>()) kust = Mathf.Max(kust, rr.bounds.max.y);
+        alistirma.fener = FenerKur(new Vector3(6.4f, kust + 0.03f, 2.4f), 0f, gAlistirma);
+        Yazi("Fener_Etiket", "EL FENERİ", new Vector3(6.4f, kust + 0.3f, 2.4f), 0f, 0.006f, Color.white, gAlistirma);
 
-        SaglamMasa("Egilme_Masasi", new Vector3(9.4f, 0f, 2.4f), 1.4f, 0.8f, "Kirmizi", gAlistirma);
-        alistirma.masaAlti = BolgeYap("Egilme_Masasi_Alti", BolgeTuru.GuvenliBolge, new Vector3(9.4f, 0.37f, 2.4f), new Vector3(1.24f, 0.72f, 0.64f), gAlistirma);
+        SabitEsya("Model_YemekMasasi", new Vector3(9.9f, 0f, 2.4f), 0f, gAlistirma);
+        alistirma.masaAlti = BolgeYap("Egilme_Masasi_Alti", BolgeTuru.GuvenliBolge, new Vector3(9.9f, 0.37f, 2.4f), new Vector3(1.4f, 0.72f, 0.75f), gAlistirma);
 
         Kutu("Buton_Ayagi", new Vector3(8f, 0.5f, 3.4f), new Vector3(0.35f, 1.0f, 0.35f), "Metal_Gri", gAlistirma);
         GameObject butonYeri = new GameObject("Buton_Yeri");
@@ -157,5 +180,11 @@ public static partial class ArtciSahneKurucu
         Bagla(alistirmaButonu, alistirma.Baslat);
 
         SistemleriKur(0, Vector3.zero, 0f);
+
+        GunduzIsigi(gIsik, 24f);
+        YansimaKur("Yansima_Park", new Vector3(-30f, -0.5f, -26f), new Vector3(30f, 14f, 26f), 1f, gIsik);
+        SondaHacmi(gIsik, "SondaHacmi_Park", new Vector3(0f, 2f, 1f), new Vector3(34f, 4.5f, 30f), 1, 2);
+        SondaHacmi(gIsik, "SondaHacmi_Dis", new Vector3(0f, 9f, 0f), new Vector3(120f, 20f, 90f), 2, 3);
+        IsikHaritasiAyari();
     }
 }

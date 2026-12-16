@@ -77,7 +77,7 @@ public class SabitlemeGorevYoneticisi : MonoBehaviour
     public Gorev gorev;
     public int toplamYuva;
     public int tamamlanan;
-    public TextMesh sayacYazisi;
+    public TMPro.TextMeshPro sayacYazisi;
     string temelBaslik;
 
     void Start()

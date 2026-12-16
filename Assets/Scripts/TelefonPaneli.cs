@@ -13,7 +13,7 @@ public class TelefonPaneli : MonoBehaviour
     public GameObject icerik;
     public GameObject tusTakimi;
     public GameObject bilgiAlani;
-    public TextMesh ekran;
+    public TMPro.TextMeshPro ekran;
     public EtkilesimNesnesi[] bilgiButonlari = new EtkilesimNesnesi[5];
     public float uzaklik = 1.1f;
 
@@ -110,7 +110,7 @@ public class TelefonPaneli : MonoBehaviour
         for (int i = 0; i < bilgiButonlari.Length; i++)
         {
             if (bilgiButonlari[i] == null) continue;
-            TextMesh tm = bilgiButonlari[i].GetComponentInChildren<TextMesh>(true);
+            TMPro.TextMeshPro tm = bilgiButonlari[i].GetComponentInChildren<TMPro.TextMeshPro>(true);
             if (tm != null) tm.text = Karne.SatirlaraBol(bilgiler[yerlesim[i]], 30);
             Renderer r = bilgiButonlari[i].GetComponent<Renderer>();
             if (r != null) r.material.color = bilgiButonlari[i].butonRengi;

@@ -15,7 +15,7 @@ public class AlistirmaYoneticisi : MonoBehaviour
     public float daireYaricapi = 0.8f;
     public ElAleti fener;
     public Bolge masaAlti;
-    public TextMesh tabela;
+    public TMPro.TextMeshPro tabela;
     public GameObject tamamIsareti;
 
     [Header("Durum (otomatik)")]
@@ -25,8 +25,8 @@ public class AlistirmaYoneticisi : MonoBehaviour
     {
         "",
         "ADIM 1 / 4 · HAREKET\n\nYerdeki YEŞİL DAİREYE git.\n\nVR: sağ çubuğu it, ışını daireye tut, bırak (ışınlan)\nya da sol çubukla yürü.\nMasaüstü: W A S D",
-        "ADIM 2 / 4 · TUTMA\n\nMasadaki EL FENERİNİ al ve yak.\n\nVR: ışını fenere tut, YAN TUŞA (kavrama) bas = tut,\nTETİĞE bas = yak.\nMasaüstü: fenere bak, E = al, F = yak",
-        "ADIM 3 / 4 · EĞİLME\n\nKırmızı masanın ALTINA gir.\n\nVR: gerçekten çömel, başını masanın altına sok.\nMasaüstü: C tuşunu basılı tut ve yürü.",
+        "ADIM 2 / 4 · TUTMA\n\nMasadaki EL FENERİNİ al ve yak.\n\nVR: ışını fenere tut, YAN TUŞA (kavrama) bas = tut,\nTETİĞE bas = yak.\nMasaüstü: fenere bak, E = al, sol tık = yak",
+        "ADIM 3 / 4 · EĞİLME\n\nYemek masasının ALTINA gir.\n\nVR: gerçekten çömel, başını masanın altına sok.\nMasaüstü: C tuşunu basılı tut ve yürü.",
         "ADIM 4 / 4 · SEÇME\n\nYeşil butona BAS.\n\nVR: ışını butona tut, YAN TUŞA bas.\nMasaüstü: butona bak, sol tık.",
         "ALIŞTIRMA TAMAM!\n\nArtık hazırsın.\n\"MENÜYE DÖN\" butonuna basıp\nLevel 1'den başlayabilirsin."
     };

@@ -15,7 +15,7 @@ EditorBuildSettings:
     path: Assets/Scenes/Level2_Ev.unity
     guid: ed51301a09acd25468acf860503c1b45
   - enabled: 1
-    path: Assets/Scenes/Level3_Apartman.unity
+    path: Assets/Scenes/Level3_Market.unity
     guid: e8c34c8d9abdf4d4681b628fc5a78e7c
   - enabled: 1
     path: Assets/Scenes/Level4_Enkaz.unity

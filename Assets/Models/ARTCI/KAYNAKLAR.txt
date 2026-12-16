@@ -84,7 +84,7 @@ Model_SirtCantasi
     "Small Black Backpack" — Jungle Jim — CC-BY 4.0 — https://sketchfab.com/3d-models/3f584ae6b16e45c8ae69081f4609d75a
 Model_CopKutusu
     "Plastic round bin" — Sousinho — Free Standard — https://sketchfab.com/3d-models/cf7c9f627f344138a291a431c42beaae
-Model_Agac
+Model_Agac, Model_Agac2, Model_Agac3 (gövde ve dallar proje için üretildi; yalnız kabuk ve yaprak dokuları alındı)
     "Petiolate oak tree" — Georgeous — CC-BY 4.0 — https://sketchfab.com/3d-models/748ebed1c5f244bb8f470c4ad5557431
 Model_OfisKapisi
     "Office doors" — Sousinho — CC-BY 4.0 — https://sketchfab.com/3d-models/6515d00b831b461695d01591a5b732fd
@@ -142,3 +142,98 @@ Yapılan değişiklikler: yalnızca parçacık, shader, doku ve materyal dosyala
 
 Model_BetonParca_1, Model_BetonParca_2, Model_BetonParca_3
     Prosedürel kırık beton parçaları (Poly Haven "Concrete Wall 003" dokusuyla kaplandı).
+
+EK (2026-12-16) POLY HAVEN (polyhaven.com), lisans: CC0
+
+Model_Matkap
+    "Drill 01" — Fernando Quinn — https://polyhaven.com/a/Drill_01
+Model_AletCantasi
+    "Metal Toolbox" — Mateusz Sadek — https://polyhaven.com/a/metal_toolbox
+Model_Berjer
+    "Modern Arm Chair 01" — Vibrant Nordic — https://polyhaven.com/a/modern_arm_chair_01
+Model_OrtaSehpa
+    "Modern Coffee Table 01" — Amin — https://polyhaven.com/a/modern_coffee_table_01
+Model_Yastiklar
+    "Throw Pillows 01" — Serhii Khromov — https://polyhaven.com/a/throw_pillows_01
+Model_Vazo_1
+    "Ceramic Vase 01" — James Ray Cock — https://polyhaven.com/a/ceramic_vase_01
+Model_Vazo_2
+    "Ceramic Vase 03" — James Ray Cock — https://polyhaven.com/a/ceramic_vase_03
+Model_Sukulent
+    "Potted Plant 04" — James Ray Cock — https://polyhaven.com/a/potted_plant_04
+Model_Tencere
+    "Pot Enamel 01" — Kuutti Siitonen — https://polyhaven.com/a/pot_enamel_01
+Model_KesmeTahtasi
+    "Wooden Cutting Board" — Kuutti Siitonen — https://polyhaven.com/a/wooden_cutting_board
+Model_CayTakimi
+    "Tea Set 01" — James Ray Cock, Rico Cilliers, Jurita Burger — https://polyhaven.com/a/tea_set_01
+Model_CalarSaat
+    "Alarm Clock 01" — Yann Kervran, James Ray Cock — https://polyhaven.com/a/alarm_clock_01
+Model_Sepet
+    "Wicker Basket 02" — Kuutti Siitonen — https://polyhaven.com/a/wicker_basket_02
+Model_Temizlik_1
+    "Multi Cleaner Bottle" — James Ray Cock — https://polyhaven.com/a/multi_cleaner_bottle
+Model_Temizlik_2
+    "Bleach Bottle" — James Ray Cock — https://polyhaven.com/a/bleach_bottle
+Model_Temizlik_3
+    "All Purpose Cleaner" — Kuutti Siitonen — https://polyhaven.com/a/all_purpose_cleaner
+Model_Cerceve_1
+    "Hanging Picture Frame 01" — James Ray Cock — https://polyhaven.com/a/hanging_picture_frame_01
+Model_Cerceve_2
+    "Hanging Picture Frame 02" — James Ray Cock — https://polyhaven.com/a/hanging_picture_frame_02
+Model_Cerceve_3
+    "Fancy Picture Frame 01" — Rob Tuytel, Rico Cilliers — https://polyhaven.com/a/fancy_picture_frame_01
+Model_SigortaPanosu
+    "Power Box 01" — Rico Cilliers, Yann Kervran — https://polyhaven.com/a/power_box_01
+Model_Tornavida
+    "Screwdriver" — PierreB3D — https://polyhaven.com/a/screwdriver
+Model_Metre
+    "Measuring Tape 01" — Kuutti Siitonen — https://polyhaven.com/a/measuring_tape_01
+Model_KlimaDis
+    "Exterior Aircon Unit" — Monsta3D — https://polyhaven.com/a/exterior_aircon_unit
+Model_Ayna
+    "Ornate Mirror 01" — James Ray Cock — https://polyhaven.com/a/ornate_mirror_01
+Model_Cephe
+    "Modular Urban Apartments Facade" — James Ray Cock — https://polyhaven.com/a/modular_urban_apartments_facade
+Model_Elma
+    "Food Apple 01" — Oliver Harries — https://polyhaven.com/a/food_apple_01
+Model_OrtuluAraba
+    "Covered Car" — MP — https://polyhaven.com/a/covered_car
+Model_Firca
+    "Plastic Broom" — L — https://polyhaven.com/a/plastic_broom
+Doku_Laminat
+    "Laminate Floor 02" — Dario Barresi, Charlotte Baglioni — https://polyhaven.com/a/laminate_floor_02
+Doku_DuvarBoya
+    "Beige Wall 001" — Dimitrios Savva, Rico Cilliers — https://polyhaven.com/a/beige_wall_001
+Doku_Stucco
+    "White Stucco" — Amal Kumar — https://polyhaven.com/a/white_stucco
+Doku_UzunFayans
+    "Long White Tiles" — Jenelle van Heerden, Sergej Majboroda — https://polyhaven.com/a/long_white_tiles
+Doku_Granit
+    "Granite Tile" — Charlotte Baglioni — https://polyhaven.com/a/granite_tile
+Doku_Mese
+    "Oak Veneer 01" — Jenelle van Heerden — https://polyhaven.com/a/oak_veneer_01
+Doku_BeyazMese
+    "White Oak Veneer" — Jenelle van Heerden — https://polyhaven.com/a/white_oak_veneer
+Doku_Ceviz
+    "Walnut Veneer" — Jenelle van Heerden — https://polyhaven.com/a/walnut_veneer
+Doku_YunHali
+    "Poly Wool Herringbone" — colormass, Rico Cilliers — https://polyhaven.com/a/poly_wool_herringbone
+Doku_Keten
+    "Rough Linen" — colormass, Rico Cilliers — https://polyhaven.com/a/rough_linen
+Doku_Parketas
+    "Pavement 03" — Dario Barresi, Charlotte Baglioni — https://polyhaven.com/a/pavement_03
+Doku_FircaBeton
+    "Brushed Concrete 03" — Amal Kumar — https://polyhaven.com/a/brushed_concrete_03
+Gokyuzu_Gunduz
+    "Kloofendal 48d Partly Cloudy (Pure Sky)" — Greg Zaal, Jarod Guest — https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Model_SondurucuParca_*
+    Model_YanginSondurucu modelinin parçalara ayrılmış hâli (pim, kol ve lüle ayrı hareket eder)
+Alev/T_Alev_A, Alev/T_Alev_B
+    "SmallFlame01" alev kareleri — Unity Labs Paris, Free VFX image sequences & flipbooks (CC0) — https://unity.com/blog/engine-platform/free-vfx-image-sequences-flipbooks
+Barlow (arayüz yazı tipi)
+    Jeremy Tribby — SIL Open Font License 1.1 — https://github.com/jpt/barlow
+Insan/* (karakterler ve animasyonlar)
+    Microsoft Rocketbox Avatar Library — MIT License, Copyright (c) Microsoft Corporation — https://github.com/microsoft/Microsoft-Rocketbox
+Doku_Urunler
+    Market ürün ambalajları — bu proje için çizildi, markalar kurgudur

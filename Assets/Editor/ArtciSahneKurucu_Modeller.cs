@@ -56,7 +56,7 @@ public static partial class ArtciSahneKurucu
         {
             Renderer r = hepsi[i];
             if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
-            if (r.GetComponent<TextMesh>() != null) continue;
+            if (r.GetComponent<TMPro.TextMeshPro>() != null) continue;
             if (!r.enabled) continue;
             if (liste != null) liste.Add(r);
             if (!var) { sinir = r.bounds; var = true; }
@@ -150,6 +150,9 @@ public static partial class ArtciSahneKurucu
     }
 
     /// Yer tutucusu olmayan ek model: pivotu verilen noktaya gelir. Model yoksa null döner.
+    /// Üç ayrı ağaç sırayla kullanılır; yan yana duranlar birbirinin aynısı olmasın.
+    static string AgacModeli(int i) { int t = (i * 2 + i / 3) % 3; return t == 0 ? "Model_Agac" : "Model_Agac" + (t + 1); }
+
     static GameObject EkModel(string ad, string modelAdi, Vector3 konum, float yAci, Transform grup)
     {
         GameObject prefab = ModelBul(modelAdi);
@@ -161,6 +164,7 @@ public static partial class ArtciSahneKurucu
         ModelFiziginiSil(model);
         if (grup != null) model.transform.SetParent(grup, true);
         kullanilanModelSayisi++;
+        foreach (Transform t in model.GetComponentsInChildren<Transform>()) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.ReflectionProbeStatic);
         return model;
     }
 

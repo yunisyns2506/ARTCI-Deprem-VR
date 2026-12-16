@@ -8,7 +8,7 @@ using UnityEngine;
 public class AfetCantasi : MonoBehaviour
 {
     public Gorev gorev;
-    public TextMesh sayacYazisi;
+    public TMPro.TextMeshPro sayacYazisi;
     public GameObject hedefHalka;
     public int toplamEsya = 5;
     public float yakalamaMesafesi = 0.55f;

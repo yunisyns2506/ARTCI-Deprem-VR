@@ -26,7 +26,7 @@ public class EkranEfekti : MonoBehaviour
 
         if (perde == null || bagliKamera != oyuncu.kafa) PerdeyiKur(oyuncu.kafa);
 
-        bool dumanda = HasarBolgesi.OyuncuDumanda;
+        bool dumanda = HasarBolgesi.OyuncuDumanda || DumanKatmani.OyuncuDumanda;
         dumanOrani = Mathf.MoveTowards(dumanOrani, dumanda ? 1f : 0f, Time.deltaTime * (dumanda ? 0.8f : 1.5f));
         float kizarma = Mathf.Clamp01(oyuncu.hasarBirikimi * 0.08f);
 

@@ -9,10 +9,10 @@ public static class Ilerleme
     public const int LevelSayisi = 4;
 
     public static readonly string[] SahneAdlari =
-        { "AnaMenu", "Level1_Okul", "Level2_Ev", "Level3_Apartman", "Level4_Enkaz" };
+        { "AnaMenu", "Level1_Okul", "Level2_Ev", "Level3_Market", "Level4_Enkaz" };
 
     public static readonly string[] LevelBasliklari =
-        { "Ana Menü", "Level 1 – Okul", "Level 2 – Ev", "Level 3 – Apartman", "Final – Enkaz Altı" };
+        { "Ana Menü", "Level 1 – Okul", "Level 2 – Ev", "Level 3 – Market", "Final – Enkaz Altı" };
 
     /// Menü açıldığında karne panelinin gösterilmesi istenirse true yapılır.
     public static bool MenudeKarneGoster;

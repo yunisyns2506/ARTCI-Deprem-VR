@@ -8,7 +8,7 @@ public static class SesUretici
 {
     const int Ornekleme = 22050;
 
-    static AudioClip gurleme, ates, duduk, vurma, basari, hata, dogru, matkap, siren, bildirim, oksuruk, cam, telefonTus, telefonCalma;
+    static AudioClip gurleme, ates, duduk, vurma, basari, hata, dogru, matkap, siren, bildirim, oksuruk, cam, telefonTus, telefonCalma, puskurme, matkapMotoru, tik, tok, gumbur, tislama, camPatlama;
 
     /// Derin deprem gürlemesi (döngü için)
     public static AudioClip Gurleme { get { return gurleme != null ? gurleme : (gurleme = GurlemeOlustur()); } }
@@ -29,6 +29,20 @@ public static class SesUretici
     public static AudioClip Cam { get { return cam != null ? cam : (cam = CamOlustur()); } }
     public static AudioClip TelefonTus { get { return telefonTus != null ? telefonTus : (telefonTus = NotalarOlustur("tus", new float[] { 941f }, 0.08f)); } }
     public static AudioClip TelefonCalma { get { return telefonCalma != null ? telefonCalma : (telefonCalma = CalmaOlustur()); } }
+
+    /// Söndürücüden basınçla çıkan toz (döngü için)
+    public static AudioClip Puskurme { get { return puskurme != null ? puskurme : (puskurme = GurultuOlustur("puskurme", 2f, 0.55f, 0.06f, 0.55f, 31)); } }
+    /// Kaçan gazın ince tıslaması (döngü için)
+    public static AudioClip Tislama { get { return tislama != null ? tislama : (tislama = GurultuOlustur("tislama", 2f, 0.95f, 0.45f, 0.30f, 37)); } }
+    /// Akülü matkap motoru (döngü için)
+    public static AudioClip MatkapMotoru { get { return matkapMotoru != null ? matkapMotoru : (matkapMotoru = MotorOlustur()); } }
+    /// Küçük metal tıkırtısı (pim, vida, mandal)
+    public static AudioClip Tik { get { return tik != null ? tik : (tik = DarbeOlustur("tik", 0.12f, 1900f, 55f, 0.5f, 41)); } }
+    /// Tahta / plastik eşyanın düşmesi
+    public static AudioClip Tok { get { return tok != null ? tok : (tok = DarbeOlustur("tok", 0.28f, 170f, 24f, 0.7f, 43)); } }
+    /// Ağır mobilyanın devrilmesi
+    public static AudioClip Gumbur { get { return gumbur != null ? gumbur : (gumbur = DarbeOlustur("gumbur", 0.9f, 58f, 7f, 0.95f, 47)); } }
+    public static AudioClip CamPatlama { get { return camPatlama != null ? camPatlama : (camPatlama = CamPatlamaOlustur()); } }
 
     /// Kısa bir sesi verilen konumda çalar (ses kaynağı kendiliğinden yok olur).
     public static void Cal(AudioClip ses, Vector3 konum, float siddet = 0.8f)
@@ -95,6 +109,79 @@ public static class SesUretici
         for (int i = 1; i < n; i++) if (Mathf.Abs(v[i]) < Mathf.Abs(v[i - 1]) * 0.93f && Mathf.Abs(v[i - 1]) > 0.3f) v[i] += v[i - 1] * 0.9f;
         Kenarlari(v, 0.05f);
         return Olustur("ates", v);
+    }
+
+    /// Bant geçiren gürültü: ust = üst kesim, alt = alt kesim (0-1, 1 = en tiz). Başı sonuna kusursuz bağlanır.
+    static AudioClip GurultuOlustur(string ad, float sure, float ust, float alt, float siddet, int tohum)
+    {
+        int n = (int)(Ornekleme * sure), gecis = Ornekleme / 5;
+        float[] h = new float[n + gecis];
+        System.Random r = new System.Random(tohum);
+        float a = 0f, b = 0f;
+        for (int i = 0; i < h.Length; i++)
+        {
+            float beyaz = (float)(r.NextDouble() * 2.0 - 1.0);
+            a += (beyaz - a) * ust;
+            b += (a - b) * alt;
+            h[i] = (a - b) * siddet;
+        }
+        float[] v = new float[n];
+        for (int i = 0; i < n; i++)
+            v[i] = i < gecis ? Mathf.Lerp(h[n + i], h[i], i / (float)gecis) : h[i];
+        return Olustur(ad, v);
+    }
+
+    static AudioClip MotorOlustur()
+    {
+        int n = Ornekleme;                       // 1 sn; bütün frekanslar tam sayı, döngü pürüzsüz
+        float[] v = new float[n];
+        System.Random r = new System.Random(53);
+        float s = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Ornekleme * 2f * Mathf.PI;
+            s += ((float)(r.NextDouble() * 2.0 - 1.0) - s) * 0.4f;
+            float disli = 0.5f + 0.5f * Mathf.Sin(t * 38f);
+            v[i] = 0.22f * Mathf.Sin(t * 310f) + 0.16f * Mathf.Sin(t * 620f + 0.6f) + 0.10f * Mathf.Sin(t * 1550f) + s * 0.22f * disli;
+        }
+        return Olustur("matkapmotoru", v);
+    }
+
+    static AudioClip DarbeOlustur(string ad, float sure, float frekans, float sonum, float gurultu, int tohum)
+    {
+        int n = (int)(Ornekleme * sure);
+        float[] v = new float[n];
+        System.Random r = new System.Random(tohum);
+        float s = 0f, k = Mathf.Clamp01(frekans / 2500f + 0.08f);
+        for (int i = 0; i < n; i++)
+        {
+            float t = (float)i / Ornekleme;
+            s += ((float)(r.NextDouble() * 2.0 - 1.0) - s) * k;
+            float ton = Mathf.Sin(2f * Mathf.PI * frekans * t * (1f - 0.25f * t)) + 0.45f * Mathf.Sin(2f * Mathf.PI * frekans * 2.37f * t);
+            v[i] = Mathf.Clamp((ton * 0.45f + s * gurultu) * Mathf.Exp(-t * sonum) * Mathf.Clamp01(i / 20f), -1f, 1f);
+        }
+        return Olustur(ad, v);
+    }
+
+    static AudioClip CamPatlamaOlustur()
+    {
+        int n = (int)(Ornekleme * 1.4f);
+        float[] v = new float[n];
+        System.Random r = new System.Random(59);
+        for (int i = 0; i < 600; i++) v[i] += (float)(r.NextDouble() * 2.0 - 1.0) * 0.6f * (1f - i / 600f);
+        for (int k = 0; k < 46; k++)              // tek tek çınlayan kırıklar
+        {
+            int bas = (int)(Mathf.Pow((float)r.NextDouble(), 2f) * n * 0.75f);
+            float f = 2300f + (float)r.NextDouble() * 5200f, g = 0.05f + (float)r.NextDouble() * 0.12f, so = 18f + (float)r.NextDouble() * 35f;
+            for (int i = bas; i < n; i++)
+            {
+                float t = (i - bas) / (float)Ornekleme;
+                if (t > 0.3f) break;
+                v[i] += Mathf.Sin(2f * Mathf.PI * f * t) * g * Mathf.Exp(-t * so);
+            }
+        }
+        for (int i = 0; i < n; i++) v[i] = Mathf.Clamp(v[i], -1f, 1f);
+        return Olustur("campatlama", v);
     }
 
     static AudioClip DudukOlustur()

@@ -66,8 +66,8 @@ public static partial class ArtciSahneKurucu
     public static void KurOkul() { TekKur(1); }
     [MenuItem("ARTCI/Tek Sahne Kur/2 - Level 2 Ev", false, 22)]
     public static void KurEv() { TekKur(2); }
-    [MenuItem("ARTCI/Tek Sahne Kur/3 - Level 3 Apartman", false, 23)]
-    public static void KurApartman() { TekKur(3); }
+    [MenuItem("ARTCI/Tek Sahne Kur/3 - Level 3 Market", false, 23)]
+    public static void KurMarket() { TekKur(3); }
     [MenuItem("ARTCI/Tek Sahne Kur/4 - Final Enkaz", false, 24)]
     public static void KurEnkaz() { TekKur(4); }
 
@@ -90,7 +90,7 @@ public static partial class ArtciSahneKurucu
             case 0: MenuSahnesiniKur(); break;
             case 1: OkulSahnesiniKur(); break;
             case 2: EvSahnesiniKur(); break;
-            case 3: ApartmanSahnesiniKur(); break;
+            case 3: MarketSahnesiniKur(); break;
             default: EnkazSahnesiniKur(); break;
         }
 
@@ -169,7 +169,7 @@ public static partial class ArtciSahneKurucu
         string ad = SceneManager.GetActiveScene().name;
         if (ad == "Level1_Okul") gorunum.LookAt(new Vector3(1.6f, 0.8f, -1.2f), Quaternion.Euler(42f, -38f, 0f), 10.5f);
         else if (ad == "Level2_Ev") gorunum.LookAt(new Vector3(0f, 0.8f, 0f), Quaternion.Euler(50f, -30f, 0f), 11f);
-        else if (ad == "Level3_Apartman") gorunum.LookAt(new Vector3(1f, 3f, 1f), Quaternion.Euler(45f, -35f, 0f), 14f);
+        else if (ad == "Level3_Market") gorunum.LookAt(new Vector3(0f, 3f, 1f), Quaternion.Euler(45f, -35f, 0f), 16f);
         else if (ad == "Level4_Enkaz") gorunum.LookAt(new Vector3(0f, 0.8f, 0f), Quaternion.Euler(35f, -30f, 0f), 4.5f);
         else gorunum.LookAt(new Vector3(0f, 1.5f, 2.5f), Quaternion.Euler(10f, 0f, 0f), 5f);
         gorunum.Repaint();

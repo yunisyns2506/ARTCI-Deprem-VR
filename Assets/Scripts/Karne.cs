@@ -72,6 +72,26 @@ public static class Karne
         Kaydet();
     }
 
+    /// Sonuç panelindeki kısa özet: doğru/eksik sayısı ve geliştirilmesi gereken ilk birkaç konu.
+    public static string SonucOzeti(int level, int enFazla)
+    {
+        int dogru = 0, yanlis = 0;
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < Veri.kayitlar.Count; i++)
+        {
+            Kayit k = Veri.kayitlar[i];
+            if (k.level != level) continue;
+            if (k.dogru) { dogru++; continue; }
+            if (++yanlis > enFazla) continue;
+            string m = k.olay.StartsWith("Yapılmadı: ") ? k.olay.Substring(11) : k.olay;
+            if (m.Length > 58) m = m.Substring(0, 57).TrimEnd() + "…";
+            s.Append("\n").Append(m);
+        }
+        if (yanlis > enFazla) s.Append("\n<color=#9FB0C4>ve ").Append(yanlis - enFazla).Append(" konu daha</color>");
+        string bas = "\n\n<color=#66D984>" + dogru + " doğru karar</color>     <color=#FF9A7A>" + yanlis + " eksik</color>";
+        return yanlis == 0 ? bas : bas + "\n<size=88%><color=#FFB238>Bir dahaki sefere</color>" + s + "</size>";
+    }
+
     public static void TepkiSuresiKaydet(int level, float saniye)
     {
         Veri.tepkiSureleri[level] = saniye;

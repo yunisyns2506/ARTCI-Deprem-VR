@@ -30,7 +30,29 @@ public class EtkilesimNesnesi : MonoBehaviour
     [Header("Durum (otomatik)")]
     public bool kullanildi;
 
-    float sonSecim = -10f;
+    [Tooltip("Panel düğmesi mi? Üzerine gelince hafifçe büyür.")]
+    public bool buton;
+
+    float sonSecim = -10f, vurguZamani = -1f, vurgu;
+    Vector3 olcek;
+    UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable xr;
+
+    void Awake()
+    {
+        olcek = transform.localScale;
+        xr = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable>();
+    }
+
+    /// Masaüstünde nişan üstündeyken her kare çağrılır.
+    public void UzerineGel() { vurguZamani = Time.unscaledTime; }
+
+    void LateUpdate()
+    {
+        if (!buton) return;
+        bool var = SecilebilirMi && (Time.unscaledTime - vurguZamani < 0.06f || (xr != null && xr.isHovered));
+        vurgu = Mathf.MoveTowards(vurgu, var ? 1f : 0f, Time.unscaledDeltaTime * 9f);
+        transform.localScale = new Vector3(olcek.x * (1f + 0.035f * vurgu), olcek.y * (1f + 0.07f * vurgu), olcek.z);
+    }
 
     public bool SecilebilirMi
     {

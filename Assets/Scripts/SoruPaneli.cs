@@ -22,10 +22,10 @@ public class SoruPaneli : MonoBehaviour
 
     [Header("Panel parçaları")]
     public GameObject icerik;
-    public TextMesh soruYazisi;
-    public TextMesh geriBildirim;
+    public TMPro.TextMeshPro soruYazisi;
+    public TMPro.TextMeshPro geriBildirim;
     public EtkilesimNesnesi[] butonlar = new EtkilesimNesnesi[3];
-    public float uzaklik = 1.6f;
+    public float uzaklik = 1.35f;
 
     [Header("Durum (otomatik)")]
     public int siradaki;
@@ -58,7 +58,7 @@ public class SoruPaneli : MonoBehaviour
         cevaplandi = false;
         Soru s = sorular[siradaki];
         if (soruYazisi != null)
-            soruYazisi.text = "SORU " + (siradaki + 1) + " / " + sorular.Count + "\n" + Karne.SatirlaraBol(s.metin, 38);
+            soruYazisi.text = "<size=68%><color=#FFB238>SORU " + (siradaki + 1) + " / " + sorular.Count + "</color></size>\n" + Karne.SatirlaraBol(s.metin, 40);
         if (geriBildirim != null) geriBildirim.text = "";
         for (int i = 0; i < butonlar.Length; i++)
         {
@@ -67,8 +67,8 @@ public class SoruPaneli : MonoBehaviour
             butonlar[i].gameObject.SetActive(var);
             if (var)
             {
-                TextMesh tm = butonlar[i].GetComponentInChildren<TextMesh>(true);
-                if (tm != null) tm.text = Karne.SatirlaraBol(s.secenekler[i], 34);
+                TMPro.TextMeshPro tm = butonlar[i].GetComponentInChildren<TMPro.TextMeshPro>(true);
+                if (tm != null) tm.text = Karne.SatirlaraBol(s.secenekler[i], 46);
                 Renderer r = butonlar[i].GetComponent<Renderer>();
                 if (r != null) r.material.color = butonlar[i].butonRengi;
             }
@@ -102,12 +102,12 @@ public class SoruPaneli : MonoBehaviour
             if (butonlar[i] == null) continue;
             Renderer r = butonlar[i].GetComponent<Renderer>();
             if (r == null) continue;
-            if (i == s.dogruCevap) r.material.color = new Color(0.2f, 0.65f, 0.3f);
-            else if (i == secim) r.material.color = new Color(0.8f, 0.2f, 0.18f);
+            if (i == s.dogruCevap) r.material.color = new Color(0.17f, 0.50f, 0.28f);
+            else if (i == secim) r.material.color = new Color(0.66f, 0.20f, 0.17f);
         }
         if (geriBildirim != null)
-            geriBildirim.text = (dogru ? "DOĞRU! " : "YANLIŞ. ") + Karne.SatirlaraBol(s.aciklama, 44);
-        bekleme = 4f;
+            geriBildirim.text = (dogru ? "<color=#66D984>Doğru.</color>\n" : "<color=#FF7A66>Yanlış.</color>\n") + Karne.SatirlaraBol(s.aciklama, 56);
+        bekleme = Mathf.Clamp(2.5f + s.aciklama.Length * 0.045f, 4f, 9f);
     }
 
     void Update()

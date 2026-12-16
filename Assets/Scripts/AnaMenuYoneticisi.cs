@@ -13,11 +13,11 @@ public class AnaMenuYoneticisi : MonoBehaviour
     public EtkilesimNesnesi modButonu;
     public EtkilesimNesnesi karneButonu;
     public EtkilesimNesnesi sifirlaButonu;
-    public TextMesh bilgiYazisi;
+    public TMPro.TextMeshPro bilgiYazisi;
 
     [Header("Karne paneli")]
     public GameObject karnePaneli;
-    public TextMesh karneYazisi;
+    public TMPro.TextMeshPro karneYazisi;
 
     float sifirlaOnaySayaci;
 

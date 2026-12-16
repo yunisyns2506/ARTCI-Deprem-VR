@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR;
+using UnityEngine.XR.Management;
 
 /// <summary>
 /// Sahnede iki oyuncu vardır: VR oyuncusu (gözlük) ve masaüstü test oyuncusu (klavye-fare).
@@ -24,8 +25,18 @@ public class OyuncuSecici : MonoBehaviour
     {
         Ornek = this;
         MasaustuTestKontrol.hareketKilitli = false;   // her sahne serbest başlar
-        bool masaustu = Ilerleme.MasaustuModu || vrOyuncusu == null;
+        bool masaustu = Ilerleme.MasaustuModu || vrOyuncusu == null || (gozlukYoksaMasaustu && !VrCalisiyor);
         ModuAyarla(masaustu);
+    }
+
+    /// OpenXR açılabildi mi? (Quest Link / SteamVR kapalıysa açılmaz; beklemeden masaüstüne geçilir.)
+    static bool VrCalisiyor
+    {
+        get
+        {
+            XRGeneralSettings g = XRGeneralSettings.Instance;
+            return g != null && g.Manager != null && g.Manager.activeLoader != null;
+        }
     }
 
     IEnumerator Start()

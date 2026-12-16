@@ -22,7 +22,7 @@ public class VrGovdeTakip : MonoBehaviour
         {
             govde.radius = yaricap;
             govde.skinWidth = deriKalinligi;
-            govde.stepOffset = 0.3f;
+            govde.stepOffset = 0.22f;
         }
     }
 

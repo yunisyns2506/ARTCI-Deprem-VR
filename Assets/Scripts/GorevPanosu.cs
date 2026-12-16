@@ -7,9 +7,9 @@ using UnityEngine;
 /// </summary>
 public class GorevPanosu : MonoBehaviour
 {
-    public TextMesh baslikYazisi;
-    public TextMesh asamaYazisi;
-    public TextMesh[] satirYazilari = new TextMesh[0];
+    public TMPro.TextMeshPro baslikYazisi;
+    public TMPro.TextMeshPro asamaYazisi;
+    public TMPro.TextMeshPro[] satirYazilari = new TMPro.TextMeshPro[0];
     public Renderer[] satirArkalari = new Renderer[0];
     public Gorev[] gorevler = new Gorev[0];
 
