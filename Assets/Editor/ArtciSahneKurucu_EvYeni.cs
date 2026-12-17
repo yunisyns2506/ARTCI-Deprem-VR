@@ -1,8 +1,9 @@
 // =====================================================================
 //  ARTÇI — Level 2 EV: sahne kurulumu, görevler, ışık ve ışık haritası
-//   Öncesi : kitaplık ve gardırobu L demirle duvara vidala, ağır kolileri yere indir
-//   Deprem : Çök-Kapan-Tutun (masa altı, masanın ayağına tutun)
-//   Sonrası: ayakkabı, yangın, gaz vanası, ana şalter, merdiven, toplanma alanı
+//   Öncesi : deprem çantası (8 eşya), kitaplık ve gardırobu duvara vidala, kolileri indir
+//   Keşif  : 30 saniye, yeşil halkalı güvenli alanlar (hayat üçgeni)
+//   Deprem : Çök-Kapan-Tutun (koltuk, yatak, masa, iç duvar)
+//   Sonrası: yangın, gaz vanası, ana şalter, çantayı al, merdiven, toplanma alanı
 // =====================================================================
 
 using System.Collections.Generic;
@@ -34,38 +35,72 @@ public static partial class ArtciSahneKurucu
         OturmaOdasiDose(e, gEsya);
         KoridorVeAntreDose(e, gEsya);
 
-        Kurulum k = SistemleriKur(2, V(-1.30f, 0.02f, -0.15f), 0f);
+        Kurulum k = SistemleriKur(2, V(-1.40f, 0.02f, 4.45f), 166f);
         OyunYoneticisi oyun = k.oyun;
-        oyun.hazirlikSuresi = 180f;
-        oyun.hazirlikOynama = 30f;
+        oyun.hazirlikSuresi = 540f;
+        oyun.hazirlikOynama = 0f;
+        oyun.kesifSuresi = 30f;
+        oyun.kesifMesaji = "Yeşil halkalara git: güvenli alanlar. Kırmızı halkalardan uzak dur.";
+        oyun.gorevSesi = Efekt("gorev_tamam");
         oyun.sureGizli = true;
         oyun.tahliyeSuresi = 330f;
         oyun.artciVar = true;
         oyun.artciEnErken = 45f;
         oyun.artciEnGec = 80f;
-        oyun.hazirlikMesaji = "Evde devrilebilecek ne var? Matkap ve L demirler ayakkabılığın üstünde. Yüksek dolapları duvara sabitle, ağır kolileri yere indir.";
-        oyun.depremMesaji = "DEPREM! Çök, sağlam bir masanın altına gir, ayağına tutun!";
-        oyun.tahliyeMesaji = "Sarsıntı durdu. Yerde cam var, ayakkabını giy. Evi güvenli bırak ve merdivenden çık.";
+        // Yönergeleri eğitim asistanı söyler ve alt yazıda gösterir.
+        oyun.hazirlikMesaji = "";
+        oyun.depremMesaji = "DEPREM! 6.8 büyüklüğünde. Yeşil halkaya geç!";
+        oyun.tahliyeMesaji = "";
         k.deprem.enAzSure = 19f;
         k.deprem.enCokSure = 24f;
         k.deprem.oncuSure = 3f;
 
-        Gorev gKitap = GorevEkle(k.sistem, "Kitaplığı duvara sabitle", 1, false, 150, "Kitaplığı L demirle duvara vidaladın",
+        Gorev gCanta = GorevEkle(k.sistem, "Deprem çantasını hazırla", 1, false, "Deprem çantan hazır",
+            "Su, gıda, ilk yardım, ilaç, fener, pil, düdük ve telefonu kapıya yakın bir çantada hazır tut.");
+        Gorev gKesif = GorevEkle(k.sistem, "Güvenli alanları öğren", 1, false, "Evdeki güvenli alanları öğrendin",
+            "Her odada sarsıntıda korunacağın yeri önceden belirle: sağlam masa altı, koltuk ya da yatak yanı.");
+        Gorev gCok = GorevEkle(k.sistem, "Çök – Kapan – Tutun", 1, false, "Çöktün, başını korudun ve tutundun",
+            "Sarsıntıda çök, başını ve enseni koru, sağlam bir yere tutun.");
+        Gorev gAl = GorevEkle(k.sistem, "Deprem çantanı al", 1, false, "Deprem çantanı yanına aldın",
+            "Tahliyede deprem çantanı yanına al; ilk saatlerde suya, ilaca ve fenere ihtiyacın olur.");
+        gCanta.hazirlikta = gKesif.hazirlikta = gCok.depremde = true;
+        Gorev gKitap = GorevEkle(k.sistem, "Kitaplığı duvara sabitle", 1, false, "Kitaplığı L demirle duvara vidaladın",
             "Devrilebilecek kitaplık ve dolapları L demirle duvara, mobilyanın sağlam yan paneline vidala.");
-        Gorev gGardirop = GorevEkle(k.sistem, "Gardırobu duvara sabitle", 1, false, 150, "Gardırobu L demirle duvara vidaladın",
+        Gorev gGardirop = GorevEkle(k.sistem, "Gardırobu duvara sabitle", 1, false, "Gardırobu L demirle duvara vidaladın",
             "Yatak odasında yatağa ve kapıya devrilebilecek dolapları mutlaka sabitle.");
-        Gorev gKoli = GorevEkle(k.sistem, "Dolap üstündeki kolileri yere indir", 1, false, 100, "Ağır kolileri yere indirdin",
+        Gorev gKoli = GorevEkle(k.sistem, "Dolap üstündeki kolileri yere indir", 1, false, "Ağır kolileri yere indirdin",
             "Ağır eşyaları dolapların üstüne değil, alt raflara ya da yere koy.");
         gKitap.hazirlikta = gGardirop.hazirlikta = gKoli.hazirlikta = true;
-        Gorev gAyakkabi = GorevEkle(k.sistem, "Ayakkabını giy", 1, false, 75, "Kırık camlara karşı ayakkabını giydin",
-            "Sarsıntıdan sonra yerde cam kırığı olabilir; ayakkabını yatağının ya da kapının yakınında tut ve hemen giy.");
-        Gorev gYangin = GorevEkle(k.sistem, "Mutfaktaki yangına müdahale et", 1, false, 200, "Yangını büyümeden söndürdün",
+        Gorev gYangin = GorevEkle(k.sistem, "Mutfaktaki yangına müdahale et", 1, false, "Yangını büyümeden söndürdün",
             "Küçük yangına söndürücüyle, çıkışı arkana alarak müdahale et. Büyüyorsa kapıyı kapat ve çık.");
-        Gorev gVana = GorevEkle(k.sistem, "Gaz vanasını kapat", 1, false, 125, "Gaz vanasını kapattın",
+        Gorev gVana = GorevEkle(k.sistem, "Gaz vanasını kapat", 1, false, "Gaz vanasını kapattın",
             "Deprem sonrası gaz vanasını kapat; gaz kokusu varsa elektriğe dokunma.");
-        Gorev gSalter = GorevEkle(k.sistem, "Ana şalteri indir", 1, false, 125, "Evden çıkmadan ana şalteri indirdin",
+        Gorev gSalter = GorevEkle(k.sistem, "Ana şalteri indir", 1, false, "Evden çıkmadan ana şalteri indirdin",
             "Evden çıkarken elektriği ana şalterden kes; elektrik geri gelince yangın çıkabilir.");
-        oyun.gorevler = new[] { gKitap, gGardirop, gKoli, gAyakkabi, gYangin, gVana, gSalter };
+        oyun.gorevler = new[] { gCanta, gKitap, gGardirop, gKoli, gKesif, gCok, gYangin, gVana, gSalter, gAl };
+
+        // Deprem çantası: 8 eşya odalara dağıtılır
+        float sehpaY = AgSiniri(GameObject.Find("OrtaSehpa")).max.y + 0.018f, uniteY = AgSiniri(GameObject.Find("TvUnitesi")).max.y + 0.005f, masaY = AgSiniri(GameObject.Find("CalismaMasasi")).max.y + 0.004f;
+        CantaEsyasi[] ce =
+        {
+            SuSisesi(V(-0.10f, 0.757f, -2.17f), 200f, gCanta, gEsya),
+            Konserve(V(1.06f, 0.902f, -4.60f), 60f, gCanta, gEsya),
+            IlkYardim(V(0.82f, 0.852f, 1.50f), 90f, gCanta, gEsya),
+            Ilac(V(-6.12f, 0.553f, 1.17f), 80f, gCanta, gEsya),
+            ModelEsya("Canta_Fener", "Model_ElFeneri", "El feneri", "El fenerini", "salon sehpası", V(-4.58f, sehpaY, -2.88f), 70f, 0.3f, Vector3.zero, gCanta, gEsya),
+            Pil(V(-6.12f, uniteY, -3.42f), 70f, gCanta, gEsya),
+            ModelEsya("Canta_Duduk", "Model_Duduk", "Düdük", "Düdüğü", "çalışma odası", V(CMX - 0.05f, masaY, CMZ - 0.12f), 160f, 0.05f, new Vector3(0f, 180f, 0f), gCanta, gEsya),
+            ModelEsya("Canta_Telefon", "Model_Telefon", "Telefon", "Telefonu", "yatak odası", V(-6.12f, 0.553f, 3.66f), 75f, 0.2f, new Vector3(-60f, 0f, 0f), gCanta, gEsya)
+        };
+        AfetCantasi canta = CantaIstasyonu(gCanta, gAl, ce, gEsya);
+        VurguKur(e.matkap.gameObject, gCanta, gKitap, gGardirop);
+        foreach (GameObject dm in e.demirler) VurguKur(dm, gCanta, gKitap, gGardirop);
+        foreach (Transform kl in e.koliler) VurguKur(kl.gameObject, gCanta, gKoli).enAlt = EY + 0.9f;
+        VurguKur(e.sondurucu.gameObject, null, gYangin).tahliyede = true;
+
+        GorevPanosuYap(V(-1.10f, 1.52f, -0.845f), 180f, gEsya, new[] { gCanta, gKitap, gGardirop, gKoli, gKesif }, new[] { gCok, gYangin, gVana, gSalter, gAl });
+        AsistanKur(k.sistem, "Ev", evReplikleri);
+        EllerKur(k.sistem);
         e.yangin.sondurmeGorevi = gYangin;
 
         // Olay örgüsü
@@ -90,15 +125,17 @@ public static partial class ArtciSahneKurucu
         s.koridorDumani = DumanKatmaniKur("KoridorDumani", V(-2.4f, 0f, -0.85f), V(6.4f, 2.7f, 0.6f), gEfekt);
         s.anaSalter = e.salter;
         s.daireKapisi = yapi.daireKapi;
-        s.ayakkabilar = new[] { e.ayakkabi };
+        s.canta = canta;
+        s.cantaGorevi = gCanta;
+        s.kesifGorevi = gKesif;
+        s.cokGorevi = gCok;
         s.yanginGorevi = gYangin;
         s.vanaGorevi = gVana;
         s.salterGorevi = gSalter;
-        s.ayakkabiGorevi = gAyakkabi;
-        Bagla(Etkilesim(e.ayakkabi, "Ayakkabını giy", false, true), s.AyakkabiGiy);
         Bagla(Etkilesim(yapi.asansorDugmesi, "Asansörü çağır", true, false), s.AsansoreBasti);
 
         // Bölgeler
+        GuvenliAlanlariKur(e, gBolge);
         BolgeYap("Cikis_Sahanlik", BolgeTuru.CikisKoridoru, new Vector3(-1.2f, EY + 1.2f, 8f), new Vector3(3f, 4f, 5.2f), gBolge);
         Vector3 top = new Vector3(-22f, 0f, 6.5f);
         ToplanmaAlaniYap(top, 2.2f, Vector3.right, gBolge);
@@ -110,6 +147,9 @@ public static partial class ArtciSahneKurucu
         }
 
         oyun.soruPaneli = SoruPaneliKur(k.sistem,
+            Soru("Sarsıntı başladı, yakında sağlam bir masa yok. Nereye çökersin?",
+                "Pencere önüne", "Sağlam koltuğun ya da yatağın yanına", "Kapı eşiğine", 1,
+                "Sağlam eşyanın hemen yanında hayat üçgeni oluşur. Cam kırılır, kapı eşiği ise korumaz."),
             Soru("Tavadaki yağ alev aldı. Aşağıdakilerden hangisi yangını büyütür?",
                 "Ocağı kapatmak", "Üzerine su dökmek", "Söndürücüyü dibine tutmak", 1,
                 "Su kızgın yağın altında bir anda buharlaşır ve alevi etrafa sıçratır. Yağ yangınına asla su dökme."),
@@ -125,6 +165,7 @@ public static partial class ArtciSahneKurucu
         List<DonerKol> dl = new List<DonerKol>(e.dolaplar);
         dl.RemoveAll(q => q.transform.position.y < EY + 1.2f && q.kayma == Vector3.zero);   // alt kapaklar mandallı
         de.dolaplar = dl.ToArray();
+        SarsilanlariKur(gEsya);
         DepremiBagla(k);
         EvIsigi(gIsik, yapi);
     }
@@ -194,6 +235,14 @@ public static partial class ArtciSahneKurucu
 
     static void EvIsigi(Transform g, EvYapisi yapi)
     {
+        // Tavan parçalarının ek yerinden ince güneş çizgisi sızmasın: görünmez, yalnızca gölge düşüren kapak.
+        GameObject kapak = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        Object.DestroyImmediate(kapak.GetComponent<Collider>());
+        kapak.name = "TavanGolgesi";
+        kapak.transform.SetParent(g, false);
+        kapak.transform.position = V(0f, 2.80f, 0f);
+        kapak.transform.localScale = new Vector3(13.1f, 0.12f, 10.1f);
+        kapak.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.ShadowsOnly;
         // Güneş güney-güneybatıdan, 48 derece yükseklikte; gökyüzündeki güneşle aynı yerde.
         const float yon = 24f;
         Light gun = Gunes(g, 4.8f, new Color(1f, 0.94f, 0.84f), new Vector3(47.9f, yon, 0f));

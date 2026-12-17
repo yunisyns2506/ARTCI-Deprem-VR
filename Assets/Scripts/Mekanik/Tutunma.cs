@@ -17,6 +17,23 @@ public class Tutunma : MonoBehaviour
     /// Masa dışında tutunulabilen bir yerin (tırabzan, kolon) yanında mı? Senaryo ayarlar.
     public static bool Yakin;
     static int sayilan;
+    static readonly System.Collections.Generic.List<Tutunma> hepsi = new System.Collections.Generic.List<Tutunma>();
+
+    void OnEnable() { hepsi.Add(this); }
+    void OnDisable() { hepsi.Remove(this); }
+
+    /// En yakın tutunma yeri (yakında yoksa null).
+    public static Tutunma EnYakin(Vector3 p, float enUzak = 1.4f)
+    {
+        Tutunma en = null;
+        float u = enUzak * enUzak;
+        for (int i = 0; i < hepsi.Count; i++)
+        {
+            float d = (hepsi[i].transform.position - p).sqrMagnitude;
+            if (d < u) { u = d; en = hepsi[i]; }
+        }
+        return en;
+    }
 
     void Update()
     {

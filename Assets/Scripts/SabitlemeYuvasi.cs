@@ -63,7 +63,7 @@ public class SabitlemeYuvasi : MonoBehaviour
             sabitlenecekMobilya.angularVelocity = Vector3.zero;
         }
 
-        SesUretici.Cal(SesUretici.Vurma, transform.position, 0.7f);
+        SesUretici.Cal(SesUretici.MetalKucuk, transform.position, 0.7f);
         if (yonetici != null) yonetici.YuvayiTamamla(this);
         return true;
     }

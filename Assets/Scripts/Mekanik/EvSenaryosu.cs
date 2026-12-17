@@ -2,8 +2,10 @@ using UnityEngine;
 
 /// <summary>
 /// Level 2 (Ev) olay örgüsü.
-///   Öncesi : yüksek mobilyaları vidala, ağır kolileri yere indir. Ocakta yağ ısınıyor; fark edip kapatan ödüllendirilir.
-///   Sonrası: ocak açıksa yağ yangını, kapalıysa prizden çıkan küçük yangın. Gaz vanası, şalter, ayakkabı, merdiven.
+///   1) Karşılama   2) Deprem çantası (8 eşya)   3) Mobilyaları sabitle, kolileri indir (ocağı fark edip kapatan övülür)
+///   4) 30 saniye güvenli alan keşfi   5) Deprem: çök, kapan, tutun
+///   6) Gaz vanası, şalter, küçük yangın, çantayı al, merdivenden toplanma alanına.
+/// Her adımı Türkçe konuşan eğitim asistanı anlatır.
 /// </summary>
 public class EvSenaryosu : MonoBehaviour
 {
@@ -32,7 +34,14 @@ public class EvSenaryosu : MonoBehaviour
 
     [Header("Çıkış")]
     public DonerKol daireKapisi;
-    public GameObject[] ayakkabilar = new GameObject[0];
+
+    [Header("Deprem çantası ve güvenli alanlar")]
+    public AfetCantasi canta;
+    public Gorev cantaGorevi;
+    public Gorev kesifGorevi;
+    [Tooltip("Keşif görevinin bitmesi için gezilecek yeşil halka sayısı.")]
+    public int kesifHedefi = 3;
+    public Gorev cokGorevi;
 
     [Header("Görevler")]
     public Gorev yanginGorevi;
@@ -40,10 +49,12 @@ public class EvSenaryosu : MonoBehaviour
     public Gorev salterGorevi;
     [Tooltip("Şalter inince açılan, daireyi karartan hacim.")]
     public UnityEngine.Rendering.Volume[] daireIsigi = new UnityEngine.Rendering.Volume[0];
-    public Gorev ayakkabiGorevi;
 
     bool ocakAcik = true, ocakKapatildi, kapiKarari;
     float denetim, yayilma0;
+    bool sabitlemeDendi, camDendi, dogruDendi, artciDendi, kesifDendi;
+    float depremSuresi, dogruSure, camSure;
+    string kesifBaslik;
 
     void Awake()
     {
@@ -58,13 +69,57 @@ public class EvSenaryosu : MonoBehaviour
         anaSalter.sonaGeldi.AddListener(() => Elektrik(false));
         anaSalter.basaGeldi.AddListener(() => Elektrik(true));
         yayilma0 = yangin.yayilmaHizi;
+        oyun.KesifBasladi += KesifBasladi;
+        if (kesifGorevi != null) kesifBaslik = kesifGorevi.baslik;
+        if (canta != null)
+        {
+            canta.YanlisEsya += () => EgitimAsistani.De("03_canta_yanlis");
+            canta.EsyaKondu += e => { if (canta.Hazir) EgitimAsistani.De("04_canta_bitti"); };
+        }
+    }
+
+    void Start()
+    {
+        // Ev ayakkabısı ayağında: cam kırığı bu bölümün konusu değil.
+        if (OyuncuDurumu.Ornek != null) OyuncuDurumu.Ornek.ayakkabiGiyili = true;
+        EgitimAsistani.De("01_karsilama");
+        EgitimAsistani.De("02_canta_basla");
+    }
+
+    void KesifBasladi()
+    {
+        oyun.kesifBekliyor = true;
+        kesifDendi = false;
+        EgitimAsistani.De("07_kesif_30sn");
     }
 
     void AsamaDegisti(OyunAsamasi a)
     {
         if (daireKapisi != null) daireKapisi.kilitli = a == OyunAsamasi.Hazirlik;
         if (a == OyunAsamasi.Hazirlik) OcakGorseli();
-        else if (a == OyunAsamasi.Tahliye) YanginiBaslat();
+        else if (a == OyunAsamasi.Deprem) EgitimAsistani.De("08_deprem_basladi", true);
+        else if (a == OyunAsamasi.Soru) EgitimAsistani.De("14_bitis_tebrik", true);
+        else if (a == OyunAsamasi.Tahliye)
+        {
+            EgitimAsistani.De("11_tahliye_basla", true);
+            YanginiBaslat();
+            // Depremden önce yapılmış hazırlıklar da sayılır.
+            if (gazVanasi.Sonda && vanaGorevi != null) vanaGorevi.Tamamla();
+            if (anaSalter.Sonda && salterGorevi != null) salterGorevi.Tamamla();
+        }
+    }
+
+    bool hazirlikBitti;
+
+    /// Bütün hazırlık bitince güvenli alan keşfine geçilir.
+    void HazirligiDenetle()
+    {
+        if (hazirlikBitti || oyun.KesifSuruyor) return;
+        for (int i = 0; i < mobilyaGorevleri.Length; i++) if (!mobilyaGorevleri[i].tamamlandi) return;
+        if (!sabitlemeDendi) { sabitlemeDendi = true; EgitimAsistani.De("06_sabitleme_bitti"); }
+        if (agirEsyaGorevi != null && !agirEsyaGorevi.tamamlandi || cantaGorevi != null && !cantaGorevi.tamamlandi) return;
+        hazirlikBitti = true;
+        oyun.KesfiBaslat();
     }
 
     // ---------------------------------------------------------------- Ocak ve gaz
@@ -79,9 +134,8 @@ public class EvSenaryosu : MonoBehaviour
         if (oyun.asama == OyunAsamasi.Hazirlik && !ocakKapatildi)
         {
             ocakKapatildi = true;
-            if (OyuncuDurumu.Ornek != null) OyuncuDurumu.Ornek.PuanEkle(150);
             oyun.DogruYap("Ocakta unutulan tavayı fark edip ocağı kapattın");
-            oyun.Uyar("Ocağı kapattın. Başında kimse yokken kızgın yağ yangın demektir.");
+            EgitimAsistani.De("05_ocak_odul");
         }
     }
 
@@ -108,9 +162,6 @@ public class EvSenaryosu : MonoBehaviour
         yangin.Tutustur();
         if (!yag && priz != null) priz.siddet = 0.30f;
         OcakGorseli();
-        if (yag)
-            oyun.HataYap("Deprem başlarken ocak açıktı",
-                "Sarsıntı başlar başlamaz, ulaşabiliyorsan ocağı kapat; başında kimse yokken ocağı açık bırakma.");
     }
 
     // ---------------------------------------------------------------- Elektrik
@@ -123,22 +174,48 @@ public class EvSenaryosu : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- Çıkış
-    public void AyakkabiGiy()
-    {
-        if (OyuncuDurumu.Ornek != null) OyuncuDurumu.Ornek.AyakkabiGiy();
-        for (int i = 0; i < ayakkabilar.Length; i++) if (ayakkabilar[i] != null) ayakkabilar[i].SetActive(false);
-        if (ayakkabiGorevi != null) ayakkabiGorevi.Tamamla();
-    }
-
     public void AsansoreBasti()
     {
         if (oyun.asama != OyunAsamasi.Tahliye) return;
-        oyun.Ceza(75, "Depremden sonra asansör kullanılmaz! Merdivenden in.", "Deprem sonrası asansör çağırdın",
+        EgitimAsistani.De("12_asansor_uyari", true);
+        oyun.Ceza("Depremden sonra asansör kullanılmaz! Merdivenden in.", "Deprem sonrası asansör çağırdın",
             "Asansör elektrik kesintisinde ya da artçıda kalabilir; binadan merdivenle çık.");
+    }
+
+    /// Sarsıntıda ve artçıda asistanın yönlendirmesi; üç adım birlikte yapılınca görev tamamlanır.
+    void SarsintiyiIzle()
+    {
+        OyuncuDurumu o = OyuncuDurumu.Ornek;
+        if (o == null) return;
+        if (oyun.KesifSuruyor)
+        {
+            // Süre, asistan anlatmayı bitirince işlemeye başlar.
+            EgitimAsistani s = EgitimAsistani.Ornek;
+            if (s != null && s.Son == "07_kesif_30sn") kesifDendi = true;
+            if (oyun.kesifBekliyor && (s == null || kesifDendi && !s.Konusuyor)) oyun.kesifBekliyor = false;
+            int n = GuvenliAlanHalkasi.KesfedilenSayisi;
+            if (kesifGorevi != null && !kesifGorevi.tamamlandi)
+            {
+                kesifGorevi.baslik = kesifBaslik + "  " + Mathf.Min(n, kesifHedefi) + " / " + kesifHedefi;
+                if (n >= kesifHedefi) kesifGorevi.Tamamla();
+            }
+        }
+        else if (oyun.asama == OyunAsamasi.Deprem)
+        {
+            depremSuresi += Time.deltaTime;
+            bool yerinde = o.guvenliBolgede && GuvenliAlanHalkasi.Cok, dogru = yerinde && (GuvenliAlanHalkasi.Kapan || GuvenliAlanHalkasi.Tutun);
+            if (dogru) dogruSure += Time.deltaTime;
+            if (!dogruDendi && dogruSure > 2f) { dogruDendi = true; EgitimAsistani.De("10_deprem_dogru", true); }
+            if (cokGorevi != null && !cokGorevi.tamamlandi && yerinde && GuvenliAlanHalkasi.Kapan && GuvenliAlanHalkasi.Tutun) cokGorevi.Tamamla();
+            camSure = GuvenliAlanHalkasi.OyuncuTehlikede ? camSure + Time.deltaTime : 0f;
+            if (!camDendi && !yerinde && (camSure > 0.7f || depremSuresi > 9f)) { camDendi = true; EgitimAsistani.De("09_deprem_uyari_cam", true); }
+        }
+        else if (oyun.ArtciSuruyor && !artciDendi) { artciDendi = true; EgitimAsistani.De("13_artci_uyari", true); }
     }
 
     void Update()
     {
+        SarsintiyiIzle();
         denetim -= Time.deltaTime;
         if (denetim > 0f) return;
         denetim = 0.25f;
@@ -157,6 +234,7 @@ public class EvSenaryosu : MonoBehaviour
                 }
                 if (hepsi) agirEsyaGorevi.Tamamla();
             }
+            HazirligiDenetle();
         }
 
         // Kapalı kapı dumanı ve ateşi mutfakta tutar.
@@ -201,6 +279,6 @@ public class EvSenaryosu : MonoBehaviour
         }
         for (int i = 0; i < mobilyalar.Length; i++)
             if (mobilyalar[i].Sabit && !mobilyalar[i].devrildi) oyun.DogruYap(mobilyalar[i].ad + " sabitlendiği için devrilmedi");
-        if (basarili && Tutunma.toplamSure > 5f) oyun.DogruYap("Masanın ayağına tutundun");
+        if (basarili && Tutunma.toplamSure > 5f) oyun.DogruYap("Sarsıntı boyunca sağlam bir yere tutundun");
     }
 }

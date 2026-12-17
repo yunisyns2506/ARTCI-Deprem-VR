@@ -20,6 +20,6 @@ public class SalterKolu : MonoBehaviour
         for (int i = 0; i < kapatilacakIsiklar.Length; i++)
             if (kapatilacakIsiklar[i] != null) kapatilacakIsiklar[i].enabled = false;
         if (gostergeLambasi != null) gostergeLambasi.enabled = false;
-        SesUretici.Cal(SesUretici.Vurma, transform.position, 0.45f);
+        SesUretici.Cal(SesUretici.Tik, transform.position, 0.45f);
     }
 }

@@ -110,6 +110,7 @@ public class ElNesnesi : MonoBehaviour
     {
         el = a.interactorObject as XRBaseInputInteractor;
         if (govde != null) govde.isKinematic = false;
+        if (!vrTutulanlar.Contains(this)) vrTutulanlar.Add(this);
         Titret(0.4f, 0.06f);
         Alindi();
     }
@@ -121,6 +122,28 @@ public class ElNesnesi : MonoBehaviour
         if (govde != null) govde.isKinematic = false;
         BirakmaZamani = Time.time;
         Birakildi();
+    }
+
+    /// Aletin sapı: el tam buradan kavrar (yoksa null, eşya yanından tutulur).
+    public Transform KavramaNoktasi { get { return tutma != null ? tutma.attachTransform : null; } }
+
+    /// El görselinin yeri: Kendisi = genel kavrama, Ozel = verilen duruş, Serbest = bu el boşta görünür.
+    public enum ElYeri { Kendisi, Ozel, Serbest }
+    /// s: sağ el +1, sol el -1. yer/aci: avuç ortasının dünya duruşu (+Z parmaklar, +Y elin sırtı).
+    public virtual ElYeri ElDurusu(float s, out Vector3 yer, out Quaternion aci) { yer = transform.position; aci = transform.rotation; return ElYeri.Kendisi; }
+
+    static readonly System.Collections.Generic.List<ElNesnesi> vrTutulanlar = new System.Collections.Generic.List<ElNesnesi>();
+
+    /// VR'da verilen kumandanın tuttuğu eşya.
+    public static ElNesnesi VrTutulan(Transform kumanda)
+    {
+        for (int i = vrTutulanlar.Count - 1; i >= 0; i--)
+        {
+            ElNesnesi e = vrTutulanlar[i];
+            if (e == null || e.el == null) { vrTutulanlar.RemoveAt(i); continue; }
+            if (e.el.transform.IsChildOf(kumanda)) return e;
+        }
+        return null;
     }
 
     protected virtual void Alindi() { }

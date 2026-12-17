@@ -613,7 +613,7 @@ public static partial class ArtciSahneKurucu
         UnityEventTools.AddIntPersistentListener(e.secildiginde, islem, sayi);
     }
 
-    static Gorev GorevEkle(Transform grup, string baslik, int sira, bool zorunlu, int puan, string dogruMesaji, string afadOnerisi)
+    static Gorev GorevEkle(Transform grup, string baslik, int sira, bool zorunlu, string dogruMesaji, string afadOnerisi)
     {
         GameObject g = new GameObject("Gorev_" + sira + "_" + baslik.Replace(' ', '_'));
         g.transform.SetParent(grup, false);
@@ -621,7 +621,6 @@ public static partial class ArtciSahneKurucu
         gorev.baslik = baslik;
         gorev.sira = sira;
         gorev.zorunlu = zorunlu;
-        gorev.puan = puan;
         gorev.dogruMesaji = dogruMesaji;
         gorev.afadOnerisi = afadOnerisi;
         return gorev;
@@ -1050,21 +1049,6 @@ public static partial class ArtciSahneKurucu
         return m;
     }
 
-    static Mesh YildizAgi()
-    {
-        Mesh m;
-        if (arayuzAglari.TryGetValue("Yildiz", out m) && m != null) return m;
-        List<Vector2> c = new List<Vector2>();
-        for (int i = 0; i < 10; i++)
-        {
-            float a = Mathf.PI * 0.5f + i * Mathf.PI / 5f, r = i % 2 == 0 ? 1f : 0.45f;
-            c.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r);
-        }
-        m = LevhaAgi("Yildiz", c, 0.05f);
-        arayuzAglari["Yildiz"] = m;
-        return m;
-    }
-
     /// Saat yönünün tersine verilen çokgenden ön yüzü -Z'ye bakan ince levha yapar.
     static Mesh LevhaAgi(string ad, List<Vector2> c, float yari)
     {
@@ -1099,22 +1083,8 @@ public static partial class ArtciSahneKurucu
         p.icerik = icerik;
 
         PanelArka("Arka", icerik.transform, Vector3.zero, new Vector2(1.42f, 1.30f));
-        p.baslik = YerelYazi("Baslik", "TEBRİKLER!", icerik.transform, new Vector3(0f, 0.53f, 0f), 0.020f, Color.white, TextAnchor.MiddleCenter);
-        p.yildizYazisi = YerelYazi("Yildizlar", "", icerik.transform, new Vector3(0f, 0.16f, 0f), 0.008f, new Color(1f, 0.85f, 0.3f), TextAnchor.MiddleCenter);
-        p.yildizlar = new Renderer[3];
-        for (int i = 0; i < 3; i++)
-        {
-            GameObject y = new GameObject("Yildiz_" + (i + 1));
-            y.transform.SetParent(icerik.transform, false);
-            y.transform.localPosition = new Vector3((i - 1) * 0.17f, i == 1 ? 0.395f : 0.38f, 0f);
-            y.transform.localScale = Vector3.one * (i == 1 ? 0.075f : 0.062f);
-            y.AddComponent<MeshFilter>().sharedMesh = YildizAgi();
-            MeshRenderer yr = y.AddComponent<MeshRenderer>();
-            yr.sharedMaterial = ArayuzMat("Yildiz", new Color(1f, 0.74f, 0.20f));
-            yr.shadowCastingMode = ShadowCastingMode.Off;
-            p.yildizlar[i] = yr;
-        }
-        p.govdeYazisi = YerelYazi("Govde", "", icerik.transform, new Vector3(0f, 0.28f, 0f), 0.0105f, Color.white, TextAnchor.UpperCenter);
+        p.baslik = YerelYazi("Baslik", "BÖLÜM TAMAMLANDI", icerik.transform, new Vector3(0f, 0.53f, 0f), 0.020f, Color.white, TextAnchor.MiddleCenter);
+        p.govdeYazisi = YerelYazi("Govde", "", icerik.transform, new Vector3(0f, 0.42f, 0f), 0.0105f, Color.white, TextAnchor.UpperCenter);
 
         p.sonrakiButonu = Buton("Buton_Sonraki", "SONRAKİ", icerik.transform, new Vector3(-0.44f, -0.54f, 0f), new Vector2(0.40f, 0.13f), RenkYesil, 0.0115f);
         p.tekrarButonu = Buton("Buton_Tekrar", "TEKRAR", icerik.transform, new Vector3(0f, -0.54f, 0f), new Vector2(0.40f, 0.13f), RenkTuruncu, 0.0115f);

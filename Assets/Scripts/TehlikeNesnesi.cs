@@ -2,8 +2,8 @@ using UnityEngine;
 
 /// <summary>
 /// Hazırlık aşamasında oyuncunun seçebildiği nesne (Level 1).
-/// gercekTehlike = true  -> depremde tehlikeli (doğru seçim, puan kazandırır)
-/// gercekTehlike = false -> tuzak, aslında zararsız (yanlış seçim, puan götürür)
+/// gercekTehlike = true  -> depremde tehlikeli (doğru seçim)
+/// gercekTehlike = false -> tuzak, aslında zararsız (yanlış seçim)
 /// VR'da XR Simple Interactable, masaüstünde sol tık Sec()'i çağırır.
 /// </summary>
 public class TehlikeNesnesi : MonoBehaviour
@@ -13,9 +13,6 @@ public class TehlikeNesnesi : MonoBehaviour
 
     [Tooltip("Seçilince ekranda gösterilecek kısa açıklama.")]
     public string aciklama = "";
-
-    public int dogruPuan = 100;
-    public int yanlisCeza = 50;
 
     [Tooltip("Bu nesne daha önce seçildi mi? (otomatik)")]
     public bool secildi = false;
@@ -38,13 +35,10 @@ public class TehlikeNesnesi : MonoBehaviour
         Boya(gercekTehlike ? DogruRenk : YanlisRenk);
         SesUretici.Cal(gercekTehlike ? SesUretici.Dogru : SesUretici.Hata, transform.position, 0.6f);
 
-        OyuncuDurumu oyuncu = OyuncuDurumu.Ornek;
-        if (oyuncu != null) oyuncu.PuanEkle(gercekTehlike ? dogruPuan : -yanlisCeza);
-
         if (oyun != null)
         {
-            string baslik = gercekTehlike ? "DOĞRU! +" + dogruPuan : "YANLIŞ! -" + yanlisCeza;
-            oyun.NesneSecildi(this, baslik + "  " + aciklama);
+            string baslik = gercekTehlike ? "Doğru." : "Bu tehlikeli değil.";
+            oyun.NesneSecildi(this, baslik + " " + aciklama);
         }
     }
 

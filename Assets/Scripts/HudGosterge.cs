@@ -46,7 +46,7 @@ public class HudGosterge : MonoBehaviour
     class Satir { public GameObject kok; public Image daire; public TextMeshProUGUI yazi; }
 
     Canvas ana, bilek;
-    Kart mesaj, ipucu, alet, sayac;
+    Kart mesaj, ipucu, alet, sayac, altyazi, adimlar;
     RectTransform hedefler, canDolgu;
     CanvasGroup hedefGrup, canGrup;
     TextMeshProUGUI hedefBaslik;
@@ -88,6 +88,8 @@ public class HudGosterge : MonoBehaviour
             nisan = Resim("Nisan", t, daireDolu, new Color(1f, 1f, 1f, 0.75f));
             nisan.rectTransform.sizeDelta = new Vector2(7f, 7f);
             mesaj = KartYap("Mesaj", t, new Vector2(0.5f, 0f), new Vector2(0f, 96f), 860f, 30f, 26f);
+            altyazi = KartYap("AltYazi", t, new Vector2(0.5f, 0f), new Vector2(0f, 56f), 1040f, 30f, 28f);
+            adimlar = KartYap("Adimlar", t, new Vector2(0.5f, 1f), new Vector2(0f, -36f), 900f, 32f, 28f);
             ipucu = KartYap("Ipucu", t, new Vector2(0.5f, 0.5f), new Vector2(0f, -64f), 620f, 24f, 16f);
             alet = KartYap("Alet", t, new Vector2(1f, 0f), new Vector2(-40f, 40f), 520f, 22f, 16f);
             sayac = KartYap("Sayac", t, new Vector2(0.5f, 1f), new Vector2(0f, -32f), 420f, 24f, 18f);
@@ -99,6 +101,8 @@ public class HudGosterge : MonoBehaviour
             ((RectTransform)t).sizeDelta = new Vector2(1000f, 400f);
             t.localScale = Vector3.one * 0.00085f;
             mesaj = KartYap("Mesaj", t, new Vector2(0.5f, 0.5f), Vector2.zero, 760f, 34f, 28f);
+            altyazi = KartYap("AltYazi", t, new Vector2(0.5f, 1f), new Vector2(0f, -260f), 820f, 34f, 28f);
+            adimlar = KartYap("Adimlar", t, new Vector2(0.5f, 0f), new Vector2(0f, 270f), 760f, 34f, 28f);
             bilek = Tuval("BilekPaneli", false);
             ((RectTransform)bilek.transform).sizeDelta = new Vector2(520f, 400f);
             bilek.transform.localScale = Vector3.one * 0.00042f;
@@ -261,6 +265,8 @@ public class HudGosterge : MonoBehaviour
 
         MesajiGoster(oyun, suruyor);
         HedefleriGoster(oyun, suruyor);
+        AsistaniGoster(suruyor);
+        AdimlariGoster();
 
         float can = Mathf.Clamp01(oyuncu.can / Mathf.Max(1f, oyuncu.maksimumCan));
         canDolgu.sizeDelta = new Vector2(Mathf.Max(10f, 274f * can), 10f);
@@ -298,6 +304,38 @@ public class HudGosterge : MonoBehaviour
         Sondur(mesaj.grup, goster ? 1f : 0f, goster ? 6f : 2.5f);
     }
 
+    /// Eğitim asistanının alt yazısı. Görünürken mesaj kartı yukarı kayar.
+    void AsistaniGoster(bool suruyor)
+    {
+        EgitimAsistani s = EgitimAsistani.Ornek;
+        string m = s != null ? s.AltYazi : "";
+        bool var = !string.IsNullOrEmpty(m);
+        if (var) altyazi.Yaz(m);
+        Sondur(altyazi.grup, var ? 1f : 0f, var ? 8f : 4f);
+        if (!masaustu) return;
+        float y = altyazi.grup.alpha > 0.02f ? 56f + altyazi.kok.sizeDelta.y + 14f : 96f;
+        mesaj.kok.anchoredPosition = new Vector2(0f, Mathf.Lerp(mesaj.kok.anchoredPosition.y, y, 1f - Mathf.Exp(-12f * Time.unscaledDeltaTime)));
+    }
+
+    int sonAdim = -1;
+
+    /// Sarsıntıda üç adım: yapılan yeşile döner.
+    void AdimlariGoster()
+    {
+        bool goster = VrElGorseli.Ornek != null && VrElGorseli.Sarsinti;
+        if (goster)
+        {
+            int d = (GuvenliAlanHalkasi.Cok ? 1 : 0) | (GuvenliAlanHalkasi.Kapan ? 2 : 0) | (GuvenliAlanHalkasi.Tutun ? 4 : 0);
+            if (d != sonAdim)
+            {
+                sonAdim = d;
+                const string var = "<color=#5BE08A>", yok = "<color=#FFFFFF8C>";
+                adimlar.Yaz(((d & 1) != 0 ? var : yok) + "ÇÖK</color>     " + ((d & 2) != 0 ? var : yok) + "KAPAN</color>     " + ((d & 4) != 0 ? var : yok) + "TUTUN</color>");
+            }
+        }
+        Sondur(adimlar.grup, goster ? 1f : 0f, 5f);
+    }
+
     void HedefleriGoster(OyunYoneticisi oyun, bool suruyor)
     {
         bool hazirlik = oyun.asama == OyunAsamasi.Hazirlik;
@@ -305,7 +343,7 @@ public class HudGosterge : MonoBehaviour
         for (int i = 0; i < oyun.gorevler.Length; i++)
         {
             Gorev g = oyun.gorevler[i];
-            if (g == null || g.gizli || (oyun.depremVar && g.hazirlikta != hazirlik)) continue;
+            if (g == null || g.gizli || (oyun.depremVar && g.hazirlikta != hazirlik) || g.depremde && !g.tamamlandi) continue;
             SatirYaz(n++, g.baslik, g.tamamlandi);
             if (g.tamamlandi) tamam++;
         }
@@ -367,7 +405,7 @@ public class HudGosterge : MonoBehaviour
         if (var) ipucu.Yaz(s);
         Sondur(ipucu.grup, var ? 1f : 0f, 10f);
         nisan.color = var ? Vurgu : new Color(1f, 1f, 1f, 0.7f);
-        nisan.rectTransform.sizeDelta = Vector2.one * (var ? 11f : 7f);
+        nisan.rectTransform.sizeDelta = Vector2.one * (var ? 11f + 22f * MasaustuTestKontrol.IpucuOrani : 7f);
 
         ElNesnesi e = ElNesnesi.Eldeki;
         bool ikiEl = ElNesnesi.SagEl != null && ElNesnesi.SolEl != null && ElNesnesi.SagEl != ElNesnesi.SolEl;
@@ -379,8 +417,8 @@ public class HudGosterge : MonoBehaviour
         }
         Sondur(alet.grup, suruyor && yaz ? 0.9f : 0f, 6f);
 
-        bool sureVar = suruyor && !(oyun.asama == OyunAsamasi.Hazirlik && oyun.sureGizli)
-            && oyun.asama != OyunAsamasi.Deprem && (oyun.asama != OyunAsamasi.Tahliye || oyun.tahliyeSuresi > 0f);
+        bool sureVar = suruyor && !(oyun.asama == OyunAsamasi.Hazirlik && oyun.sureGizli && !oyun.KesifSuruyor)
+            && oyun.asama != OyunAsamasi.Deprem && !oyun.ArtciSuruyor && (oyun.asama != OyunAsamasi.Tahliye || oyun.tahliyeSuresi > 0f);
         if (sureVar)
         {
             int sn = Mathf.Max(0, Mathf.CeilToInt(oyun.kalanSure));

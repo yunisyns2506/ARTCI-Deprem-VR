@@ -22,7 +22,6 @@ public class LDemirAparati : MonoBehaviour
     {
         if (kullanildi) return;
         if (MasaustundeTutulan != null && MasaustundeTutulan != this) MasaustundeTutulan.MasaustundeBirak();
-        if (CantaEsyasi.MasaustundeTutulan != null) CantaEsyasi.MasaustundeTutulan.MasaustundeBirak();
         if (ElAleti.MasaustundeTutulan != null) ElAleti.MasaustundeTutulan.MasaustundeBirak();
 
         MasaustundeTutulan = this;

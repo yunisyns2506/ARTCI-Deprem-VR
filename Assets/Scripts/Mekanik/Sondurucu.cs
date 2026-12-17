@@ -5,7 +5,7 @@ using UnityEngine;
 ///  1) Gövde taşıma kolundan tutulur.
 ///  2) Öbür elle PİM yana doğru çekilip çıkarılır. Pim takılıyken kol sıkılamaz.
 ///  3) Öbür elle LÜLE (hortumun ucu) tutulur; toz lülenin baktığı yere gider.
-///  4) Tetik ne kadar sıkılırsa kol o kadar iner, toz o kadar güçlü çıkar.
+///  4) İki elden birinin tetiği sıkılınca kol iner, toz çıkar. Hortum boştayken sıkılamaz.
 /// Toz parça parça hesaplanır: her parça düşer, yavaşlar ve çarptığı yere göre ateşi etkiler.
 /// </summary>
 public class Sondurucu : ElNesnesi
@@ -16,6 +16,10 @@ public class Sondurucu : ElNesnesi
     public Transform kol;
     public Transform lule;
     public VrTutamak luleTutamak;
+    [Tooltip("Lülenin elle kavranan yeri (+Y püskürtme yönü).")]
+    public Transform luleSapi;
+    [Tooltip("Sıradaki iş için parlayan kabuklar.")]
+    public Renderer pimVurgu, luleVurgu;
     [Tooltip("Lülenin ağzı (+Z püskürtme yönü).")]
     public Transform uc;
     [Tooltip("Hortumun vanadan çıktığı yer.")]
@@ -38,7 +42,7 @@ public class Sondurucu : ElNesnesi
     Vector3 lule0, pim0, elBas;
     Quaternion luleAci0, kolAci0;
     float jetOrani, birikim, titresim, uyariSayaci, pimAnim = -1f, debi;
-    bool pimElde, hicSikildi;
+    bool pimElde;
     AudioSource ses;
     readonly RaycastHit[] carpan = new RaycastHit[6];
 
@@ -59,6 +63,7 @@ public class Sondurucu : ElNesnesi
     protected override void Alindi()
     {
         kullanimIpucu = pimCekildi ? "Sol tık: sık   Q: bırak" : "Sağ tık: pimi çek   Q: bırak";
+        if (!masaustunde) Uyar(pimCekildi ? "Öbür elinle hortumun ucunu tut, alevin dibine çevir ve tetiği sık." : "Öbür elinle pimin halkasını tutup yana çek.");
     }
 
     // ---------------- Pim ----------------
@@ -108,7 +113,7 @@ public class Sondurucu : ElNesnesi
     {
         pimCekildi = true;
         pimTutamak.Titret(0.9f, 0.08f);
-        SesUretici.Cal(SesUretici.Tik, pim.position, 0.8f);
+        SesUretici.Cal(SesUretici.MetalKucuk, pim.position, 0.8f);
         pim.SetParent(null, true);
         if (Elde) Alindi();
     }
@@ -141,8 +146,13 @@ public class Sondurucu : ElNesnesi
         PimGuncelle();
         LuleGuncelle();
 
-        float tetik = Elde ? Tetik : 0f;
-        float kolOrani = pimCekildi ? tetik : Mathf.Min(tetik, 0.06f);
+        // Bir el tüpü, öbür el hortumu tutar; tetik ikisinden de sıkılır.
+        bool hortumElde = masaustunde || luleTutamak.Tutuluyor;
+        float tetik = !Elde ? 0f : masaustunde ? Tetik : Mathf.Max(Tetik, luleTutamak.Tetik);
+        bool hazir = pimCekildi && hortumElde;
+        float kolOrani = hazir ? tetik : Mathf.Min(tetik, 0.06f);
+        if (pimVurgu != null) pimVurgu.enabled = Elde && !pimCekildi && pimAnim < 0f;
+        if (luleVurgu != null) luleVurgu.enabled = Elde && pimCekildi && !hortumElde;
         kol.localRotation = kolAci0 * Quaternion.Euler(-11f * kolOrani, 0f, 0f);
 
         if (!pimCekildi && tetik > 0.5f && uyariSayaci <= 0f)
@@ -153,9 +163,16 @@ public class Sondurucu : ElNesnesi
             Uyar(masaustunde ? "Kol kilitli: önce emniyet pimini çek (sağ tık)." : "Kol kilitli: öbür elinle pimin halkasını tutup yana çek.");
         }
 
+        else if (pimCekildi && !hortumElde && tetik > 0.5f && uyariSayaci <= 0f)
+        {
+            uyariSayaci = 4f;
+            Titret(0.5f, 0.08f);
+            Uyar("Tek elle olmaz: öbür elinle hortumun ucunu tut.");
+        }
+
         // Basınç tüp boşaldıkça düşer.
         float basinc = kalan <= 0f ? 0f : Mathf.Lerp(0.45f, 1f, Mathf.Clamp01(kalan / (tamSure * 0.35f)));
-        float hedef = pimCekildi ? Mathf.InverseLerp(0.12f, 0.95f, tetik) * basinc : 0f;
+        float hedef = hazir ? Mathf.InverseLerp(0.12f, 0.95f, tetik) * basinc : 0f;
         debi = Mathf.MoveTowards(debi, hedef, Time.deltaTime * 6f);
 
         if (debi > 0.01f)
@@ -164,11 +181,6 @@ public class Sondurucu : ElNesnesi
             {
                 kalan = Mathf.Max(0f, kalan - debi * Time.deltaTime);
                 if (kalan <= 0f) Uyar("Söndürücü boşaldı. Yangın sürüyorsa kapıyı kapatıp çık.");
-            }
-            if (!hicSikildi && !masaustunde && !luleTutamak.Tutuluyor)
-            {
-                hicSikildi = true;
-                Uyar("Hortum boşta! Öbür elinle lüleyi tut ve alevin dibine çevir.");
             }
             Puskurt();
             titresim -= Time.deltaTime;
@@ -193,7 +205,7 @@ public class Sondurucu : ElNesnesi
             // Lüle elin işaret ettiği yöne bakar (lülenin ucu yerel -Y'dir).
             Transform e = luleTutamak.El;
             a = e.rotation * Quaternion.Euler(-90f, 0f, 0f);
-            k = e.position + e.forward * 0.02f;
+            k = e.position + e.forward * luleSapi.localPosition.y;      // avuç, lülenin sapında kalır
             hiz = 60f;
         }
         else if (masaustunde && pimCekildi)
@@ -201,15 +213,9 @@ public class Sondurucu : ElNesnesi
             Vector3 nisan = kamera.position + kamera.forward * 6f;
             RaycastHit c;
             if (Physics.Raycast(kamera.position, kamera.forward, out c, 8f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) nisan = c.point;
-            k = kamera.TransformPoint(new Vector3(0.20f, -0.20f, 0.46f));
+            k = kamera.TransformPoint(new Vector3(0.17f, -0.215f, 0.37f));
             a = Quaternion.LookRotation(nisan - k, kamera.up) * Quaternion.Euler(-90f, 0f, 0f);
             hiz = 30f;
-        }
-        else if (debi > 0.05f)
-        {
-            // Tutulmayan hortum basınçla savrulur.
-            float t = Time.time * 9f;
-            a *= Quaternion.Euler((Mathf.PerlinNoise(t, 0f) - 0.5f) * 24f * debi, 0f, (Mathf.PerlinNoise(0f, t) - 0.5f) * 24f * debi);
         }
 
         // Hortum uzamaz.
@@ -306,6 +312,26 @@ public class Sondurucu : ElNesnesi
             e.velocity = normal * Random.Range(0.3f, 0.9f) + Random.insideUnitSphere * 0.5f;
             bulut.Emit(e, 1);
         }
+    }
+
+    /// Masaüstünde sol el kolu, sağ el önce pimi sonra hortumu tutar.
+    public override ElYeri ElDurusu(float s, out Vector3 yer, out Quaternion aci)
+    {
+        yer = transform.position; aci = transform.rotation;
+        if (!masaustunde || s < 0f) return ElYeri.Kendisi;
+        if (pim != null && !pimCekildi)
+        {
+            if (pimAnim < 0f) return ElYeri.Serbest;
+            Vector3 z = (transform.forward * 0.8f - transform.right).normalized;
+            aci = Quaternion.LookRotation(z, transform.up + transform.right * 0.3f);
+            yer = pimTutamak.colliders[0].bounds.center;
+            BoxCollider b = pimTutamak.colliders[0] as BoxCollider;
+            if (b != null) yer = b.transform.TransformPoint(b.center);
+            yer -= z * 0.06f;
+            return ElYeri.Ozel;
+        }
+        VrElGorseli.SapiKavra(luleSapi, kamera.TransformDirection(new Vector3(-1f, 0.35f, 0f)), s, out yer, out aci);
+        return ElYeri.Ozel;
     }
 
     protected override void MasaustuDurus(out Vector3 konum, out Quaternion aci)

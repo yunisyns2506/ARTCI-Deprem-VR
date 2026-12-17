@@ -39,7 +39,6 @@ public class MarketSenaryosu : MonoBehaviour
 
     [Header("Görevler")]
     public Gorev gCikis;
-    public Gorev gSepet;
     public Gorev gKalabalik;
     public Gorev gSikisan;
     public Gorev gCocuk;
@@ -68,10 +67,9 @@ public class MarketSenaryosu : MonoBehaviour
         for (int i = 0; i < acilIsiklar.Length; i++) acilIsiklar[i].enabled = false;
     }
 
-    void Dogru(string olay, int puan)
+    void Dogru(string olay)
     {
         oyun.DogruYap(olay);
-        Oyuncu.PuanEkle(puan);
         SesUretici.Cal(SesUretici.Dogru, Oyuncu.KafaKonumu, 0.5f);
     }
 
@@ -86,12 +84,14 @@ public class MarketSenaryosu : MonoBehaviour
     IEnumerator Start()
     {
         yol = new YolAgi(yolNoktalari);
-        seslenme.Ekle("Raflardan uzaklaşın, çökün!", Nokta(new Vector3(-1.6f, 0f, 1f)), 9f, () => sarsintida && !uyardi, RaftanUyar);
         seslenme.Ekle("Ön kapı sıkışmış! Arka çıkıştan çıkalım!", Nokta(OnKapi), 8f, () => oyun.asama == OyunAsamasi.Tahliye && karanlik && !kalabalikDondu, KalabaligiCevir);
-        seslenme.Ekle("Korkma Ali, yanıma gel!", cocuk.transform, 5.5f, () => oyun.asama == OyunAsamasi.Tahliye && !cocukGeliyor, CocuguCagir);
-        seslenme.Ekle("Yardım edin, rafı birlikte kaldıralım!", sikisan.transform, 4f, () => oyun.asama == OyunAsamasi.Tahliye && !yardimGeldi, RafiKaldir);
+        EylemNoktasi ali = EylemNoktasi.Yap("AliEli", cocuk.transform, cocuk.transform.position, new Vector3(0.7f, 0.6f, 0.7f), "Ali'ye elini uzat", 1.1f);
+        ali.transform.localPosition = new Vector3(0f, 0.62f, 0.3f);
+        ali.uygun = () => oyun.asama == OyunAsamasi.Tahliye && !cocukGeliyor;
+        ali.basladi = () => { cocuk.elVerilen = ali.El; cocuk.Kalk(); cocuk.Don(Oyuncu.AyakKonumu); cocuk.Soyle("Annemi bulacak mıyız?"); };
+        ali.bitti = CocuguCagir;
+        RafTutamagi();
         seslenme.Ekle("Çakmağı söndür! Gaz sızmış olabilir!", cakmakci.transform, 6f, () => cakmakAlevi.enabled && !cakmakSondu, CakmagiSondur);
-        seslenme.Ekle("İçeride kalanlar var, ekiplere bildirelim!", gorevli.transform, 9f, () => disarida && !bitiyor && (!cocukGeliyor || !gSikisan.tamamlandi) && !bildirildi, EkiplereBildir);
 
         yield return new WaitForSeconds(2f);
         anne.Soyle("Ali, yanımdan ayrılma. Sütü de alalım, çıkalım.");
@@ -111,11 +111,8 @@ public class MarketSenaryosu : MonoBehaviour
         else if (a == OyunAsamasi.Tahliye) StartCoroutine(Sonrasi());
     }
 
-    bool uyardi;
-    void RaftanUyar()
+    void CakmakciCok()
     {
-        uyardi = true;
-        Dogru("Raf arasındakileri \"Uzaklaşın, çökün!\" diye uyardın", 100);
         cakmakci.Git(2.4f, cakmakci.Cok, yol.Bul(cakmakci.transform.position, new Vector3(4.5f, 0f, 5.4f)));
     }
 
@@ -128,6 +125,7 @@ public class MarketSenaryosu : MonoBehaviour
         gorevli.Soyle("Deprem! Raflardan uzaklaşın, yere çökün!");
         gorevli.Git(2.6f, gorevli.Cok, yol.Bul(gorevli.transform.position, new Vector3(5.65f, 0f, 3.6f)));
         kasiyer.Cok();
+        CakmakciCok();
         foreach (Insan k in kalabalik) k.panik = 1f;
         cocuk.panik = anne.panik = sikisan.panik = cakmakci.panik = 1f;
         yield return new WaitForSeconds(0.8f);
@@ -167,7 +165,7 @@ public class MarketSenaryosu : MonoBehaviour
             {
                 rafYarasi = true;
                 Oyuncu.HasarAl(45f);
-                oyun.Ceza(150, "Raf üstüne devrildi! Rafların arasından çık.", "Sarsıntıda uzun rafların arasında kaldın",
+                oyun.Ceza("Raf üstüne devrildi! Rafların arasından çık.", "Sarsıntıda uzun rafların arasında kaldın",
                     "Markette sarsıntı başlayınca rafların arasından çık, devrilmeyecek alçak bir dolabın ya da kasa bankosunun yanına çök.");
             }
             yield return null;
@@ -267,18 +265,54 @@ public class MarketSenaryosu : MonoBehaviour
     {
         cocukGeliyor = true;
         gCocuk.Tamamla();
-        cocuk.Kalk();
         cocuk.panik = 0.4f;
-        cocuk.Soyle("Annem nerede? Beni bırakma.");
+        cocuk.Soyle("Elimi bırakma, olur mu?");
+        OyuncuEli.IkisiniTitret(0.3f, 0.1f);
         iz.Clear();
         cocukIzi = 0;
-        cocuk.Git(1.7f, null, yol.Bul(cocuk.transform.position, Oyuncu.AyakKonumu + (cocuk.transform.position - Oyuncu.AyakKonumu).normalized * 0.9f));
+        cocuk.Git(1.7f, null, yol.Bul(cocuk.transform.position, Oyuncu.AyakKonumu + (cocuk.transform.position - Oyuncu.AyakKonumu).normalized * 0.7f));
+    }
+
+    EylemNoktasi rafEli;
+    float gicirti;
+
+    /// Devrilen rafın kenarı: oyuncu tutup kaldırır. Tek başına yerinden ancak oynar; görevli gelince kalkar.
+    void RafTutamagi()
+    {
+        rafEli = EylemNoktasi.Yap("RafKenari", sikistiranRaf.transform, sikistiranRaf.transform.position, new Vector3(0.4f, 0.4f, 1.2f), "Rafın kenarını kaldır", 2.6f);
+        rafEli.uygun = () => oyun.asama == OyunAsamasi.Tahliye && sikistiranRaf.devrildi && !gSikisan.tamamlandi;
+        rafEli.sinir = 0.12f;
+        rafEli.basladi = () =>
+        {
+            SesUretici.Cal(SesUretici.Gicirti, rafEli.transform.position, 0.7f);
+            if (!yardimGeldi) RafiKaldir();
+        };
+        rafEli.ilerledi = o =>
+        {
+            sikistiranRaf.Kaldir(Mathf.Lerp(sikistiranRaf.sonAci, 48f, o));
+            gicirti -= Time.deltaTime;
+            if (gicirti <= 0f && o > 0.02f) { gicirti = Random.Range(0.5f, 0.9f); SesUretici.Cal(SesUretici.Gicirti, rafEli.transform.position, 0.35f + 0.4f * o); }
+            MasaustuTestKontrol.Sarsil(0.0025f);
+        };
+        rafEli.bitti = () => StartCoroutine(Kurtuldu());
+    }
+
+    /// Tutulacak yer: devrilmiş rafın, sıkışan kişiye yakın yüksek kenarı.
+    void RafKenariniBul()
+    {
+        Vector3 s = sikisan.transform.position;
+        Bounds b = sikistiranRaf.kutu.bounds;
+        Vector3 dis = s + (Oyuncu != null ? (Oyuncu.AyakKonumu - s).normalized : Vector3.forward) * 0.2f;
+        dis.y = 0.85f;
+        Vector3 p = sikistiranRaf.kutu.ClosestPoint(dis);
+        rafEli.transform.position = new Vector3(p.x, Mathf.Clamp(p.y, 0.6f, 1.15f), p.z);
     }
 
     void RafiKaldir()
     {
         yardimGeldi = true;
-        gorevli.Soyle("Geliyorum! Üç deyince kaldırıyoruz.");
+        gorevli.Soyle("Dur, tek başına kalkmaz! Geliyorum.");
+        oyun.Uyar("Raf tek başına kalkmıyor. Bırakma, yardım geliyor.");
         Vector3 p = sikisan.transform.position;
         gorevli.Git(2.3f, () =>
         {
@@ -290,17 +324,35 @@ public class MarketSenaryosu : MonoBehaviour
     IEnumerator Kaldirma()
     {
         gorevli.Soyle("Bir, iki, üç... Kaldır!");
-        float t = 0f;
-        while (Yatay(Oyuncu.AyakKonumu, sikisan.transform.position) > 2.2f && t < 12f) { t += Time.deltaTime; if (t > 2f) oyun.Uyar("Rafı kaldırmak için Hasan Amca'nın yanına gel."); yield return null; }
-        sikistiranRaf.Kaldir(48f);
-        yield return new WaitForSeconds(1.8f);
+        gorevliEli = new GameObject("GorevliEli").transform;
+        gorevliEli.SetParent(sikistiranRaf.transform, true);
+        Vector3 y = gorevli.transform.position + gorevli.transform.forward * 0.42f + Vector3.up * 0.8f;
+        gorevliEli.position = sikistiranRaf.kutu.ClosestPoint(y);
+        gorevli.ikiEl = true;
+        gorevli.elVerilen = gorevliEli;
+        yield return new WaitForSeconds(0.8f);
+        rafEli.sinir = 1f;
+        while (!gSikisan.tamamlandi)
+        {
+            yield return new WaitForSeconds(4f);
+            if (!gSikisan.tamamlandi && !rafEli.Tutuluyor) gorevli.Soyle("Öbür ucundan tut, birlikte kaldıralım!");
+        }
+    }
+
+    Transform gorevliEli;
+
+    IEnumerator Kurtuldu()
+    {
         sikisan.Kalk();
         sikisan.topal = true;
         sikisan.Soyle("Çıktım! Allah razı olsun.");
         gSikisan.Tamamla();
         Disari(sikisan, 1.0f, 8);
         yield return new WaitForSeconds(2.2f);
+        gorevli.elVerilen = null;
+        gorevli.ikiEl = false;
         sikistiranRaf.Kaldir(sikistiranRaf.sonAci);
+        SesUretici.Cal(SesUretici.Gumbur, sikistiranRaf.transform.position, 0.5f);
         Disari(gorevli, 1.05f, 9);
     }
 
@@ -309,7 +361,7 @@ public class MarketSenaryosu : MonoBehaviour
         cakmakSondu = true;
         cakmakAlevi.enabled = false;
         cakmakci.Soyle("Haklısın, gaz kaçağı olabilir. Telefonun ışığını açıyorum.");
-        Dogru("Karanlıkta çakmak yakan kişiyi durdurdun", 125);
+        Dogru("Karanlıkta çakmak yakan kişiyi durdurdun");
         StartCoroutine(CakmakciCiksin());
     }
 
@@ -344,8 +396,7 @@ public class MarketSenaryosu : MonoBehaviour
     {
         if (sepetVar) return;
         sepetVar = true;
-        gSepet.Tamamla();
-        oyun.Uyar(Masaustu ? "Sepet elinde. Bir şey düşerse sol tıka basılı tut: başının üstüne kalkar." : "Sepet elinde. Bir şey düşerse ters çevirip başının üstüne kaldır.");
+        oyun.Uyar(Masaustu ? "İstersen raftaki ürünlere bakıp [E] ile sepete koyabilirsin." : "İstersen öbür elinle raftan ürün alıp sepete bırakabilirsin.");
     }
 
     static bool Masaustu { get { return OyuncuSecici.Ornek == null || OyuncuSecici.Ornek.masaustuAcik; } }
@@ -375,7 +426,6 @@ public class MarketSenaryosu : MonoBehaviour
             bakis = goruyor ? bakis + Time.deltaTime : 0f;
             if (bakis > 0.8f) { gCikis.Tamamla(); oyun.Uyar("Yeşil levha acil çıkışı gösterir: depo kapısından geçilip arka bahçeye çıkılıyor."); }
         }
-        if (gCikis.tamamlandi && gSepet.tamamlandi) oyun.kalanSure = Mathf.Min(oyun.kalanSure, 7f);
     }
 
     static bool RafArasinda(Vector3 a) { return a.x < 2.2f && a.z > -2.6f && a.z < 4.7f; }
@@ -406,7 +456,7 @@ public class MarketSenaryosu : MonoBehaviour
                 vitrinYarasi = true;
                 for (int i = 0; i < camlar.Length; i++) if (camlar[i] != null) camlar[i].Kir();
                 Oyuncu.HasarAl(35f);
-                oyun.Ceza(150, "Vitrin camı patladı! Camdan uzaklaş.", "Sarsıntı sürerken ön kapıya koştun",
+                oyun.Ceza("Vitrin camı patladı! Camdan uzaklaş.", "Sarsıntı sürerken ön kapıya koştun",
                     "Sarsıntıda vitrine ve kapıya koşma: cam kırılır, tabela düşer, kalabalık ezer. Olduğun yere yakın, alçak ve sağlam bir şeyin yanına çök.");
             }
         }
@@ -416,6 +466,7 @@ public class MarketSenaryosu : MonoBehaviour
 
     void Tahliye(Vector3 a)
     {
+        if (rafEli != null && !rafEli.Tutuluyor && rafEli.oran < 0.01f && rafEli.uygun()) RafKenariniBul();
         // Çocuğun sesi
         if (!cocukGeliyor)
         {
@@ -430,7 +481,7 @@ public class MarketSenaryosu : MonoBehaviour
             camYarasi = true;
             Oyuncu.HasarAl(20f);
             SesUretici.Cal(SesUretici.CamPatlama, OnKapi + Vector3.up * 2f, 0.9f);
-            oyun.Ceza(75, "Kapının üstünden cam düştü! Bu kapı açılmıyor, arka çıkışı kullan.", "Sıkışmış ön kapıyı zorladın",
+            oyun.Ceza("Kapının üstünden cam düştü! Bu kapı açılmıyor, arka çıkışı kullan.", "Sıkışmış ön kapıyı zorladın",
                 "Kapı sıkışmışsa zorlama, altında durma. Her markette yeşil levhayla gösterilen ikinci bir çıkış vardır.");
         }
 
@@ -442,7 +493,7 @@ public class MarketSenaryosu : MonoBehaviour
             {
                 gazYarasi = true;
                 SesUretici.Cal(SesUretici.Oksuruk, Oyuncu.KafaKonumu, 0.9f);
-                oyun.Ceza(75, "Çamaşır suyu ile tuz ruhu karışmış, zehirli gaz çıkıyor! Geri dön.", "Dökülen temizlik malzemelerinin arasına girdin",
+                oyun.Ceza("Çamaşır suyu ile tuz ruhu karışmış, zehirli gaz çıkıyor! Geri dön.", "Dökülen temizlik malzemelerinin arasına girdin",
                     "Çamaşır suyu ile tuz ruhu karışınca klor gazı çıkar. Keskin koku alırsan oradan uzaklaş, başka koridordan dolaş.");
             }
         }
@@ -453,7 +504,7 @@ public class MarketSenaryosu : MonoBehaviour
             if (cocukGeliyor && !kavustu) StartCoroutine(Kavus());
             else if ((!cocukGeliyor || !gSikisan.tamamlandi) && !bildirildi)
             {
-                if (!gorevliCikti) { gorevliCikti = true; gorevli.Isinla(Toplanma + new Vector3(-1.2f, 0f, 1.6f)); gorevli.Dur(); gorevli.Kalk(); gorevli.Don(a); gorevli.Soyle("Herkes çıktı mı? İçeride kalan gördün mü?", 8f); }
+                if (!gorevliCikti) { gorevliCikti = true; gorevli.Isinla(Toplanma + new Vector3(-1.2f, 0f, 1.6f)); gorevli.Dur(); gorevli.Kalk(); gorevli.Don(a); gorevli.Soyle("Herkes çıktı mı? İçeride kalan gördün mü?", 4f); StartCoroutine(EkiplereBildir()); }
             }
             else StartCoroutine(Bitis());
         }
@@ -463,10 +514,13 @@ public class MarketSenaryosu : MonoBehaviour
 
     void CocukIzlesin(Vector3 a)
     {
-        if (iz.Count == 0 || Vector3.Distance(iz[iz.Count - 1], a) > 0.5f) iz.Add(a);
+        if (iz.Count == 0 || Vector3.Distance(iz[iz.Count - 1], a) > 0.4f) iz.Add(a);
+        // Yakınken oyuncunun elinden tutar; geride kalırsa bırakır, yetişince yeniden tutar.
+        Transform el = OyuncuEli.Yakin(cocuk.transform.position + Vector3.up * 0.7f);
+        cocuk.elVerilen = el != null && Vector3.Distance(el.position, cocuk.transform.position + Vector3.up * 0.75f) < 0.95f ? el : null;
         float u = Yatay(cocuk.transform.position, a);
-        int son = iz.Count - 2;
-        if (cocuk.Yuruyor || son <= cocukIzi || u < 1.4f) return;
+        int son = iz.Count - 1;
+        if (cocuk.Yuruyor || son <= cocukIzi || u < 0.85f) return;
         Vector3[] y = new Vector3[son - cocukIzi];
         for (int i = 0; i < y.Length; i++) y[i] = iz[cocukIzi + 1 + i];
         cocukIzi = son;
@@ -476,6 +530,7 @@ public class MarketSenaryosu : MonoBehaviour
     IEnumerator Kavus()
     {
         kavustu = true;
+        cocuk.elVerilen = null;
         if (!kalabalikDondu) { anne.Dur(); anne.Isinla(Toplanma + new Vector3(1.4f, 0f, 1.2f)); }
         else if (Yatay(anne.transform.position, Toplanma) > 4f) { anne.Dur(); anne.Isinla(Toplanma + new Vector3(1.4f, 0f, 1.2f)); }
         anne.Don(cocuk.transform.position);
@@ -487,12 +542,13 @@ public class MarketSenaryosu : MonoBehaviour
         yield return new WaitForSeconds(4.5f);
     }
 
-    void EkiplereBildir()
+    IEnumerator EkiplereBildir()
     {
+        yield return new WaitForSeconds(3.5f);
         bildirildi = true;
         if (!cocukGeliyor) oyun.HataYap("Markette kaybolan çocuğu fark etmeden çıktın", "Çıkarken seslen ve dinle; çocuklar saklanır. İçeride kalan olduğunu öğrenirsen geri girme, ekiplere yerini bildir.");
         gorevli.Soyle("Tamam, yerlerini ekiplere söylüyorum. Sen geri girme.");
-        Dogru("İçeride kalanları ekiplere bildirdin, geri girmedin", 100);
+        Dogru("İçeride kalanlar için geri girmedin, ekipler bilgilendirildi");
     }
 
     IEnumerator Bitis()

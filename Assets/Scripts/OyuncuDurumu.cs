@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Oyuncunun canını, puanını ve vücut bilgilerini tutar.
+/// Oyuncunun canını ve vücut bilgilerini tutar.
 /// Diğer scriptler oyuncuya  OyuncuDurumu.Ornek  üzerinden ulaşır.
 /// Final level'ında "can" yerine "enerji" olarak kullanılır.
 /// </summary>
@@ -12,9 +12,6 @@ public class OyuncuDurumu : MonoBehaviour
     [Header("Can")]
     public float maksimumCan = 100f;
     public float can = 100f;
-
-    [Header("Puan")]
-    public int puan = 0;
 
     [Header("Durum (oyun sırasında otomatik değişir)")]
     [Tooltip("Oyuncunun kafası güvenli bir bölgenin (masa altı) içinde mi?")]
@@ -88,12 +85,11 @@ public class OyuncuDurumu : MonoBehaviour
     public void HasarAl(float miktar)
     {
         if (miktar <= 0f) return;
-        float gercek = miktar * Ilerleme.HasarCarpani;
-        can = Mathf.Max(0f, can - gercek);
-        hasarBirikimi += gercek;
+        can = Mathf.Max(0f, can - miktar);
+        hasarBirikimi += miktar;
     }
 
-    /// Zorluktan etkilenmeyen azaltma (enerji harcama gibi).
+    /// Ekranı kızartmayan azalma (enerji harcama gibi).
     public void Harca(float miktar)
     {
         if (miktar <= 0f) return;
@@ -104,10 +100,5 @@ public class OyuncuDurumu : MonoBehaviour
     public void AyakkabiGiy()
     {
         ayakkabiGiyili = true;
-    }
-
-    public void PuanEkle(int miktar)
-    {
-        puan = Mathf.Max(0, puan + miktar);
     }
 }

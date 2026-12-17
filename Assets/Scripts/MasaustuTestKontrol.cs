@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 ///   W A S D       : yürü            Fare          : etrafa bak
 ///   E             : al / aç / çevir Q             : elindekini bırak
 ///   Sol tık       : elindeki aleti kullan (basılı tut) ya da bakılanı seç
-///   Sağ tık       : öbür elin işi (söndürücünün pimini çekmek)
+///   Sağ tık       : öbür elin işi (söndürücünün pimini çekmek); sarsıntıda basılı tut: başını koru
 ///   C / Shift     : çömel           Tab           : hedefleri göster
 ///   Teker         : taşıdığın eşyayı çevir
 ///   G             : depremi hemen başlat (test)   R : yeniden   Esc : imleci bırak / menü
@@ -20,6 +20,11 @@ public class MasaustuTestKontrol : MonoBehaviour
     /// Arayüzün gösterdiği ipucu; boşsa nişan noktası küçük kalır.
     public static string Ipucu = "";
     public static bool HedefGoster;
+    /// Basılı tutulan işin ilerlemesi (0-1); nişan noktası buna göre dolar.
+    public static float IpucuOrani;
+    static float darbe;
+    /// Kamerayı kısa bir an sarsar (vuruş geri bildirimi).
+    public static void Sarsil(float miktar) { darbe = Mathf.Max(darbe, miktar); }
 
     public Transform kamera;
     [Tooltip("Alınan aletin tutulduğu nokta (kameranın çocuğu).")]
@@ -108,13 +113,15 @@ public class MasaustuTestKontrol : MonoBehaviour
         // Masa altındayken tuş bırakılırsa üstte engel varsa kalkma.
         // Ctrl kullanılmaz: editörde Ctrl+S "sahneyi kaydet" kısayoluna denk geliyor.
         bool comel = k.cKey.isPressed || k.leftShiftKey.isPressed;
+        Oturak ot = Oturak.Oturulan;
+        if (ot != null && (comel || k.wKey.isPressed || k.sKey.isPressed || k.aKey.isPressed || k.dKey.isPressed)) { ot.Kalk(); ot = null; }
         if (!comel && egikKaldik && UstteEngelVarMi()) comel = true;
         egikKaldik = comel;
 
         govde.height = comel ? comelmeBoyu : 1.7f;
         govde.stepOffset = comel ? 0.05f : 0.22f;   // basamak 17 cm; sehpanın üstüne çıkılmasın
         govde.center = new Vector3(0f, govde.height * 0.5f, 0f);
-        goz = Mathf.Lerp(goz, comel ? comelmeGozYuksekligi : ayaktaGozYuksekligi, 1f - Mathf.Exp(-11f * Time.deltaTime));
+        goz = Mathf.Lerp(goz, comel ? comelmeGozYuksekligi : ot != null ? ot.gozYuksekligi : ayaktaGozYuksekligi, 1f - Mathf.Exp(-11f * Time.deltaTime));
 
         Vector2 h = Vector2.zero;
         if (!hareketKilitli)
@@ -127,11 +134,12 @@ public class MasaustuTestKontrol : MonoBehaviour
         Vector3 yon = Vector3.ClampMagnitude(transform.forward * h.y + transform.right * h.x, 1f);
         // Sarsıntıda ayakta yürümek çok zor; emekleyen dengesini korur.
         float hiz = yurumeHizi * (comel ? 0.55f * (1f - Mathf.Clamp01(sarsinti * 8f)) : 1f - Mathf.Clamp01(sarsinti * 22f));
-        govde.SimpleMove(yon * hiz);
+        if (ot == null && govde.enabled) govde.SimpleMove(yon * hiz);
 
         if (kamera == null) return;
         float t = Time.time;
         Vector3 s = new Vector3(Mathf.PerlinNoise(t * 9f, 0f) - 0.5f, (Mathf.PerlinNoise(0f, t * 11f) - 0.5f) * 0.6f, Mathf.PerlinNoise(t * 8f, 7f) - 0.5f) * (2f * sarsinti);
+        if (darbe > 0.0005f) { s += new Vector3(Mathf.Sin(t * 70f), Mathf.Cos(t * 55f), 0.6f) * darbe; darbe *= Mathf.Exp(-14f * Time.deltaTime); }
         kamera.localPosition = new Vector3(0f, goz, 0f) + s;
         kamera.localRotation = Quaternion.Euler(dikeyAci + s.x * 22f, 0f, s.z * 30f);
     }
@@ -145,22 +153,73 @@ public class MasaustuTestKontrol : MonoBehaviour
         Component hedef = tasinan != null && tasinan.ikiElli ? null : BakilanNesne();
         bool yerlestiriyor = false, eKullanildi = false;
         OyunYoneticisi oyun = OyunYoneticisi.Ornek;
+        bool sarsinti = VrElGorseli.Ornek != null && VrElGorseli.Sarsinti;
+        VrElGorseli.MasaustuKorun = sarsinti && f.rightButton.isPressed;
+        if (sarsinti && f.rightButton.wasPressedThisFrame && elde != null) { elde.MasaustundeBirak(); return; }   // başını korumak için elindekini bırak
         bool panelVar = oyun != null && !oyun.OyunSuruyor;
         bool e = k.eKey.wasPressedThisFrame;
         Ipucu = "";
 
         // Masa altında tutunma
         OyuncuDurumu o = OyuncuDurumu.Ornek;
-        bool masaAltinda = o != null && (o.guvenliBolgede || Tutunma.Yakin) && sarsinti > 0f;
+        bool masaAltinda = o != null && (o.guvenliBolgede || Tutunma.Yakin) && MasaustuTestKontrol.sarsinti > 0f;
         Tutunma.MasaustuTut(masaAltinda && k.eKey.isPressed);
-        if (masaAltinda) { Ipucu = Tutunma.Tutunuyor ? "Tutunuyorsun" : "[E] basılı tut: tutun"; e = false; }
+        if (masaAltinda)
+        {
+            bool tutun = Tutunma.Tutunuyor, kapan = !sarsinti || VrElGorseli.MasaustuKorun;
+            Ipucu = tutun && kapan ? "Böyle kal" : (kapan ? "" : "[Sağ tık] basılı tut: başını koru") + (kapan || tutun ? "" : "     ") + (tutun ? "" : "[E] basılı tut: tutun");
+            e = false;
+        }
+        else if (sarsinti && !panelVar && o != null)
+        {
+            if (o.KafaYuksekligi > 1.15f) Ipucu = "[C] basılı tut: çök";
+            else if (!VrElGorseli.MasaustuKorun) Ipucu = "[Sağ tık] basılı tut: başını koru";
+        }
+
+        // Elle tutulup sürdürülen işler (rafı kaldır, elinden tut) ve elle vurulan duvar
+        IpucuOrani = 0f;
+        EylemNoktasi eylem = panelVar || masaAltinda || tasinan != null ? null : EylemNoktasi.Bakilan(kamera);
+        if (eylem != null)
+        {
+            if (k.eKey.isPressed) eylem.MasaustuTut();
+            IpucuOrani = eylem.oran;
+            Ipucu = k.eKey.isPressed ? eylem.ipucu : "[E] basılı tut: " + eylem.ipucu;
+            return;
+        }
+        DarbeYuzeyi duvar = panelVar || masaAltinda || !(hedef == null || hedef is DarbeYuzeyi) ? null : DarbeYuzeyi.Bakilan(kamera);
+        if (duvar != null)
+        {
+            Ipucu = "[E] " + duvar.ipucu;
+            if (e) { duvar.MasaustuVur(kamera); return; }
+        }
 
         bool secti = solBasildi && (elde == null || panelVar);
-        if (hedef is DonerKol)
+        // Deprem çantası eldeyken parlayan eşyalar doğrudan içine atılır.
+        AfetCantasi cantam = ElNesnesi.Tutulan<AfetCantasi>();
+        CantaEsyasi atilacak = cantam == null || !cantam.Toplaniyor || panelVar || masaAltinda ? null
+            : hedef is CantaEsyasi ? (CantaEsyasi)hedef : hedef == null || hedef is EtkilesimNesnesi == false && hedef is DonerKol == false ? ElNesnesi.Tutulan<CantaEsyasi>() : null;
+        if (atilacak != null && !atilacak.cantayaKondu)
+        {
+            Ipucu = "[E] " + atilacak.ad + " çantaya at";
+            if (e) { if (!atilacak.Elde) VrElGorseli.Uzan(bakilanNokta); cantam.EsyaEkle(atilacak); return; }
+        }
+        else if (cantam != null && cantam.Toplaniyor && !panelVar && !masaAltinda && hedef == null && tasinan != null && tasinan != cantam)
+        {
+            // Listede olmayan eşya da denenebilir; çanta geri çevirir ve nedenini söyler.
+            Ipucu = "[E] " + (tasinan.kisaAd == "" ? "Çantaya at" : tasinan.kisaAd + ": çantaya at") + "   [Q] bırak";
+            if (e) { cantam.Reddet(tasinan); return; }
+        }
+        else if (hedef is Oturak)
+        {
+            Oturak ot = (Oturak)hedef;
+            Ipucu = ot.Dolu ? "Yürü: kalk" : "[E] Otur";
+            if (e && !ot.Dolu) { ot.Otur(); eKullanildi = true; }
+        }
+        else if (hedef is DonerKol)
         {
             DonerKol d = (DonerKol)hedef;
             Ipucu = "[E] " + (d.oran > 0.5f ? d.ipucuSonda : d.ipucuBasta);
-            if (e || secti) { d.Cevir(); eKullanildi = true; }
+            if (e || secti) { VrElGorseli.Uzan(d.tutamak != null ? d.tutamak.transform.position : bakilanNokta); d.Cevir(); eKullanildi = true; }
         }
         else if (hedef is MobilyaSabitleme)
         {
@@ -171,6 +230,36 @@ public class MasaustuTestKontrol : MonoBehaviour
                 if (solBasildi || e) { ((MobilyaSabitleme)hedef).Tak(demir); solBekle = true; return; }
             }
         }
+        else if (hedef is AfetCantasi)
+        {
+            AfetCantasi c = (AfetCantasi)hedef;
+            CantaEsyasi ce = ElNesnesi.Tutulan<CantaEsyasi>();
+            if (c.Alinabilir) { Ipucu = "[E] Deprem çantanı al"; if (e) { VrElGorseli.Uzan(c.agiz.position); c.MasaustundeAl(kamera); return; } }
+            else if (oyun != null && oyun.asama == OyunAsamasi.Hazirlik && !c.Hazir)
+            {
+                ElNesnesi tut = ce != null ? ce : elde;
+                if (tut != null)
+                {
+                    Ipucu = "[E] " + (tut.kisaAd == "" ? "Çantaya koy" : tut.kisaAd + ": çantaya koy");
+                    if (e) { if (ce != null) { VrElGorseli.Uzan(c.agiz.position); c.EsyaEkle(ce); } else c.Reddet(tut); return; }
+                }
+                else
+                {
+                    Ipucu = "[E] Deprem çantasını eline al   " + c.konulan + " / " + c.esyalar.Length;
+                    if (e) { VrElGorseli.Uzan(c.kulp.position); c.MasaustundeAl(kamera); return; }
+                }
+            }
+        }
+        else if (hedef is MarketUrunu && ElNesnesi.Tutulan<Sepet>() != null)
+        {
+            Ipucu = "[E] " + ((MarketUrunu)hedef).ad + ": sepete koy";
+            if (e) { ElNesnesi.Tutulan<Sepet>().MasaustuKoy((MarketUrunu)hedef); return; }
+        }
+        else if (hedef is Sepet && ElNesnesi.Tutulan<MarketUrunu>() != null)
+        {
+            Ipucu = "[E] " + ElNesnesi.Tutulan<MarketUrunu>().ad + ": sepete koy";
+            if (e) { ((Sepet)hedef).MasaustuKoy(ElNesnesi.Tutulan<MarketUrunu>()); return; }
+        }
         else if (hedef is ElNesnesi)
         {
             ElNesnesi n = (ElNesnesi)hedef;
@@ -180,7 +269,7 @@ public class MasaustuTestKontrol : MonoBehaviour
             else
             {
                 Ipucu = "[E] " + n.ad + (n.yerdeSurukle ? " tut" : " al");
-                if (e && tasinan == null) { EskileriBirak(); n.MasaustundeAl(kamera); return; }
+                if (e && tasinan == null) { EskileriBirak(); VrElGorseli.Uzan(bakilanNokta); n.MasaustundeAl(kamera); return; }
             }
         }
         else if (hedef is EtkilesimNesnesi)
@@ -188,9 +277,23 @@ public class MasaustuTestKontrol : MonoBehaviour
             EtkilesimNesnesi n = (EtkilesimNesnesi)hedef;
             if (n.buton) n.UzerineGel();
             else if (n.SecilebilirMi) Ipucu = string.IsNullOrEmpty(n.ipucu) ? "[E] Seç" : "[E] " + n.ipucu;
-            if (e || secti) { n.Sec(); eKullanildi = true; }
+            if (e || secti) { if (!n.buton) VrElGorseli.Uzan(bakilanNokta); n.Sec(); eKullanildi = true; }
         }
-        else EskiNesneler(hedef, e, secti || (solBasildi && elde == null), k);
+        else if (hedef == null && !panelVar && tasinan == null && (urunNo = UrunRafi.Bakilan(kamera, uzanma, out urunRafi)) >= 0)
+        {
+            // Raftaki ürün: sepet elindeyse içine koyarsın, değilse eline alırsın.
+            Sepet spt = ElNesnesi.Tutulan<Sepet>();
+            Ipucu = "[E] " + urunRafi.Ad(urunNo) + (spt != null ? ": sepete koy" : " al");
+            if (e)
+            {
+                MarketUrunu u = urunRafi.Al(urunNo);
+                if (spt == null) u.MasaustundeAl(kamera);
+                else if (!spt.Koy(u, true)) { urunRafi.GeriKoy(urunNo); Destroy(u.gameObject); oyun.Uyar("Sepet doldu."); return; }
+                u.AlmaSesi();
+                return;
+            }
+        }
+        else if (duvar == null) EskiNesneler(hedef, e, secti || (solBasildi && elde == null), k);
 
         if (demir != null && koseGizli && Ipucu == "") Ipucu = "Mobilyanın yanına geç, köşeyi görmen gerek";
         if (matkap != null && matkap.Hedef != null && !yerlestiriyor) Ipucu = "[Sol tık] basılı tut: vidayı sık";
@@ -201,7 +304,7 @@ public class MasaustuTestKontrol : MonoBehaviour
             bool tetik = f.leftButton.isPressed && !panelVar && !yerlestiriyor && !solBekle;
             if (ElNesnesi.SagEl != null) ElNesnesi.SagEl.MasaustuTetik(tetik);
             if (ElNesnesi.SolEl != null) ElNesnesi.SolEl.MasaustuTetik(tetik);
-            if (f.rightButton.wasPressedThisFrame) elde.IkinciEl();
+            if (f.rightButton.wasPressedThisFrame && !sarsinti) elde.IkinciEl();
             if (tasinan != null)
             {
                 float teker = f.scroll.ReadValue().y;
@@ -213,6 +316,8 @@ public class MasaustuTestKontrol : MonoBehaviour
         }
     }
 
+    UrunRafi urunRafi;
+    int urunNo;
     bool solBekle;   // L demir yerleştiren tık, tuş bırakılmadan matkabı çalıştırmasın
 
     /// Yürürken çarptığın hafif eşya (sandalye, sepet) itilir; masanın altına girerken yolu açar.
@@ -231,14 +336,12 @@ public class MasaustuTestKontrol : MonoBehaviour
     {
         if (ElAleti.MasaustundeTutulan != null) ElAleti.MasaustundeTutulan.MasaustundeBirak();
         if (LDemirAparati.MasaustundeTutulan != null) LDemirAparati.MasaustundeTutulan.MasaustundeBirak();
-        if (CantaEsyasi.MasaustundeTutulan != null) CantaEsyasi.MasaustundeTutulan.MasaustundeBirak();
     }
 
     /// Henüz yenilenmemiş seviyelerdeki aletler.
     void EskiNesneler(Component hedef, bool e, bool sec, Keyboard k)
     {
         LDemirAparati demir = LDemirAparati.MasaustundeTutulan;
-        CantaEsyasi esya = CantaEsyasi.MasaustundeTutulan;
         ElAleti alet = ElAleti.MasaustundeTutulan;
         Mouse f = Mouse.current;
 
@@ -247,14 +350,8 @@ public class MasaustuTestKontrol : MonoBehaviour
             Ipucu = demir != null ? "[Sol tık] L demiri tak" : "Önce L demiri al";
             if (demir != null && (e || sec)) ((SabitlemeYuvasi)hedef).Sabitle(demir);
         }
-        else if (hedef is AfetCantasi)
-        {
-            if (esya != null) Ipucu = "[Sol tık] " + esya.esyaAdi + " çantaya koy";
-            if (esya != null && (e || sec)) ((AfetCantasi)hedef).EsyaEkle(esya);
-        }
         else if (hedef is LDemirAparati) { Ipucu = "[E] L demiri al"; if (e) ((LDemirAparati)hedef).MasaustundeAl(elNoktasi); }
-        else if (hedef is CantaEsyasi) { Ipucu = "[E] " + ((CantaEsyasi)hedef).esyaAdi + " al"; if (e) ((CantaEsyasi)hedef).MasaustundeAl(elNoktasi); }
-        else if (hedef is ElAleti) { Ipucu = "[E] " + ((ElAleti)hedef).ad + " al"; if (e) ((ElAleti)hedef).MasaustundeAl(elNoktasi); }
+        else if (hedef is ElAleti) { Ipucu = "[E] " + ((ElAleti)hedef).ad + " al"; if (e) { VrElGorseli.Uzan(bakilanNokta); ((ElAleti)hedef).MasaustundeAl(elNoktasi); } }
         else if (hedef is TehlikeNesnesi && !((TehlikeNesnesi)hedef).secildi)
         {
             Ipucu = "[E] Tehlikeli olarak işaretle";
@@ -274,9 +371,11 @@ public class MasaustuTestKontrol : MonoBehaviour
     {
         if (kamera == null) return null;
         koseGizli = false;
+        bakilanNokta = kamera.position + kamera.forward * 0.8f;
         RaycastHit c;
         if (!Physics.Raycast(kamera.position, kamera.forward, out c, secimMesafesi, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return SabitlemeAra(uzanma);
 
+        bakilanNokta = c.point;
         if (c.distance <= uzanma + 0.4f)
         {
             // Demir takılacak köşeler küçüktür: bakışa en yakın olan seçilir.
@@ -295,7 +394,16 @@ public class MasaustuTestKontrol : MonoBehaviour
         }
         if (Physics.SphereCast(kamera.position, 0.06f, kamera.forward, out c, uzanma, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             return Bul(c.collider, c.distance);
-        return null;
+        return OturakAra();
+    }
+
+    /// Sandalyenin sırtlığı deliklidir; bakış aradan geçse de oturulabilsin.
+    Component OturakAra()
+    {
+        Oturak o = Oturak.Yakindaki;
+        if (o == null || !o.Uygun || o.Dolu) return null;
+        Vector3 f = o.transform.position + Vector3.up * 0.55f - kamera.position;
+        return f.magnitude < uzanma && Vector3.Angle(f, kamera.forward) < 17f ? o : null;
     }
 
     readonly RaycastHit[] arka = new RaycastHit[12];
@@ -316,6 +424,7 @@ public class MasaustuTestKontrol : MonoBehaviour
     }
 
     bool koseGizli;
+    Vector3 bakilanNokta;
 
     Component SabitlemeAra(float uzak)
     {
@@ -343,16 +452,14 @@ public class MasaustuTestKontrol : MonoBehaviour
             KolYonlendirici yon = c.GetComponentInParent<KolYonlendirici>();
             if (kol == null && yon != null) kol = yon.kol;
             if (kol != null && !kol.kilitli) return kol;
+            Oturak o = c.GetComponentInParent<Oturak>();
+            if (o != null && o.Uygun) return o;
             ElNesnesi e = c.GetComponentInParent<ElNesnesi>();
             if (e != null && !e.Elde) return e;
             SabitlemeYuvasi y = c.GetComponentInParent<SabitlemeYuvasi>();
             if (y != null && !y.sabitlendi) return y;
-            AfetCantasi a = c.GetComponentInParent<AfetCantasi>();
-            if (a != null) return a;
             LDemirAparati l = c.GetComponentInParent<LDemirAparati>();
             if (l != null && !l.kullanildi) return l;
-            CantaEsyasi s = c.GetComponentInParent<CantaEsyasi>();
-            if (s != null && !s.cantayaKondu) return s;
             ElAleti t = c.GetComponentInParent<ElAleti>();
             if (t != null && t != ElAleti.MasaustundeTutulan) return t;
         }

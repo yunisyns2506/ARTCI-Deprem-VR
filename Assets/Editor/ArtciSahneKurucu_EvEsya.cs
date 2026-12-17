@@ -15,7 +15,9 @@ public static partial class ArtciSahneKurucu
         public readonly Dictionary<string, KeyValuePair<Light, Renderer>> odaLambalari = new Dictionary<string, KeyValuePair<Light, Renderer>>();
         public readonly List<DonerKol> dolaplar = new List<DonerKol>();
         public DonerKol ocak, vana, salter;
-        public GameObject ocakAlevi, ayakkabi;
+        public GameObject ocakAlevi;
+        public AkuluMatkap matkap;
+        public readonly List<GameObject> demirler = new List<GameObject>();
         public ParticleSystem buhar;
         public AtesAlani yangin;
         public Sondurucu sondurucu;
@@ -40,6 +42,46 @@ public static partial class ArtciSahneKurucu
         }
         ArtciYapi.Duragan(o);
         return o;
+    }
+
+    // ad, kayma (m), yatma (derece)
+    static readonly (string ad, float kayma, float egilme)[] sarsilirlar =
+    {
+        ("Berjer", 0.10f, 3.2f), ("Koltuk", 0.05f, 1.1f), ("OrtaSehpa", 0.10f, 1.6f), ("Saksi", 0.06f, 5f), ("Komodin", 0.05f, 2.6f), ("Yatak", 0.035f, 0.7f),
+        ("YemekMasasi", 0.04f, 0.9f), ("MutfakMasasi", 0.04f, 1.2f), ("CalismaMasasi", 0.04f, 1.1f), ("AlcakKitaplik", 0.045f, 2.0f), ("TvUnitesi", 0.04f, 0.9f)
+    };
+
+    /// Ağır ama duvara bağlı olmayan mobilya ve perdeler de sarsıntıda sallansın.
+    public static int SarsilanlariKur(Transform g)
+    {
+        int n = 0;
+        foreach (MeshRenderer r in g.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            GameObject o = r.gameObject;
+            bool perde = o.name.StartsWith("Perde_") && !o.name.EndsWith("Korniş");
+            int i = System.Array.FindIndex(sarsilirlar, q => q.ad == o.name);
+            Bounds b = r.bounds;
+            if (o.transform.parent != g || !perde && (i < 0 || b.size.y < 0.1f)) continue;      // aynı adlı halılar yerde kalır
+            UnityEditor.GameObjectUtility.SetStaticEditorFlags(o, UnityEditor.GameObjectUtility.GetStaticEditorFlags(o)
+                & ~(UnityEditor.StaticEditorFlags.BatchingStatic | UnityEditor.StaticEditorFlags.OccluderStatic | UnityEditor.StaticEditorFlags.OccludeeStatic));
+            Sarsilan s = o.GetComponent<Sarsilan>();
+            if (s == null) s = o.AddComponent<Sarsilan>();
+            s.yari = b.extents;
+            s.asili = perde;
+            s.dayanak = new Vector3(b.center.x, perde ? b.max.y : b.min.y, b.center.z);
+            if (perde) { s.egilme = 2.2f; s.icYon = b.center.z > 0f ? Vector3.back : Vector3.forward; }
+            else
+            {
+                s.kayma = sarsilirlar[i].kayma;
+                s.egilme = sarsilirlar[i].egilme;
+                Rigidbody f = o.GetComponent<Rigidbody>();
+                if (f == null) f = o.AddComponent<Rigidbody>();
+                f.isKinematic = true;
+                f.interpolation = RigidbodyInterpolation.Interpolate;
+            }
+            n++;
+        }
+        return n;
     }
 
     /// Duvara asılı eşya: sırtı duvara değer, merkezi verilen noktaya gelir; sarsıntıda düşebilir.
@@ -418,7 +460,7 @@ public static partial class ArtciSahneKurucu
         mt.Bitir();
         Esya("Model_Sandalye", mm + new Vector3(0f, 0.005f, -0.62f), 0f, 5f, g);
         Esya("Model_Sandalye", mm + new Vector3(-0.66f, 0.005f, 0.05f), 90f, 5f, g);
-        Esya("Model_Sepet", mm + new Vector3(0.02f, 0.758f, 0.04f), 25f, 0.8f, g);
+        Esya("Model_Sepet", mm + new Vector3(0.15f, 0.758f, 0.12f), 25f, 0.8f, g);
 
         // Yangın: tavadaki yağ, tezgâh, dolaplar, davlumbaz, mutfak bezi ve priz
         AtesAlani a = GercekYanginKur("MutfakYangini", g, V(X0, 0f, ZA), V(X1, 2.7f, -1f),
@@ -576,11 +618,34 @@ public static partial class ArtciSahneKurucu
         e.odaLambalari["Lamba_Yemek"] = new KeyValuePair<Light, Renderer>(l, a.GetComponentInChildren<Renderer>());
     }
 
+    /// Seramik gövdeli, kumaş şapkalı başucu lambası.
+    static void BasucuLambasi(Vector3 k, Transform g)
+    {
+        GameObject o = KokNesne("BasucuLambasi", k, 0f, g);
+        ArtciYapi y = new ArtciYapi("Lamba", o.transform, false);
+        Material ser = Duz("SeramikKum", new Color(0.62f, 0.55f, 0.46f), 0.72f), pir = Duz("Pirinc", new Color(0.72f, 0.56f, 0.30f), 0.75f, 1f), kum = Yuzey("AbajurKumas", "Doku_Keten", 0.22f, new Color(0.95f, 0.90f, 0.80f), 0.7f, 0.15f);
+        y.Torna(ser, Vector3.zero, 48, 1f, new Vector2(0f, 0f), new Vector2(0.044f, 0f), new Vector2(0.048f, 0.004f), new Vector2(0.052f, 0.020f), new Vector2(0.064f, 0.050f), new Vector2(0.068f, 0.078f), new Vector2(0.062f, 0.108f), new Vector2(0.044f, 0.134f), new Vector2(0.024f, 0.150f), new Vector2(0.017f, 0.160f), new Vector2(0.016f, 0.168f), new Vector2(0f, 0.168f));
+        y.Torna(pir, Vector3.zero, 24, 1f, new Vector2(0.019f, 0.166f), new Vector2(0.019f, 0.172f), new Vector2(0.008f, 0.175f), new Vector2(0.008f, 0.225f), new Vector2(0f, 0.225f));
+        y.Torna(kum, Vector3.zero, 56, 1f, new Vector2(0.098f, 0.192f), new Vector2(0.100f, 0.192f), new Vector2(0.074f, 0.345f), new Vector2(0.072f, 0.345f), new Vector2(0.098f, 0.192f));
+        y.Boru(pir, 0.0016f, 8, new Vector3(-0.073f, 0.338f, 0f), new Vector3(0.073f, 0.338f, 0f));
+        y.Boru(pir, 0.0022f, 8, new Vector3(0f, 0.22f, 0f), new Vector3(0f, 0.350f, 0f));
+        y.Bitir(true);
+        BoxCollider a = o.AddComponent<BoxCollider>(), b = o.AddComponent<BoxCollider>();
+        a.center = new Vector3(0f, 0.09f, 0f); a.size = new Vector3(0.105f, 0.18f, 0.105f);
+        b.center = new Vector3(0f, 0.27f, 0f); b.size = new Vector3(0.16f, 0.15f, 0.16f);
+        Rigidbody r = o.AddComponent<Rigidbody>();
+        r.mass = 1.2f;
+        r.interpolation = RigidbodyInterpolation.Interpolate;
+        sarsilacaklar.Add(r);
+        o.AddComponent<CarpmaHasari>();
+        ElleTasinir(o, "Başucu lambasını", "Başucu lambası", false, false);
+    }
+
     static void YatakOdasiDose(EvEsyasi e, Transform g)
     {
         SabitEsya("Model_Yatak", V(-5.48f, 0f, 2.40f), 90f, g);
         foreach (float z in new[] { 1.03f, 3.77f }) SabitEsya("Model_Komodin", V(-6.26f, 0f, z), 90f, g);
-        Esya("Model_MasaLambasi", V(-6.28f, 0.555f, 1.03f), 0f, 1.5f, g);
+        BasucuLambasi(V(-6.34f, 0.552f, 0.94f), g);
         Esya("Model_CalarSaat", V(-6.25f, 0.555f, 3.77f), 80f, 0.3f, g);
         HaliYap("Yatak", V(-4.15f, 0f, 2.40f), new Vector2(1.1f, 2.2f), new Color(0.70f, 0.68f, 0.66f), g);
         e.gardirop = DevrilirMobilya("Model_Gardirop", "Gardırop", V(-3.94f, 0f, 4.67f), 180f, 95f, 2.02f, 0.004f, g);
@@ -596,22 +661,25 @@ public static partial class ArtciSahneKurucu
         OdaLambasi("Lamba_Yatak", -4.2f, 2.7f, 2.2f, 5f, e, g);
     }
 
+    const float CMX = 5.42f, CMZ = -1.40f;      // çalışma masası: pencereden uzak iç duvarda
+
     static void CalismaOdasiDose(EvEsyasi e, Transform g)
     {
         Vector3[] ayak;
-        Vector3 mk = V(4.80f, 0f, -4.52f);
-        GameObject m = MasaKoy("Model_CalismaMasasi", mk, 0f, g, out ayak);
+        Vector3 mk = V(CMX, 0f, CMZ);
+        GameObject m = MasaKoy("Model_CalismaMasasi", mk, 180f, g, out ayak);
         float uy = AgSiniri(m).max.y;
         MasaAltiGuvenli("MasaAlti_Calisma", mk + Vector3.up * 0.42f, new Vector3(1.15f, 0.95f, 0.85f), ayak[2], g);
-        Esya("Model_Sandalye", V(4.80f, 0.005f, -3.78f), 180f, 5f, g);
-        Esya("Model_MasaLambasi", V(5.20f, uy + 0.004f, -4.66f), -30f, 1.5f, g);
-        Esya("Model_CalarSaat", V(4.42f, uy + 0.004f, -4.66f), 10f, 0.3f, g);
-        SabitEsya("Model_AlcakKitaplik", V(6.20f, 0f, -2.55f), -90f, g);
-        Esya("Model_Vazo_2", V(6.20f, AgSiniri(GameObject.Find("AlcakKitaplik")).max.y + 0.005f, -2.2f), 0f, 1f, g);
+        Esya("Model_Sandalye", V(CMX, 0.005f, CMZ - 0.74f), 0f, 5f, g);
+        // Klipsli lamba masanın yan kenarına sıkıştırılır, masayla birlikte sallanır.
+        EkModel("MasaLambasi", "Model_MasaLambasi", V(CMX + 0.549f, uy + 0.002f, CMZ + 0.10f), 90f, g).transform.SetParent(m.transform, true);
+        Esya("Model_CalarSaat", V(CMX - 0.38f, uy + 0.004f, CMZ + 0.14f), 190f, 0.3f, g);
+        SabitEsya("Model_AlcakKitaplik", V(6.20f, 0f, -3.35f), -90f, g);
+        Esya("Model_Vazo_2", V(6.20f, AgSiniri(GameObject.Find("AlcakKitaplik")).max.y + 0.005f, -3.0f), 0f, 1f, g);
         SabitEsya("Model_Berjer", V(3.62f, 0f, -3.75f), 60f, g);
         HaliYap("Calisma", V(4.75f, 0f, -2.75f), new Vector2(1.9f, 1.4f), new Color(0.40f, 0.48f, 0.46f), g);
-        DuvaraAs("Model_Cerceve_1", V(6.50f, 1.70f, -2.55f), -90f, 1.6f, g);
-        DuvaraAs("Model_Cerceve_3", V(5.60f, 1.65f, -1.0f), 180f, 1.2f, g);
+        DuvaraAs("Model_Cerceve_1", V(6.50f, 1.70f, -3.35f), -90f, 1.6f, g);
+        DuvaraAs("Model_Cerceve_3", V(4.62f, 1.65f, -1.0f), 180f, 1.2f, g);
         RadyatorYap("Radyator_Calisma", true, 5.45f, 6.2f, -5f, 1, g);
         PerdeTakimi("Perde_Calisma", true, 3.9f, 5.7f, -5f, 1, new Color(0.52f, 0.57f, 0.50f), 51, g);
         OdaLambasi("Lamba_Calisma", 4.75f, -2.9f, 2.2f, 5f, e, g);
@@ -679,14 +747,11 @@ public static partial class ArtciSahneKurucu
         d.Kutu(mese, V(-2.43f, 1.62f, 1.15f), V(-2.41f, 1.74f, 2.15f), 0.004f);
         for (int i = 0; i < 5; i++) d.Boru(kr, 0.006f, 8, V(-2.41f, 1.66f, 1.25f + i * 0.2f), V(-2.35f, 1.65f, 1.25f + i * 0.2f), V(-2.34f, 1.69f, 1.25f + i * 0.2f));
         d.Bitir();
-        MatkapKur(V(0.06f, 0.872f, 1.62f), 70f, g);
-        for (int i = 0; i < 4; i++) LDemirKur(V(0.02f + (i % 2) * 0.10f, 0.892f, 1.93f + (i / 2) * 0.12f), 20f + i * 31f, g);
+        e.matkap = MatkapKur(V(0.06f, 0.872f, 1.62f), 70f, g);
+        for (int i = 0; i < 4; i++) e.demirler.Add(LDemirKur(V(0.02f + (i % 2) * 0.10f, 0.892f, 1.93f + (i / 2) * 0.12f), 20f + i * 31f, g).gameObject);
         Esya("Model_AletCantasi", V(0.10f, 0.872f, 2.47f), -90f, 4f, g);
         DuvaraAs("Model_Ayna", V(0.30f, 1.60f, 2.05f), -90f, 5f, g);
         HaliYap("KapiOnu", V(-1.1f, 0f, 4.50f), new Vector2(0.80f, 0.50f), new Color(0.24f, 0.23f, 0.22f), g);
-        e.ayakkabi = EkModel("Ayakkabilar", "Model_Ayakkabi", V(-2.05f, 0.002f, 4.45f), 110f, g);
-        BoxCollider ab = e.ayakkabi.AddComponent<BoxCollider>();
-        ab.size = new Vector3(0.36f, 0.24f, 0.38f); ab.center = new Vector3(0f, 0.12f, 0f);
 
         SigortaKutusu(e, g);
 

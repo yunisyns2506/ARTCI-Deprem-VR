@@ -3,17 +3,17 @@
 Sanal Gerçeklik dersi — Grup 6
 Yunis Teymurlu, Sabri Duruk, Batouchan Rıza
 
-Unity 6 + XR Interaction Toolkit ile Meta Quest için yapılmış, level'lı ve eğitici bir deprem farkındalık oyunu.
+Unity 6 + XR Interaction Toolkit ile Meta Quest için yapılmış, bölümlerden oluşan bir deprem eğitimi simülasyonu.
 
 ## Level'lar
 | Level | Mekân | Ne öğretir? |
 |---|---|---|
-| 1 – Okul | Sınıf, koridor, bahçe | Deprem öncesi tehlikeleri fark etme, Çök-Kapan-Tutun, sakin tahliye |
-| 2 – Ev | Salon, mutfak, giriş | Ayakkabı (cam kırıkları), önce ocağı kapatma, söndürücü kullanımı |
-| 3 – Apartman (gece) | Yatak odası, dumanlı koridor, merdiven | Fener, dumanda eğilme, asansör kullanmama, engelli komşuya yardım, hasar tespiti, 112 |
+| 1 – Okul | Sınıf, koridor, yan bahçe | Karmaşada doğru karar, Çök-Kapan-Tutun, acil çıkış, yoklama |
+| 2 – Ev | 2+1 daire, merdiven, toplanma alanı | Deprem çantası, mobilya sabitleme, güvenli alanlar, yangın, gaz, elektrik, tahliye |
+| 3 – Market | Market, depo, otopark | İkinci çıkışı bilme, kalabalığı yönlendirme, yardım çağırma |
 | Final – Enkaz altı | Yıkıntı boşluğu | Enerjiyi koruma, sessizlik anında düdük/boru ile işaret verme, bağırmama |
 
-Ek özellikler: Kolay/Normal/Zor, rastgele başlangıç noktası ve deprem şiddeti, can-süre-puan, 3 yıldız, kilitli level'lar, Deprem Karnesi (AFAD önerileriyle), kumanda titreşimi, kodla üretilen sesler.
+Puan, yıldız, rekor ve zorluk yoktur. Bölüm sonunda doğru yapılanlar ve dikkat edilecekler yazar; Deprem Karnesi AFAD önerilerini gösterir.
 
 ## Kurulum
 1. `Assets/Scripts` ve `Assets/Editor` klasörlerini Unity projesinin `Assets` klasörüne kopyalayın (aynı isimli dosyaların üzerine yazın).
@@ -29,5 +29,5 @@ Ek özellikler: Kolay/Normal/Zor, rastgele başlangıç noktası ve deprem şidd
 - **ARTCI > 5**: Scene panelini ekran görüntüsü açısına getirir
 
 ## Kontroller
-**VR:** yan tuş (kavrama) seç/tut, tetik aleti kullan, sol çubuk yürü, sağ çubuk ışınlan/dön, çömelmek için gerçekten eğil.
-**Masaüstü:** WASD yürü, sağ tık bak, sol tık seç, E al, F kullan, Q bırak, C eğil, G depremi başlat, R yeniden başlat, Esc menü.
+**VR:** yan tuş (kavrama) seç/tut (alet, çanta, masa ayağı, enkazda itfaiyeci eli), tetik aleti kullan (söndürücüde bir el tüpü, öbür el hortumu tutar), elle dokun/it/vur (acil çıkış, asansör, enkaz duvarı, ağız bezi), sol çubuk yürü, sağ çubuk ışınlan/dön, çömelmek için gerçekten eğil, başını iki elinle koru.
+**Masaüstü:** WASD yürü, sağ tık bak, sol tık seç, E al/kullan, sol tık aleti kullan, Q bırak, C çök, sağ tık sarsıntıda başını koru, G depremi başlat, R yeniden başlat, Esc menü.

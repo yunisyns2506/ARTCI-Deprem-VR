@@ -41,7 +41,7 @@ public class AkuluMatkap : ElNesnesi
                 if (hedef.Cevir(hiz * Time.deltaTime / vidaSuresi))
                 {
                     Titret(1f, 0.12f);
-                    SesUretici.Cal(SesUretici.Tik, uc.position, 0.9f);
+                    SesUretici.Cal(SesUretici.MetalKucuk, uc.position, 0.9f);
                     MobilyaSabitleme s = hedef.GetComponentInParent<MobilyaSabitleme>();
                     if (s != null) s.VidaSikildi();
                 }

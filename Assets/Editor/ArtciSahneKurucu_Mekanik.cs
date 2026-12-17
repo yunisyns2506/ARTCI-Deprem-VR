@@ -51,10 +51,17 @@ public static partial class ArtciSahneKurucu
         s.uc = Bos("Uc", lule.transform, new Vector3(0f, -0.192f, 0f), Quaternion.LookRotation(Vector3.down, Vector3.forward));
         s.pimTutamak = TutamakYap(pim, new Vector3(0.05f, 0.03f, 0f), new Vector3(0.07f, 0.07f, 0.03f));
         s.luleTutamak = TutamakYap(lule, new Vector3(0f, -0.08f, 0f), new Vector3(0.07f, 0.24f, 0.07f));
-        s.pimTutamak.enFazlaMesafe = 0.09f;
+        s.pimTutamak.enFazlaMesafe = 0.10f;
+        s.luleTutamak.enFazlaMesafe = 0.18f;
+        // El lüleyi gövdesinden kavrar; başparmak püskürtme yönüne bakar.
+        s.luleSapi = Bos("LuleSapi", lule.transform, new Vector3(0f, -0.085f, 0f), Quaternion.LookRotation(Vector3.forward, Vector3.down));
+        s.luleTutamak.sap = s.luleSapi;
+        s.pimVurgu = VurguKabugu(pim);
+        s.luleVurgu = VurguKabugu(lule);
 
         Transform tutma = Bos("TutmaNoktasi", k, new Vector3(0f, 0.612f, -0.085f), Quaternion.identity);
         Tutulur(kok, tutma, govde, bas);
+        kok.GetComponent<YakinTutmaFiltresi>().tekEl = true;
         kok.AddComponent<CarpmaHasari>().carpan = 0f;
 
         GameObject h = new GameObject("Hortum");

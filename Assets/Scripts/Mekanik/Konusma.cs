@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>Konuşan kişinin başının üstünde beliren, oyuncuya dönen okunaklı balon.</summary>
+[DefaultExecutionOrder(250)]
 public class Konusma : MonoBehaviour
 {
     static readonly Color Zemin = new Color(0.05f, 0.07f, 0.10f, 0.82f);
@@ -76,7 +77,7 @@ public class Konusma : MonoBehaviour
         OyuncuDurumu o = OyuncuDurumu.Ornek;
         if (o == null || o.kafa == null) return;
         Transform t = tuval.transform;
-        t.position = kisi.BasKonumu + Vector3.up * 0.30f;
+        t.position = kisi.BasKonumu + Vector3.up * 0.37f;
         Vector3 f = t.position - o.kafa.position;
         float u = f.magnitude;
         if (u > 0.01f) t.rotation = Quaternion.LookRotation(f);

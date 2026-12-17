@@ -13,6 +13,9 @@ public class YakinTutmaFiltresi : MonoBehaviour, IXRSelectFilter, IXRHoverFilter
     [Tooltip("Elin nesneye en fazla ne kadar uzaktan tutabileceği (metre).")]
     public float enFazlaMesafe = 0.48f;
 
+    [Tooltip("Bir el tutarken öbür el kapamaz; öbür el hortum ya da pim gibi parçalara gider.")]
+    public bool tekEl;
+
     XRBaseInteractable etkilesim;
     Collider[] carpisicilar;
 
@@ -56,6 +59,7 @@ public class YakinTutmaFiltresi : MonoBehaviour, IXRSelectFilter, IXRHoverFilter
         if (interactor is IXRSelectInteractor secici && interactable is IXRSelectInteractable secilebilir
             && secici.IsSelecting(secilebilir))
             return true;
+        if (tekEl && etkilesim != null && etkilesim.isSelected) return false;
 
         // XRI 3 NearFarInteractor kullanıyorsa sadece Near bölgesine ya da fiziksel el yakınlığına izin ver.
         if (interactor is NearFarInteractor yakinUzak && yakinUzak.selectionRegion.Value == NearFarInteractor.Region.Near)

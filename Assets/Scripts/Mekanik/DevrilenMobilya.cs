@@ -49,7 +49,6 @@ public class DevrilenMobilya : MonoBehaviour
         if (oyun == null) return;
         if (!Sabit) { oyun.Uyar(ad + ": bu taraf tamam, öbür köşeyi de sabitle."); return; }
         oyun.Uyar(ad + " artık duvara sabit.");
-        if (OyuncuDurumu.Ornek != null) OyuncuDurumu.Ornek.PuanEkle(150);
         SesUretici.Cal(SesUretici.Dogru, transform.position, 0.5f);
     }
 
@@ -85,5 +84,6 @@ public class DevrilenMobilya : MonoBehaviour
         if (c.relativeVelocity.magnitude < 1.2f) return;
         carpti = true;
         SesUretici.Cal(SesUretici.Gumbur, c.GetContact(0).point, 1f);
+        SesUretici.Cal(SesUretici.Gicirti, transform.position, 0.5f);
     }
 }

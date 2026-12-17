@@ -82,6 +82,37 @@ public static partial class ArtciSahneKurucu
             Donel(m, h, 12, new[] { new Vector2(r, 0f), new Vector2(r, y * 0.05f), new Vector2(r * 0.98f, y * 0.06f), new Vector2(r * 0.98f, y * 0.94f), new Vector2(r, y * 0.95f), new Vector2(r, y), new Vector2(r * 0.92f, y * 0.97f), new Vector2(0f, y * 0.97f) }, new[] { 2, 2, -1, 2, 2, 2, 2 });
         }
 
+        // Oyuncunun alabileceği ürünler
+        public bool alinabilir = true;
+        readonly List<Vector4> yerler = new List<Vector4>();
+        readonly List<byte> turler = new List<byte>();
+        readonly List<int> koseBas = new List<int>(), ustundeki = new List<int>();
+
+        /// Ürünü hem çizer hem de alınabilir olarak kaydeder. altta: altındaki ürünün sırası (-1: yok).
+        public int AlinabilirEkle(UrunTuru ur, Vector3 p, Quaternion q, bool arka, int altta)
+        {
+            int no = yerler.Count;
+            if (alinabilir)
+            {
+                yerler.Add(new Vector4(p.x, p.y, p.z, q.eulerAngles.y));
+                turler.Add((byte)ur.h);
+                koseBas.Add(v.Count);
+                ustundeki.Add(-1);
+                if (altta >= 0) ustundeki[altta] = no;
+            }
+            UrunEkle(this, ur, Matrix4x4.TRS(p, q, Vector3.one), arka);
+            return no;
+        }
+
+        public Mesh TekAg(string ad)
+        {
+            Mesh m = new Mesh { name = ad };
+            m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, u); m.SetTriangles(t, 0);
+            m.RecalculateBounds();
+            ArtciYapi.AgKaydet(m);
+            return m;
+        }
+
         public GameObject Bitir(string ad, Transform g, bool hareketli)
         {
             Mesh m = new Mesh { name = ad };
@@ -93,7 +124,14 @@ public static partial class ArtciSahneKurucu
             o.transform.SetParent(g, false);
             o.AddComponent<MeshFilter>().sharedMesh = m;
             o.AddComponent<MeshRenderer>().sharedMaterial = UrunMalzemesi();
-            if (!hareketli) GameObjectUtility.SetStaticEditorFlags(o, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            if (yerler.Count > 0)
+            {
+                // Alınan ürün ağdan silinebilsin diye birleştirilmez.
+                koseBas.Add(v.Count);
+                UrunRafi r = o.AddComponent<UrunRafi>();
+                r.yerler = yerler.ToArray(); r.turler = turler.ToArray(); r.koseBas = koseBas.ToArray(); r.ustundeki = ustundeki.ToArray();
+            }
+            if (!hareketli) GameObjectUtility.SetStaticEditorFlags(o, yerler.Count > 0 ? StaticEditorFlags.OccludeeStatic : StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
             return o;
         }
     }
@@ -161,13 +199,36 @@ public static partial class ArtciSahneKurucu
                 bool bos = r.NextDouble() < 0.1;
                 int kt = r.NextDouble() < 0.25 ? 1 : kat;
                 for (int d = bos ? 1 : 0; d < 2; d++)
+                {
+                    int alt = -1;
                     for (int q = 0; q < kt; q++)
-                        UrunEkle(a, u, Matrix4x4.TRS(p0 + boy * (s + u.En * 0.5f) + ic * (0.022f + u.Derin * 0.5f + d * (u.Derin + 0.012f) + (float)r.NextDouble() * 0.012f) + Vector3.up * (0.001f + q * u.y),
-                            yon * Quaternion.Euler(0f, (float)(r.NextDouble() - 0.5) * 6f, 0f), Vector3.one), false);
+                    {
+                        Vector3 p = p0 + boy * (s + u.En * 0.5f) + ic * (0.022f + u.Derin * 0.5f + d * (u.Derin + 0.012f) + (float)r.NextDouble() * 0.012f) + Vector3.up * (0.001f + q * u.y);
+                        alt = a.AlinabilirEkle(u, p, yon * Quaternion.Euler(0f, (float)(r.NextDouble() - 0.5) * 6f, 0f), false, alt);
+                    }
+                }
                 s += u.En + 0.006f;
             }
             s += 0.012f;
         }
+    }
+
+    /// Raftan alınan ürünlerin tek tek ağları.
+    static void UrunDeposuKur(GameObject o)
+    {
+        UrunDeposu d = o.AddComponent<UrunDeposu>();
+        int n = UrunOlcu.GetLength(0);
+        d.aglar = new Mesh[n]; d.olculer = new Vector3[n]; d.kutuMu = new bool[n];
+        for (int i = 0; i < n; i++)
+        {
+            UrunTuru u = Urun(i);
+            UrunAgi a = new UrunAgi();
+            UrunEkle(a, u, Matrix4x4.identity, true);
+            d.aglar[i] = a.TekAg("TekUrun_" + i);
+            d.olculer[i] = new Vector3(u.En, u.y, u.Derin);
+            d.kutuMu[i] = u.b == 0;
+        }
+        d.malzeme = UrunMalzemesi();
     }
 
     static readonly float[] GRaf = { 0.16f, 0.56f, 0.92f, 1.26f, 1.58f };

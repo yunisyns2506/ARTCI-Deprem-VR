@@ -2,27 +2,25 @@ using UnityEngine;
 
 /// <summary>
 /// Level bitince oyuncunun önünde açılan sonuç paneli:
-/// başlık, yıldızlar, puan, açıklama ve Sonraki / Tekrar / Menü butonları.
+/// başlık, kısa değerlendirme ve Sonraki / Tekrar / Menü butonları.
 /// Butonlar EtkilesimNesnesi'dir; sahne kurucu OyunYoneticisi'ne bağlar.
 /// </summary>
 public class SonucPaneli : MonoBehaviour
 {
     public GameObject icerik;
     public TMPro.TextMeshPro baslik;
-    public TMPro.TextMeshPro yildizYazisi;
     public TMPro.TextMeshPro govdeYazisi;
     public EtkilesimNesnesi sonrakiButonu;
     public EtkilesimNesnesi tekrarButonu;
     public EtkilesimNesnesi menuButonu;
     public float uzaklik = 1.5f;
-    public Renderer[] yildizlar = new Renderer[0];
 
     void Awake()
     {
         if (icerik != null) icerik.SetActive(false);
     }
 
-    public void Goster(bool basarili, int yildiz, int puan, bool rekor, string aciklama, bool sonrakiVar)
+    public void Goster(bool basarili, string aciklama, bool sonrakiVar)
     {
         PanelYerlesimi.OnuneGetir(transform, uzaklik, -0.1f);
         if (icerik != null) icerik.SetActive(true);
@@ -30,28 +28,12 @@ public class SonucPaneli : MonoBehaviour
 
         if (baslik != null)
         {
-            baslik.text = basarili ? "TEBRİKLER!" : "BAŞARISIZ";
-            baslik.color = basarili ? new Color(0.45f, 0.95f, 0.5f) : new Color(1f, 0.45f, 0.4f);
+            baslik.text = basarili ? "BÖLÜM TAMAMLANDI" : "TEKRAR DENEYELİM";
+            baslik.color = basarili ? new Color(0.45f, 0.95f, 0.5f) : new Color(1f, 0.70f, 0.22f);
         }
-        if (yildizYazisi != null)
-        {
-            yildizYazisi.text = "";
-            for (int i = 0; i < yildizlar.Length; i++)
-            {
-                if (yildizlar[i] == null) continue;
-                yildizlar[i].enabled = basarili;
-                yildizlar[i].material.color = i < yildiz ? new Color(1f, 0.74f, 0.20f) : new Color(0.20f, 0.23f, 0.28f);
-            }
-        }
-        if (govdeYazisi != null)
-        {
-            govdeYazisi.text = Karne.SatirlaraBol(aciklama, 52)
-                + "\nPuan: " + puan + (rekor ? "  <color=#FFB238>Yeni rekor!</color>" : "")
-                + "     Zorluk: " + Ilerleme.ZorlukAdi;
-        }
-
         OyunYoneticisi oyun = OyunYoneticisi.Ornek;
-        if (govdeYazisi != null && oyun != null) govdeYazisi.text += Karne.SonucOzeti(oyun.levelNo, 4);
+        if (govdeYazisi != null)
+            govdeYazisi.text = Karne.SatirlaraBol(aciklama, 52) + (oyun != null ? Karne.SonucOzeti(oyun.levelNo, 3, 4) : "");
         bool sonLevel = oyun != null && oyun.levelNo >= Ilerleme.LevelSayisi;
         PanelYerlesimi.ButonAyarla(sonrakiButonu, sonLevel ? "KARNE" : "SONRAKİ", sonrakiVar);
     }

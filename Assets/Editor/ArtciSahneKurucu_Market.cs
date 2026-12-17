@@ -26,15 +26,15 @@ public static partial class ArtciSahneKurucu
 
         Kurulum k = SistemleriKur(3, new Vector3(-4.4f, 0.02f, -1.4f), 0f);
         OyunYoneticisi oyun = k.oyun;
-        oyun.hazirlikSuresi = 42f;
-        oyun.hazirlikOynama = 6f;
+        oyun.hazirlikSuresi = 90f;
+        oyun.hazirlikOynama = 20f;
         oyun.sureGizli = true;
         oyun.tahliyeSuresi = 240f;
         oyun.disariKacmakYasak = false;
         oyun.artciVar = true;
         oyun.artciEnErken = 60f;
         oyun.artciEnGec = 85f;
-        oyun.hazirlikMesaji = "Market kalabalık. Bir sepet al, yeşil acil çıkış levhasını bul.";
+        oyun.hazirlikMesaji = "Alışveriştesin. İstediğini sepetine koy; bu arada acil çıkışın yerini öğren.";
         oyun.depremMesaji = "DEPREM! Uzun rafların arasından çık, dondurma dolabının yanına çök!";
         oyun.tahliyeMesaji = "Elektrik kesildi, ön kapı sıkıştı. Seslere kulak ver, arka çıkıştan çık.";
         k.deprem.enAzSure = 15f;
@@ -47,13 +47,13 @@ public static partial class ArtciSahneKurucu
         MarketSenaryosu s = so.AddComponent<MarketSenaryosu>();
         s.seslenme = so.AddComponent<Seslenme>();
         s.oyun = oyun;
-        s.gSepet = GorevEkle(k.sistem, "Yerdeki sepetini al", 1, false, 50, "Sepetini aldın", "Alışverişte sarsıntıya yakalanırsan sepetini başının üstünde tut.");
-        s.gCikis = GorevEkle(k.sistem, "Yeşil acil çıkış levhasını bul", 1, false, 100, "Deprem olmadan ikinci çıkışı öğrendin", "Kalabalık yerlere girince ana kapıdan başka bir çıkış daha öğren.");
-        s.gKalabalik = GorevEkle(k.sistem, "Ön kapıya yığılanlara arka çıkışı söyle", 1, false, 150, "Kalabalığı arka çıkışa yönlendirdin", "Herkes geldiği kapıya yığılır. Sakin bir sesle boş çıkışı göster.");
-        s.gSikisan = GorevEkle(k.sistem, "Rafın altında kalana yardım çağır", 1, false, 200, "Yardım çağırıp rafı birlikte kaldırdınız", "Ağır eşyayı tek başına kaldırma; en az iki kişi, aynı anda kaldırın.");
-        s.gCocuk = GorevEkle(k.sistem, "Kaybolan çocuğu bul", 1, false, 200, "Kaybolan Ali'yi bulup yanına aldın", "Çocuklar korkunca saklanır. Sakin bir sesle seslen, dinle, yanından ayırma.");
-        s.gSepet.hazirlikta = s.gCikis.hazirlikta = true;
-        oyun.gorevler = new[] { s.gSepet, s.gCikis, s.gKalabalik, s.gSikisan, s.gCocuk };
+        s.gCikis = GorevEkle(k.sistem, "Yeşil acil çıkış levhasını bul", 1, false, "Deprem olmadan ikinci çıkışı öğrendin", "Kalabalık yerlere girince ana kapıdan başka bir çıkış daha öğren.");
+        s.gKalabalik = GorevEkle(k.sistem, "Ön kapıya yığılanlara arka çıkışı söyle", 1, false, "Kalabalığı arka çıkışa yönlendirdin", "Herkes geldiği kapıya yığılır. Sakin bir sesle boş çıkışı göster.");
+        s.gSikisan = GorevEkle(k.sistem, "Rafın altında kalana yardım çağır", 1, false, "Yardım çağırıp rafı birlikte kaldırdınız", "Ağır eşyayı tek başına kaldırma; en az iki kişi, aynı anda kaldırın.");
+        s.gCocuk = GorevEkle(k.sistem, "Kaybolan çocuğu bul", 1, false, "Kaybolan Ali'yi bulup yanına aldın", "Çocuklar korkunca saklanır. Sakin bir sesle seslen, dinle, yanından ayırma.");
+        s.gCikis.hazirlikta = true;
+        UrunDeposuKur(so);
+        oyun.gorevler = new[] { s.gCikis, s.gKalabalik, s.gSikisan, s.gCocuk };
 
         MarketMimari(s, gBina);
         MarketRaflar(s, gEsya);
@@ -337,17 +337,21 @@ public static partial class ArtciSahneKurucu
             y.Kutu(beyaz, new Vector3(x0, 2.02f, 7.22f), new Vector3(x1, 2.26f, 7.98f), 0.01f);
             y.Kutu(koyu, new Vector3(x0 + 0.03f, 0.30f, 7.93f), new Vector3(x1 - 0.03f, 2.02f, 7.97f));
             foreach (float x in new[] { x0, x1 - 0.04f }) y.Kutu(beyaz, new Vector3(x, 0.30f, 7.24f), new Vector3(x + 0.04f, 2.02f, 7.98f), 0.004f);
-            UrunAgi a = new UrunAgi();
+            UrunAgi a = new UrunAgi();      // önü açık süt dolabı: ürünler elle alınır
             int[] c = i < 3 ? new[] { 12, 13, 14, 15, 16 } : new[] { 17, 18, 19, 13 };
             for (int q = 0; q < 4; q++)
             {
                 if (q > 0) y.Kutu(alu, new Vector3(x0 + 0.04f, ry[q] - 0.016f, 7.42f), new Vector3(x1 - 0.04f, ry[q], 7.93f), 0.002f);
                 RafDoldur(a, new Vector3(x0 + 0.06f, ry[q], 7.43f), Vector3.right, Vector3.forward, 2.24f, 0.35f, r, c);
             }
-            foreach (float x in new[] { x0 + 0.04f, x0 + 1.18f, x1 - 0.06f }) y.Kutu(alk, new Vector3(x - 0.015f, 0.30f, 7.23f), new Vector3(x + 0.035f, 2.02f, 7.28f), 0.003f);
-            y.Kutu(PencereCami(), new Vector3(x0 + 0.075f, 0.32f, 7.25f), new Vector3(x0 + 1.165f, 2.0f, 7.257f));
-            y.Kutu(PencereCami(), new Vector3(x0 + 1.215f, 0.32f, 7.25f), new Vector3(x1 - 0.075f, 2.0f, 7.257f));
-            foreach (float x in new[] { x0 + 1.08f, x0 + 1.30f }) y.Boru(alu, 0.010f, 8, new Vector3(x, 0.85f, 7.215f), new Vector3(x, 1.45f, 7.215f));
+            Material ray = Duz("FiyatRayi", new Color(0.74f, 0.10f, 0.09f), 0.5f), etk = Duz("FiyatEtiketi", new Color(0.93f, 0.92f, 0.86f), 0.3f);
+            for (int q = 0; q < 4; q++)
+            {
+                y.Kutu(ray, new Vector3(x0 + 0.04f, ry[q] - 0.034f, 7.412f), new Vector3(x1 - 0.04f, ry[q] + 0.004f, 7.42f));
+                for (float x = x0 + 0.14f; x < x1 - 0.14f; x += 0.31f) y.Kutu(etk, new Vector3(x, ry[q] - 0.031f, 7.409f), new Vector3(x + 0.065f, ry[q], 7.412f));
+            }
+            // Ön eşik
+            y.Kutu(alk, new Vector3(x0 + 0.04f, 0.30f, 7.23f), new Vector3(x1 - 0.04f, 0.325f, 7.40f), 0.003f);
             y.Carpisma(new Vector3((x0 + x1) * 0.5f, 1.13f, 7.6f), new Vector3(2.36f, 2.26f, 0.76f));
             y.Bitir();
             a.Bitir("SogutucuUrun_" + i, g, false);
@@ -473,6 +477,7 @@ public static partial class ArtciSahneKurucu
             ArtciYapi y = new ArtciYapi("PaletTeshir_" + i, g, false);
             y.Kutu(tahta, pt[i] + new Vector3(-0.6f, 0f, -0.4f), pt[i] + new Vector3(0.6f, 0.14f, 0.4f), 0.006f);
             UrunAgi a = new UrunAgi();
+            Dictionary<int, int> altta = new Dictionary<int, int>();
             int kat = Mathf.FloorToInt(1.0f / (u.y + 0.012f)), nx = Mathf.FloorToInt(1.16f / (u.En + 0.004f)), nz = Mathf.FloorToInt(0.78f / (u.Derin + 0.004f));
             for (int q = 0; q < kat; q++)
             {
@@ -483,7 +488,9 @@ public static partial class ArtciSahneKurucu
                     bool kenar = xx == 0 || zz == 0 || xx == nx - 1 || zz == nz - 1 || q == kat - 1;
                     if (!kenar || (q == kat - 1 && r.NextDouble() < 0.2)) continue;
                     float yon = zz == 0 ? 0f : zz == nz - 1 ? 180f : 0f;
-                    UrunEkle(a, u, Matrix4x4.TRS(pt[i] + new Vector3((xx - (nx - 1) * 0.5f) * (u.En + 0.004f), yy + 0.009f, (zz - (nz - 1) * 0.5f) * (u.Derin + 0.004f)), Quaternion.Euler(0f, yon, 0f), Vector3.one), true);
+                    int sutun = xx * 100 + zz, al;
+                    if (!altta.TryGetValue(sutun, out al)) al = -1;
+                    altta[sutun] = a.AlinabilirEkle(u, pt[i] + new Vector3((xx - (nx - 1) * 0.5f) * (u.En + 0.004f), yy + 0.009f, (zz - (nz - 1) * 0.5f) * (u.Derin + 0.004f)), Quaternion.Euler(0f, yon, 0f), true, al);
                 }
             }
             y.Carpisma(pt[i] + new Vector3(0f, 0.6f, 0f), new Vector3(1.2f, 1.2f, 0.8f));
@@ -541,7 +548,12 @@ public static partial class ArtciSahneKurucu
         st.Kutu(Duz("RafAyak", new Color(0.20f, 0.21f, 0.23f), 0.4f, 0.2f), new Vector3(3.7f, 0f, -3.45f), new Vector3(4.2f, 0.90f, -2.95f), 0.01f);
         st.Carpisma(new Vector3(3.95f, 0.45f, -3.2f), new Vector3(0.5f, 0.9f, 0.5f));
         st.Bitir();
-        Yazi("FenerYazi", "EL FENERİ\n<size=70%>Pili takılı</size>", new Vector3(3.95f, 0.62f, -3.46f), 0f, 0.014f, new Color(0.95f, 0.80f, 0.25f), g);
+        // Fenerin yanında satılan piller
+        UrunAgi pil = new UrunAgi();
+        for (int i = 0; i < 4; i++) for (int q = 0; q < 2; q++)
+            pil.AlinabilirEkle(Urun(35), new Vector3(3.77f + i * 0.12f, 0.901f, -3.385f + q * 0.04f), Quaternion.Euler(0f, i * 3f - 4f, 0f), true, -1);
+        pil.Bitir("PilUrun", g, false);
+        Yazi("FenerYazi", "EL FENERİ  -  PİL\n<size=70%>Fenerin pili takılı</size>", new Vector3(3.95f, 0.62f, -3.46f), 0f, 0.0100f, new Color(0.95f, 0.80f, 0.25f), g);
 
         // Depo: palet ve koliler
         ArtciYapi pl = new ArtciYapi("Paletler", g, false);

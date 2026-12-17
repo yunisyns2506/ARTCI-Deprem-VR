@@ -45,3 +45,32 @@ Aşağıdaki maddeler 16.12 oynanış testi sonucunda not alındı (bir sonraki 
 4. **Final – Enkaz (`Level4_Enkaz`):** Mevcut enkaz alanı gerçekçi dar bir enkaz boşluğu yerine fazla büyük bir oda gibi duruyor; baştan daha dar ve klostrofobik biçimde yeniden tasarlanacak.
 5. **Sesler:** Oyundaki seslerin neredeyse tamamı yapay/kötü durumda; kaliteli ve gerçekçi ses tasarımına geçilecek.
 6. **Diğer kalan işler:** Gerçek VR başlık testi, `README.md` / `BENIOKU.md` güncellemesi, kullanılmayan model temizliği ve son optimizasyon.
+
+---
+
+## 7. 17.12 Eğitim Simülasyonuna Geçiş ve Yeni Ev Akışı
+- **Puan, yıldız, rekor ve zorluk kaldırıldı.** Sonuç ekranı yalnızca doğruları ve dikkat edilecekleri yazar.
+- **Soru açıklamaları** panelin üstünde okunur hâle geldi.
+- **Okul:** yere düşen çocuk olayı ve görevi tamamen kaldırıldı.
+- **Ev:** bütün mobilyalar sarsıntıda sallanıyor, ayak sesi parke ve seramiğe uygun.
+- **Ev'in yeni akışı:** deprem çantası (8 eşya) → sabitleme → 30 sn keşif → Çök-Kapan-Tutun → tahliye. "Deprem başlarken ocak açıktı" cezası ve "Ayakkabını giy" kaldırıldı.
+- **Yeni altyapı:** gerçekçi eller, Türkçe sesli asistan ve alt yazı, yeşil/kırmızı alan halkaları, görev panosu.
+- **Işık:** tavan birleşiminden sızan güneş çizgisi giderildi; `Level2_Ev` ışığı yeniden pişirildi.
+- **Söndürücü iki elle kullanılıyor:** bir el tüpü, öbür el hortumun ucunu tutar; pim çekilip hortum tutulmadan tetik çalışmaz. Sıradaki parça parlar.
+- **Deprem çantası elde taşınıyor:** kulpundan tutulup odalarda gezdirilir, eşyalar öbür elle içine atılır.
+- **VR düzeltmesi (`OyuncuSecici.cs`):** kumandalar pim, hortum ucu, kapı kolu ve vana gibi tetik çarpıştırıcılı parçaları görmüyordu; artık tutulabiliyor.
+- **Asistan sesi** robotik Windows sesinden doğal bir yapay zekâ sesine geçti (`Assets/Audio/KAYNAKLAR.txt`), kullanıcı tarafından onaylandı.
+
+---
+
+## 8. 17.12 — Okul ve Enkaz'a 3B Eller, Gerçek VR Kontrolü ve Enkaz Kurtarma Yenilemesi
+- **Okul (`Level1_Okul` — `ArtciSahneKurucu_OkulYeni.cs`, `OkulSenaryosu.cs`, `BasCantasi.cs`, `DokunmaYeri.cs`, `EylemNoktasi.cs`):**
+  - Gerçekçi 3B eller (`VrElGorseli` / `ElModeli`) ve fiziksel VR el kontrolü eklendi: tahliye planına yaklaşarak/dokunarak inceleme, sıranın altında ayak tutunma + çantayı elle başın üstünde koruma (`BasCantasi`), asansör düğmesine dokunma, el ağız hizasındayken seslenme (`Seslenme`), acil çıkış kapısı kolunu itme.
+  - Sahne yeniden kurulup ışık haritası ve yansıma sondaları (`IsikPisir()`) yeniden pişirildi.
+- **Final – Enkaz (`Level4_Enkaz` — `ArtciSahneKurucu_Enkaz.cs`, `EnkazYoneticisi.cs`, `KurtarmaciBeden.cs`, `AgizBezi.cs`, `DarbeYuzeyi.cs`, `Konusma.cs`):**
+  - Gerçekçi 3B eller ve fiziksel VR etkileşimleri eklendi: bezle ağız-burun kapatma (`AgizBezi`), demir çubuk/düdük kavrama ve kullanma, yan duvara elle/çubukla vurma (`DarbeYuzeyi`), itfaiyecinin uzattığı eli gerçekten kavrayıp bırakmama (`VrTutamak` + erken kavrama desteği `VrElYakala`).
+  - İtfaiyeci kurtarma sahnesi prosedürel tüm-beden ters kinematikle (`KurtarmaciBeden.cs`) yenilendi: açıklıktaki taşları iki eliyle kavrayıp oynatarak tek tek çekip yana bırakıyor, kazazedeye bakıyor, avuç avuca kenetlenip dışarı çıkarıyor.
+  - Konuşma balonu (`Konusma.cs`) çalıştırma sırası (`[DefaultExecutionOrder(250)]`) ve baret üstü yüksekliği düzeltilerek itfaiyecinin yüzünü kapatması giderildi.
+  - Sahne yeniden kurulup ışık haritası (`IsikPisir()`) pişirildi; masaüstü ve simüle VR modunda uçtan uca doğrulandı.
+- **Market (`Level3_Market`):** Şimdilik mevcut hâliyle bırakıldı (ileride kaldırılması planlanıyor).
+- **Bekleyen:** Gerçek VR başlık (Meta Quest / OpenXR) ile canlı test, kullanılmayan model temizliği ve son optimizasyon.

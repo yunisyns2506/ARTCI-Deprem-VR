@@ -79,18 +79,16 @@ public static partial class ArtciSahneKurucu
         }
 
         Vector2 kucuk = new Vector2(0.86f, 0.13f);
-        menu.zorlukButonu = Buton("Zorluk", "ZORLUK: NORMAL", ana.transform, new Vector3(-0.45f, -0.03f, 0f), kucuk, RenkMavi, 0.009f);
-        menu.modButonu = Buton("Mod", "MOD: VR GÖZLÜK", ana.transform, new Vector3(0.45f, -0.03f, 0f), kucuk, RenkMavi, 0.009f);
-        menu.karneButonu = Buton("Karne", "DEPREM KARNESİ", ana.transform, new Vector3(-0.45f, -0.19f, 0f), kucuk, RenkYesil, 0.009f);
-        menu.sifirlaButonu = Buton("Sifirla", "İLERLEMEYİ SIFIRLA", ana.transform, new Vector3(0.45f, -0.19f, 0f), kucuk, RenkGri, 0.009f);
-        EtkilesimNesnesi alistirmaButonu = Buton("Alistirma", "ALIŞTIRMA (ilk kez oynayanlar)", ana.transform, new Vector3(-0.45f, -0.35f, 0f), kucuk, RenkTuruncu, 0.0075f);
-        EtkilesimNesnesi cik = Buton("Cikis", "ÇIKIŞ", ana.transform, new Vector3(0.45f, -0.35f, 0f), kucuk, RenkKirmizi, 0.009f);
-        Bagla(menu.zorlukButonu, menu.ZorlukDegistir);
+        EtkilesimNesnesi alistirmaButonu = Buton("Alistirma", "ALIŞTIRMA (ilk kez kullananlar)", ana.transform, new Vector3(-0.45f, -0.04f, 0f), kucuk, RenkMavi, 0.0075f);
+        menu.modButonu = Buton("Mod", "MOD: VR GÖZLÜK", ana.transform, new Vector3(0.45f, -0.04f, 0f), kucuk, RenkMavi, 0.009f);
+        menu.karneButonu = Buton("Karne", "DEPREM KARNESİ", ana.transform, new Vector3(-0.45f, -0.21f, 0f), kucuk, RenkYesil, 0.009f);
+        menu.sifirlaButonu = Buton("Sifirla", "İLERLEMEYİ SIFIRLA", ana.transform, new Vector3(0.45f, -0.21f, 0f), kucuk, RenkGri, 0.009f);
+        EtkilesimNesnesi cik = Buton("Cikis", "ÇIKIŞ", ana.transform, new Vector3(0f, -0.38f, 0f), kucuk, RenkKirmizi, 0.009f);
         Bagla(menu.modButonu, menu.ModDegistir);
         Bagla(menu.karneButonu, menu.KarneAc);
         Bagla(menu.sifirlaButonu, menu.Sifirla);
         Bagla(cik, menu.Cik);
-        menu.bilgiYazisi = YerelYazi("Bilgi", "", ana.transform, new Vector3(0f, -0.52f, 0f), 0.0065f, new Color(0.85f, 0.88f, 0.95f), TextAnchor.MiddleCenter);
+        YerelYazi("Bilgi", "Deprem öncesinde, sırasında ve sonrasında doğru davranışı öğreten eğitim simülasyonu.", ana.transform, new Vector3(0f, -0.55f, 0f), 0.0065f, new Color(0.85f, 0.88f, 0.95f), TextAnchor.MiddleCenter);
 
         // ---------------- Karne paneli ----------------
         GameObject karne = new GameObject("KarnePaneli");
@@ -102,14 +100,14 @@ public static partial class ArtciSahneKurucu
         Bagla(geri, menu.KarneKapat);
         karne.SetActive(false);   // editörde de ana panelin üstüne binmesin
 
-        // ---------------- Nasıl oynanır (sağda) ----------------
+        // ---------------- Nasıl kullanılır (sağda) ----------------
         GameObject yardim = new GameObject("NasilOynanir");
         yardim.transform.position = new Vector3(1.85f, 1.55f, 2.0f);
         yardim.transform.rotation = Quaternion.Euler(0f, 35f, 0f);
         yardim.transform.SetParent(gMenu, true);
         PanelArka("Arka", yardim.transform, Vector3.zero, new Vector2(1.0f, 1.0f));
         YerelYazi("Yazi",
-            "NASIL OYNANIR?\n\n" +
+            "NASIL KULLANILIR?\n\n" +
             "VR GÖZLÜK\n" +
             "Yan tuş (kavrama): seç / tut\n" +
             "Tetik: tuttuğun aleti kullan\n" +
@@ -156,8 +154,9 @@ public static partial class ArtciSahneKurucu
         alistirma.fener = FenerKur(new Vector3(6.4f, kust + 0.03f, 2.4f), 0f, gAlistirma);
         Yazi("Fener_Etiket", "EL FENERİ", new Vector3(6.4f, kust + 0.3f, 2.4f), 0f, 0.006f, Color.white, gAlistirma);
 
-        SabitEsya("Model_YemekMasasi", new Vector3(9.9f, 0f, 2.4f), 0f, gAlistirma);
-        alistirma.masaAlti = BolgeYap("Egilme_Masasi_Alti", BolgeTuru.GuvenliBolge, new Vector3(9.9f, 0.37f, 2.4f), new Vector3(1.4f, 0.72f, 0.75f), gAlistirma);
+        // Altı boş masa: tabla ve ayaklar ayrı çarpışma kutusu (evdekiyle aynı).
+        YemekMasasiYap(new Vector3(9.9f, 0f, 2.4f), new Vector2(1.8f, 0.95f), gAlistirma);
+        alistirma.masaAlti = BolgeYap("Egilme_Masasi_Alti", BolgeTuru.GuvenliBolge, new Vector3(9.9f, 0.37f, 2.4f), new Vector3(1.7f, 0.72f, 0.85f), gAlistirma);
 
         Kutu("Buton_Ayagi", new Vector3(8f, 0.5f, 3.4f), new Vector3(0.35f, 1.0f, 0.35f), "Metal_Gri", gAlistirma);
         GameObject butonYeri = new GameObject("Buton_Yeri");
@@ -173,7 +172,7 @@ public static partial class ArtciSahneKurucu
         alistirma.tabela = YerelYazi("Yonerge", "ALIŞTIRMA ALANI", tabela.transform, new Vector3(0f, 0.5f, 0f), 0.0085f, Color.white, TextAnchor.UpperCenter);
         EtkilesimNesnesi geriDon = Buton("Menuye_Don", "MENÜYE DÖN", tabela.transform, new Vector3(0f, -0.72f, 0f), new Vector2(0.6f, 0.14f), RenkMavi, 0.01f);
         Bagla(geriDon, alistirma.MenuyeDon);
-        GameObject tamam = Yazi("Tamam_Yazisi", "TEBRİKLER!", new Vector3(8f, 2.95f, 4.6f), 0f, 0.03f, new Color(0.45f, 0.95f, 0.5f), gAlistirma);
+        GameObject tamam = Yazi("Tamam_Yazisi", "ALIŞTIRMA TAMAM", new Vector3(8f, 2.95f, 4.6f), 0f, 0.03f, new Color(0.45f, 0.95f, 0.5f), gAlistirma);
         tamam.SetActive(false);
         alistirma.tamamIsareti = tamam;
 

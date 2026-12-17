@@ -52,10 +52,94 @@ public class Insan : MonoBehaviour
         yerY = transform.position.y;
         faz = Random.value;
         hedefYon = transform.rotation;
+        OlcuAl();
     }
 
     void OnEnable() { Hepsi.Add(this); oynayan = ""; }
     void OnDisable() { Hepsi.Remove(this); }
+
+    // ---------------------------------------------------------------- Beden ölçüleri (ilk duruştan)
+    class El
+    {
+        public Transform kok, omuz;
+        public Transform[] parmak;          // her parmağın ilk iki boğumu
+        public Vector3 uzun, avuc;          // elin kendi ekseninde: parmak yönü ve avucun baktığı yön
+    }
+    readonly El[] eller = new El[2];
+    Transform bas;
+    Quaternion basFarki;
+
+    void OlcuAl()
+    {
+        bas = an.GetBoneTransform(HumanBodyBones.Head);
+        if (bas != null) basFarki = Quaternion.Inverse(bas.rotation) * transform.rotation;
+        for (int i = 0; i < 2; i++)
+        {
+            bool sol = i == 0;
+            El e = eller[i] = new El();
+            e.kok = an.GetBoneTransform(sol ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            e.omuz = an.GetBoneTransform(sol ? HumanBodyBones.LeftShoulder : HumanBodyBones.RightShoulder);
+            int b = (int)(sol ? HumanBodyBones.LeftIndexProximal : HumanBodyBones.RightIndexProximal);
+            List<Transform> l = new List<Transform>();
+            for (int p = 0; p < 4; p++) for (int s = 0; s < 2; s++) { Transform t = an.GetBoneTransform((HumanBodyBones)(b + p * 3 + s)); if (t != null) l.Add(t); }
+            e.parmak = l.ToArray();
+            Transform isaret = an.GetBoneTransform((HumanBodyBones)b), orta = an.GetBoneTransform((HumanBodyBones)(b + 3)), serce = an.GetBoneTransform((HumanBodyBones)(b + 9));
+            if (e.kok == null || isaret == null || orta == null || serce == null) { e.kok = null; continue; }
+            Vector3 u = (orta.position - e.kok.position).normalized, yan = (isaret.position - serce.position).normalized, a = Vector3.Cross(u, yan).normalized * (sol ? -1f : 1f);
+            e.uzun = Quaternion.Inverse(e.kok.rotation) * u;
+            e.avuc = Quaternion.Inverse(e.kok.rotation) * a;
+        }
+    }
+
+    /// Eli çevirir: parmaklar "yon"e uzanır, avuç "avuc"a bakar; parmaklar verilen açı kadar kapanır.
+    void ElYonu(El e, Vector3 yon, Vector3 avuc, float kapama, float agirlik)
+    {
+        if (e.kok == null) return;
+        Quaternion hedef = Quaternion.LookRotation(yon, avuc) * Quaternion.Inverse(Quaternion.LookRotation(e.uzun, e.avuc));
+        e.kok.rotation = Quaternion.Slerp(e.kok.rotation, hedef, agirlik);
+        Vector3 eksen = Vector3.Cross(e.kok.rotation * e.uzun, e.kok.rotation * e.avuc).normalized;
+        Vector3 duz = e.kok.rotation * e.uzun;
+        for (int i = 0; i < e.parmak.Length; i++)
+        {
+            Transform t = e.parmak[i];
+            if (t.childCount == 0) continue;
+            // Parmağın şu anki açısından bağımsız: ilk boğum "kapama", ikincisi iki katı kadar kapanır.
+            float simdi = Vector3.SignedAngle(duz, Vector3.ProjectOnPlane(t.GetChild(0).position - t.position, eksen), eksen);
+            t.rotation = Quaternion.AngleAxis((kapama * (1 + i % 2) - simdi) * agirlik, eksen) * t.rotation;
+        }
+    }
+
+    // ---------------------------------------------------------------- Tepkiler
+    float irkilme = -1f;
+    Transform eskiBakilan;
+
+    /// Biri seslendi: irkilir, sesin geldiği yere döner.
+    public void Duy(Transform kaynak)
+    {
+        if (hal == InsanHali.Cok) return;
+        irkilme = 0f;
+        if (bakilan != kaynak) { eskiBakilan = bakilan; bakilan = kaynak; StartCoroutine(BakmayiBirak(kaynak)); }
+        if (!Yuruyor && hal == InsanHali.Dur && kaynak != null) Don(kaynak.position);
+    }
+
+    System.Collections.IEnumerator BakmayiBirak(Transform kaynak)
+    {
+        yield return new WaitForSeconds(2.5f);
+        if (bakilan == kaynak) bakilan = eskiBakilan;
+    }
+
+    Vector3 tutunulan;
+    bool tutunuyor;
+    /// Çökünce bir eliyle buraya (masanın ayağı) tutunur, öbür eliyle ensesini korur.
+    public void TutunYeri(Vector3 p) { tutunulan = p; tutunuyor = true; }
+
+    /// Oyuncunun uzattığı eli tutar (null: bırakır). Yürürken de çalışır.
+    public Transform elVerilen;
+    /// İki eliyle tutar (ağır bir şeyi kaldırırken).
+    public bool ikiEl;
+    float elVerme;
+
+    float adimYolu;
 
     // ---------------------------------------------------------------- Emirler
     public void BalonHepUstte() { konusma.HepUstte(); }
@@ -81,7 +165,7 @@ public class Insan : MonoBehaviour
         varinca = null;
     }
 
-    public void Cok() { Dur(); hal = InsanHali.Cok; }
+    public void Cok() { Dur(); hal = InsanHali.Cok; SesUretici.Cal(SesUretici.Kumas, transform.position, 0.35f); }
     public void Yaralan() { Dur(); hal = InsanHali.Yarali; }
     public void Kalk() { hal = InsanHali.Dur; }
     public void Don(Vector3 nokta) { Vector3 y = nokta - transform.position; y.y = 0f; if (y.sqrMagnitude > 0.01f) { hedefYon = Quaternion.LookRotation(y); yonVar = true; } }
@@ -105,6 +189,14 @@ public class Insan : MonoBehaviour
         Vector3 d = transform.position - eski;
         d.y = 0f;
         gercekHiz = Mathf.Lerp(gercekHiz, d.magnitude / dt, 1f - Mathf.Exp(-9f * dt));
+        adimYolu += d.magnitude;
+        if (adimYolu > (gercekHiz > 2.3f ? 1.05f : 0.68f))
+        {
+            adimYolu = 0f;
+            OyuncuDurumu oy = OyuncuDurumu.Ornek;
+            if (oy != null && d.magnitude < 0.5f && (oy.KafaKonumu - transform.position).sqrMagnitude < 144f)
+                SesUretici.Cal(SesUretici.Adim(transform.position), transform.position, gercekHiz > 2.3f ? 0.34f : 0.2f, kadin ? 1.06f : 0.92f);
+        }
         kapan = Mathf.MoveTowards(kapan, hal == InsanHali.Cok ? 1f : 0f, dt * 2.2f);
         bakma = Mathf.MoveTowards(bakma, bakilan != null && hal != InsanHali.Cok ? 1f : 0f, dt * 2f);
         if (kapsul != null)
@@ -113,6 +205,9 @@ public class Insan : MonoBehaviour
             kapsul.height = boy;
             kapsul.center = new Vector3(0f, boy * 0.5f + 0.02f, 0f);
         }
+        // Kemikleri elle döndürürken animasyon görünmese de her kare yazılmalı; yoksa eğilme üst üste birikir.
+        bool elleDurus = kapan > 0f || uzanilan != null || uzanma > 0f || elVerilen != null || elVerme > 0f || irkilme >= 0f;
+        an.cullingMode = elleDurus ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;
         Oynat();
     }
 
@@ -251,7 +346,7 @@ public class Insan : MonoBehaviour
     /// Kapan: gövde öne kapanır, eller enseyi korur (kemikler animasyondan sonra elle döndürülür).
     void LateUpdate()
     {
-        if (Time.deltaTime <= 0f) return;
+        if (an.cullingMode != AnimatorCullingMode.AlwaysAnimate) return;
         uzanma = Mathf.MoveTowards(uzanma, uzanilan != null ? 1f : 0f, Time.deltaTime * 1.4f);
         if (uzanma > 0.01f && uzanilan != null)
         {
@@ -265,24 +360,86 @@ public class Insan : MonoBehaviour
             if (el != null && parmak != null)
                 el.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(parmak.position - el.position, transform.forward + Vector3.up * 0.08f), w) * el.rotation;
         }
-        if (kapan < 0.01f) return;
+        if (irkilme >= 0f)
+        {
+            irkilme += Time.deltaTime;
+            float q = Mathf.Sin(Mathf.Clamp01(irkilme / 0.55f) * Mathf.PI);
+            Egil(HumanBodyBones.Spine, -5f * q);
+            Egil(HumanBodyBones.Chest, -5f * q);
+            for (int i = 0; i < 2; i++) if (eller[i].omuz != null) eller[i].omuz.rotation = Quaternion.AngleAxis((i == 0 ? -9f : 9f) * q, transform.forward) * eller[i].omuz.rotation;
+            if (irkilme > 0.55f) irkilme = -1f;
+        }
+        elVerme = Mathf.MoveTowards(elVerme, elVerilen != null && kapan < 0.01f ? 1f : 0f, Time.deltaTime * 2.5f);
+        if (elVerme > 0.01f && elVerilen != null)
+        {
+            // Oyuncuya yakın olan elini yukarı, onun eline uzatır.
+            bool sol = Vector3.Dot(elVerilen.position - transform.position, transform.right) < 0f;
+            float w = Mathf.SmoothStep(0f, 1f, elVerme);
+            if (ikiEl) { Egil(HumanBodyBones.Spine, 18f * w); Egil(HumanBodyBones.Chest, 10f * w); }
+            for (int i = 0; i < 2; i++)
+            {
+                if (!ikiEl && (i == 0) != sol) continue;
+                El e = eller[i];
+                float y = i == 0 ? -1f : 1f;
+                Vector3 p = elVerilen.position + (ikiEl ? transform.right * y * 0.2f : Vector3.zero);
+                Kol(i == 0, p, transform.position + transform.right * y * 0.5f + Vector3.up * 0.3f - transform.forward * 0.2f, w);
+                // Tek el: avuç içe; iki el: avuçlar yukarı, yükün altında.
+                ElYonu(e, (p - transform.position - Vector3.up * (ikiEl ? 0.9f : 0.6f)).normalized, ikiEl ? Vector3.up : -transform.right * y, ikiEl ? 45f : 28f, w);
+            }
+        }
+        if (kapan < 0.01f || bas == null) return;
         float k = Mathf.SmoothStep(0f, 1f, kapan);
-        Egil(HumanBodyBones.Spine, 34f * k);
-        Egil(HumanBodyBones.Chest, 24f * k);
-        Egil(HumanBodyBones.Neck, 14f * k);
-        Egil(HumanBodyBones.Head, 18f * k);
-        Vector3 b = BasKonumu, sag = transform.right, on = transform.forward;
+        // Gövde, sırtı yere yakın olacak kadar kapanır (herkesin duruşu farklı; kalan açı ölçülür).
+        Transform kalca = an.GetBoneTransform(HumanBodyBones.Hips);
+        Vector3 govde = bas.position - kalca.position;
+        float egim = Mathf.Atan2(Vector3.Dot(govde, transform.forward), govde.y) * Mathf.Rad2Deg;
+        float kalan = Mathf.Clamp(KapanmaEgimi - egim, 0f, 80f) * k;
+        Egil(HumanBodyBones.Spine, kalan * 0.62f);
+        Egil(HumanBodyBones.Chest, kalan * 0.50f);
+        Egil(HumanBodyBones.Neck, 8f * k);
+        Egil(HumanBodyBones.Head, 14f * k);
+        // Başın kendi eksenleri: eller başla birlikte döner, havada kalmaz.
+        Quaternion bq = bas.rotation * basFarki;
+        Vector3 b = bas.position, sag = bq * Vector3.right, on = bq * Vector3.forward, yukari = bq * Vector3.up;
+        bool tutanSol = Vector3.Dot(tutunulan - transform.position, transform.right) < 0f;
         for (int i = 0; i < 2; i++)
         {
+            El e = eller[i];
+            if (e.kok == null) continue;
             float s = i == 0 ? -1f : 1f;
-            Kol(i == 0, b + sag * s * 0.06f + Vector3.up * 0.14f - on * 0.02f, b + sag * s * 0.40f + on * 0.20f, k);
+            if (tutunuyor && tutanSol == (i == 0))
+            {
+                Vector3 y = Vector3.ProjectOnPlane(tutunulan - transform.position, Vector3.up).normalized;
+                Vector3 disari = Vector3.Cross(Vector3.up, y) * s;       // el ayağın dış yanında, avuç ayağa bakar
+                Vector3 p = tutunulan - y * 0.075f + disari * 0.035f;
+                Kol(i == 0, p, transform.position + transform.right * s * 0.55f + Vector3.up * 0.1f, k);
+                ElYonu(e, y, -disari, 62f, k);
+                continue;
+            }
+            // Avuç ensede ve kafanın arkasında; iki elin parmakları birbirine doğru, dirsekler yüzün iki yanında önde.
+            if (e.omuz != null) e.omuz.rotation = Quaternion.AngleAxis(s * 14f * k, on) * e.omuz.rotation;
+            float ust = i == 0 ? 0.015f : -0.015f;          // eller üst üste biner, iç içe geçmez
+            Vector3 bilek = b + sag * s * (bilekYan) + yukari * (bilekUst + ust) - on * (bilekArka + (i == 0 ? 0.018f : 0f));
+            Kol(i == 0, bilek, b + sag * s * 0.34f + on * 0.30f + yukari * 0.10f, k);
+            ElYonu(e, (-sag * s + yukari * 0.45f - on * 0.12f).normalized, on, 16f, k);
         }
     }
+
+    const float KapanmaEgimi = 66f;
+    const float bilekYan = 0.115f, bilekUst = 0.055f, bilekArka = 0.085f;
 
     void Egil(HumanBodyBones kemik, float aci)
     {
         Transform t = an.GetBoneTransform(kemik);
-        if (t != null) t.rotation = Quaternion.AngleAxis(aci, transform.right) * t.rotation;
+        if (t == null) return;
+        if (kemik != HumanBodyBones.Spine) { t.rotation = Quaternion.AngleAxis(aci, transform.right) * t.rotation; return; }
+        // Bu iskelette bacaklar bel kemiğine bağlı: bel eğilirken bacaklar yerinde kalsın.
+        Transform l = an.GetBoneTransform(HumanBodyBones.LeftUpperLeg), r = an.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+        Vector3 lp = l.position, rp = r.position;
+        Quaternion lq = l.rotation, rq = r.rotation;
+        t.rotation = Quaternion.AngleAxis(aci, transform.right) * t.rotation;
+        l.SetPositionAndRotation(lp, lq);
+        r.SetPositionAndRotation(rp, rq);
     }
 
     /// İki kemikli kol çözümü: el hedefe, dirsek yana.

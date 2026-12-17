@@ -12,6 +12,7 @@ using Object = UnityEngine.Object;
 
 public static partial class ArtciSahneKurucu
 {
+    const float OyuncuZ = -0.28f;  // oyuncunun sıradaki yeri
     const float OKat = 3.4f;      // kat yüksekliği
     const float OBant = 1.25f;    // duvar alt bandı
 
@@ -22,6 +23,9 @@ public static partial class ArtciSahneKurucu
         public GameObject asansorDugmesi, canta, plan;
         public Rigidbody lamba;
         public Transform oyuncuSirasi;
+        public Oturak sandalye;
+        public Transform acilKapi;
+        public GameObject merdivenEnkazi, koridorEnkazi;
     }
 
     static readonly float[] OSatir = { -1.7f, 0.05f, 1.8f };
@@ -41,35 +45,36 @@ public static partial class ArtciSahneKurucu
         OkulEsyasi e = new OkulEsyasi();
         OkulMimari(e, gBina);
         OkulMerdiven(gBina);
+        OkulKanat(e, gBina, gEsya);
         OkulCevre(gDis);
         SinifDose(e, gEsya, gBolge);
         OkulKoridorDose(e, gEsya);
 
-        Kurulum k = SistemleriKur(1, V(-2.6f, 0.02f, 1.25f), 98f);
+        Kurulum k = SistemleriKur(1, V(OSatir[2] + 0.62f, 0.02f, OyuncuZ), -90f);
         OyunYoneticisi oyun = k.oyun;
-        oyun.hazirlikSuresi = 48f;
+        oyun.hazirlikSuresi = 85f;
         oyun.hazirlikOynama = 6f;
         oyun.sureGizli = true;
-        oyun.tahliyeSuresi = 210f;
+        oyun.tahliyeSuresi = 300f;
         oyun.disariKacmakYasak = false;
-        oyun.hazirlikMesaji = "10-A sınıfındasın. Arka sıradaki yerine geç. Çıkışın nerede olduğunu öğren.";
+        oyun.hazirlikMesaji = "Ders başladı. Öğretmeni dinle, kapının yanındaki tahliye planını incele, sonra yerine otur.";
         oyun.depremMesaji = "DEPREM! Kimseye uyup koşma. Sırasının altına gir, ayağına tutun!";
-        oyun.tahliyeMesaji = "Sarsıntı durdu. Çantanla başını koru, kalabalığa karışma, merdivenden yan bahçeye in.";
+        oyun.tahliyeMesaji = "Sarsıntı durdu. Çantanla başını koru, kalabalığa karışma, güvenli çıkışı bul ve yan bahçeye geç.";
         k.deprem.enAzSure = 16f;
         k.deprem.enCokSure = 19f;
         k.deprem.oncuSure = 3f;
 
-        Gorev gYer = GorevEkle(k.sistem, "Arka sıradaki yerine geç", 1, false, 50, "Yerine geçtin", "");
-        Gorev gPlan = GorevEkle(k.sistem, "Kapının yanındaki tahliye planına bak", 1, false, 100, "Deprem olmadan çıkış yolunu öğrendin",
-            "Girdiğin her binada çıkışı ve merdiveni önceden öğren. Panik anında aramaya vakit kalmaz.");
+        Gorev gYer = GorevEkle(k.sistem, "Sırana dön ve otur", 1, false, "Yerine oturdun", "");
+        Gorev gPlan = GorevEkle(k.sistem, "Kapının yanındaki tahliye planına bak", 1, false, "Deprem olmadan iki çıkış yolunu da öğrendin",
+            "Girdiğin her binada ana çıkışı ve acil çıkışı önceden öğren. Panik anında aramaya vakit kalmaz.");
         gYer.hazirlikta = gPlan.hazirlikta = true;
-        Gorev gCanta = GorevEkle(k.sistem, "Başını çantanla koru", 1, false, 75, "Başını çantanla korumaya aldın",
+        Gorev gCanta = GorevEkle(k.sistem, "Başını çantanla koru", 1, false, "Başını çantanla korumaya aldın",
             "Çıkarken çanta, kitap ya da kollarınla başını koru; tavandan sıva ve lamba düşebilir.");
-        Gorev gYarali = GorevEkle(k.sistem, "Koridordaki yaralıyı öğretmene bildir", 1, false, 150, "Yaralıyı öğretmene bildirdin",
-            "Yaralıyı tek başına taşımaya kalkma. Yerini öğretmene ya da ekiplere bildir.");
-        Gorev gYoklama = GorevEkle(k.sistem, "Yan bahçede yoklamaya katıl", 1, true, 150, "Yoklamaya katıldın",
+        Gorev gAcil = GorevEkle(k.sistem, "Binadan çıkan güvenli yolu bul", 1, false, "Merdiven kapanınca acil çıkışı buldun",
+            "Merdiven hasarlı ya da tıkalıysa zorlama. Yeşil levhaları izle, acil çıkış kapısından yangın merdivenine geç.");
+        Gorev gYoklama = GorevEkle(k.sistem, "Yan bahçede yoklamaya katıl", 1, true, "Yoklamaya katıldın",
             "Toplanma alanından ayrılma ve yoklamada ses ver; yoksa içeride kaldığın sanılır, ekipler seni arar.");
-        oyun.gorevler = new[] { gYer, gPlan, gCanta, gYarali, gYoklama };
+        oyun.gorevler = new[] { gPlan, gYer, gCanta, gAcil, gYoklama };
 
         // ---------------- Kişiler ----------------
         GameObject so = new GameObject("OkulSenaryosu");
@@ -77,12 +82,12 @@ public static partial class ArtciSahneKurucu
         OkulSenaryosu s = so.AddComponent<OkulSenaryosu>();
         s.seslenme = so.AddComponent<Seslenme>();
         s.oyun = oyun;
-        s.gYer = gYer; s.gPlan = gPlan; s.gCanta = gCanta; s.gYarali = gYarali; s.gYoklama = gYoklama;
+        s.gYer = gYer; s.gPlan = gPlan; s.gCanta = gCanta; s.gYoklama = gYoklama; s.gAcil = gAcil;
 
-        string[] pf = { "Male_Adult_04", "Female_Adult_01", "Female_Adult_08", "Male_Adult_16", "Male_Adult_09", "Male_Adult_06", "Female_Adult_12", "Female_Adult_17", "Male_Adult_10", "Male_Adult_17" };
-        string[] ad = { "Kerem", "Elif", "Zeynep", "Burak", "Mert", "Can", "Deniz", "Ece", "Emre", "Arda" };
-        int[] sat = { 0, 0, 2, 1, 1, 1, 1, 1, 2, 0 };
-        float[] z = { 2.45f, -2.45f, 1.85f, 2.45f, 1.85f, 0.3f, -0.3f, -2.45f, -2.45f, 0.3f };
+        string[] pf = { "Female_Adult_01", "Female_Adult_08", "Male_Adult_16", "Male_Adult_09", "Male_Adult_06", "Female_Adult_12", "Female_Adult_17", "Male_Adult_10", "Male_Adult_17" };
+        string[] ad = { "Elif", "Zeynep", "Burak", "Mert", "Can", "Deniz", "Ece", "Emre", "Arda" };
+        int[] sat = { 0, 2, 1, 1, 1, 1, 1, 2, 0 };
+        float[] z = { -2.45f, 1.85f, 2.45f, 1.85f, 0.3f, -0.3f, -2.45f, -2.45f, 0.3f };
         s.sinif = new Insan[pf.Length];
         s.siraAlti = new Vector3[pf.Length];
         s.koridorYolu = new Vector3[pf.Length];
@@ -93,32 +98,31 @@ public static partial class ArtciSahneKurucu
             s.siraAlti[i] = V(x + 0.14f, 0f, z[i]);
             s.koridorYolu[i] = V(x + 0.62f, 0f, Mathf.Abs(z[i]) > 2.2f ? Mathf.Sign(z[i]) * 3.08f : Mathf.Sign(z[i]) * 1.08f);
         }
-        s.kapici = s.sinif[0]; s.camci = s.sinif[1]; s.donan = s.sinif[2]; s.telefoncu = s.sinif[3]; s.iten = s.sinif[4];
-        s.dostlar = new[] { s.sinif[5], s.sinif[6] };
-        s.asansorcu = new[] { s.sinif[7], s.sinif[8], s.sinif[9] };
+        s.camci = s.sinif[0]; s.donan = s.sinif[1]; s.telefoncu = s.sinif[2]; s.iten = s.sinif[3];
+        s.dostlar = new[] { s.sinif[4], s.sinif[5] };
+        s.asansorcu = new[] { s.sinif[6], s.sinif[7], s.sinif[8] };
         s.ogretmen = InsanKoy("Female_Adult_14", "Selin Öğretmen", V(-3.25f, 0f, -0.35f), 90f, gKisi);
         Bos("Bakis", s.ogretmen.transform, new Vector3(0f, 1.55f, 0f), Quaternion.identity);
 
         s.oyuncuSirasi = e.oyuncuSirasi;
-        s.canta = e.canta;
+        s.oyuncuSandalyesi = e.sandalye;
+        s.canta = e.canta.GetComponent<BasCantasi>();
         s.pencere = e.camlar[0];
         s.dusecekLamba = e.lamba;
-        Bagla(Etkilesim(e.canta, "Çantanı başının üstüne al", true, true), s.CantaAl);
         Bagla(Etkilesim(e.plan, "Tahliye planına bak", false, false), s.PlanaBak);
         Bagla(Etkilesim(e.asansorDugmesi, "Asansörü çağır", false, false), s.AsansoreBasti);
-        GameObject cg = EkModel("CantaGorseli", "Model_SirtCantasi", Vector3.zero, 0f, so.transform);
-        cg.SetActive(false);
-        s.cantaGorseli = cg;
+        // VR: düğmeye ve plana parmakla dokunulur; plana yakından bakmak da yeter.
+        e.asansorDugmesi.AddComponent<DokunmaYeri>().boyut = new Vector3(0.20f, 0.32f, 0.14f);
+        DokunmaYeri dp = e.plan.AddComponent<DokunmaYeri>();
+        dp.boyut = new Vector3(1.28f, 0.93f, 0.12f); dp.bakisUzakligi = 1.5f;
+        EllerKur(k.sistem);
 
         ToplanmaAlaniYap(new Vector3(22f, 0f, 3f), 3.4f, Vector3.left, gBolge);
         s.toplanma = BolgeYap("ToplanmaAlani", BolgeTuru.ToplanmaAlani, new Vector3(22f, 1.2f, 3f), new Vector3(16f, 3f, 16f), gBolge);
-        // Merdiven tırabzanı: VR'da elle tutulur.
-        for (int i = 0; i < 6; i++)
-        {
-            float t = (i + 0.5f) / 6f;
-            Transform tr = Bos("Tirabzan_" + i, gBina, new Vector3(7.51f, Mathf.Lerp(3.4f, 1.7f, t) + 0.95f, Mathf.Lerp(8.2f, 10.6f, t)), Quaternion.identity);
-            tr.gameObject.AddComponent<Tutunma>().tutamak = TutamakYap(tr.gameObject, Vector3.zero, new Vector3(0.16f, 0.35f, 0.42f));
-        }
+        s.acilKapi = e.acilKapi;
+        OkulEnkazi(e, gEfekt);
+        s.merdivenEnkazi = e.merdivenEnkazi;
+        s.koridorEnkazi = e.koridorEnkazi;
 
         OkulDepremIzleri(k, e, gEfekt);
         DepremiBagla(k);
@@ -171,7 +175,7 @@ public static partial class ArtciSahneKurucu
 
         // Sınıfın ve koridorun pencereleri
         Bosluk[] guney = { new Bosluk(-3.75f, -1.65f, y + 0.95f, y + 2.6f), new Bosluk(-0.95f, 1.15f, y + 0.95f, y + 2.6f), new Bosluk(1.85f, 3.95f, y + 0.95f, y + 2.6f) };
-        Bosluk[] kuzey = { new Bosluk(-12.2f, -10.4f, y + 0.95f, y + 2.6f), new Bosluk(-8.0f, -6.2f, y + 0.95f, y + 2.6f), new Bosluk(-3.8f, -2.0f, y + 0.95f, y + 2.6f), new Bosluk(-0.6f, 1.2f, y + 0.95f, y + 2.6f) };
+        Bosluk[] kuzey = { new Bosluk(-8.0f, -6.2f, y + 0.95f, y + 2.6f), new Bosluk(-3.8f, -2.0f, y + 0.95f, y + 2.6f), new Bosluk(-0.6f, 1.2f, y + 0.95f, y + 2.6f) };
         Bosluk kapi = Kb(-3.3f, y), kapiB = Kb(-6.4f, y), kapiC = Kb(6.4f, y);
 
         // --- Sınıf ---
@@ -182,7 +186,7 @@ public static partial class ArtciSahneKurucu
         // --- Koridor ---
         IkiRenkDuvar(d, g, true, -13.64f, -4.5f, 3.57f, 0.14f, y, ETavan, null, null, kAlt, ust, ust, kapiB);
         IkiRenkDuvar(d, g, true, 4.5f, 8.9f, 3.57f, 0.14f, y, ETavan, null, null, kAlt, ust, ust, kapiC);
-        IkiRenkDuvar(d, g, true, -13.64f, 5.9f, 6.37f, 0.26f, y, yu, kAlt, ust, cep, cep, ust, kuzey);
+        IkiRenkDuvar(d, g, true, -11.0f, 5.9f, 6.37f, 0.26f, y, yu, kAlt, ust, cep, cep, ust, kuzey);
         IkiRenkDuvar(d, g, false, 3.64f, 6.24f, -13.77f, 0.26f, y, yu, cep, cep, kAlt, ust, ust);
         Bosluk dogu = new Bosluk(4.2f, 5.6f, y + 0.95f, y + 2.6f);
         IkiRenkDuvar(d, g, false, 3.5f, 6.24f, 9.03f, 0.26f, y, yu, kAlt, ust, cep, cep, ust, dogu);
@@ -194,7 +198,7 @@ public static partial class ArtciSahneKurucu
             s.Supurgelik(sup, null, false, -3.5f, 3.5f, -4.5f, 1, y, ETavan, false);
             s.Supurgelik(sup, null, false, -3.5f, 3.5f, 4.5f, -1, y, ETavan, false);
             s.Supurgelik(sup, null, true, -13.64f, 8.9f, 3.64f, 1, y, ETavan, false, kapiB, kapi, kapiC);
-            s.Supurgelik(sup, null, true, -13.64f, 2.2f, 6.24f, -1, y, ETavan, false);
+            s.Supurgelik(sup, null, true, -11.0f, 2.2f, 6.24f, -1, y, ETavan, false);
             s.Bitir(false, false);
         }
         d.Bitir();
@@ -242,7 +246,7 @@ public static partial class ArtciSahneKurucu
                 float a = -12.6f + i * 2.8f;
                 if (f == 1 && a > -4.6f && a < 4.6f) continue;
                 if (a + 0.95f < 8.9f) gu.Add(new Bosluk(a - 0.95f, a + 0.95f, b + 0.95f, b + 2.6f));
-                if (a + 0.95f < 5f) ku.Add(new Bosluk(a - 0.95f, a + 0.95f, b + 0.95f, b + 2.6f));
+                if (a + 0.95f < 5f && a - 0.95f > -10.6f) ku.Add(new Bosluk(a - 0.95f, a + 0.95f, b + 0.95f, b + 2.6f));
             }
             if (f == 1)
             {
@@ -254,7 +258,7 @@ public static partial class ArtciSahneKurucu
             else
             {
                 dis.Duvar(true, -13.9f, 9.16f, -3.63f, 0.26f, b, t, m, null, silme, gu.ToArray());
-                dis.Duvar(true, -13.9f, 5.64f, 6.37f, 0.26f, b, t, null, m, silme, ku.ToArray());
+                dis.Duvar(true, -10.74f, 5.64f, 6.37f, 0.26f, b, t, null, m, silme, ku.ToArray());
                 dis.Duvar(false, -3.76f, 6.5f, -13.77f, 0.26f, b, t, m, null, silme);
                 dis.Duvar(false, -3.76f, 6.24f, 9.03f, 0.26f, b, t, null, m, silme);
                 foreach (Bosluk q in ku) UzakPencere(uz, true, q, 6.37f, 1, 0.26f);
@@ -387,18 +391,17 @@ public static partial class ArtciSahneKurucu
         // Binanın arkasına ve önüne geçilmesin
         ArtciYapi sn = new ArtciYapi("Sinirlar", g, false);
         sn.Carpisma(new Vector3(9.3f, 2f, -11f), new Vector3(0.3f, 4f, 15f));
-        sn.Carpisma(new Vector3(9.3f, 2f, 16.6f), new Vector3(0.3f, 4f, 9f));
 
         BasketPotasi(new Vector3(32f, 0f, -8.4f), 0f, g);
         BasketPotasi(new Vector3(32f, 0f, 17.4f), 180f, g);
-        Bayrak(new Vector3(12.2f, 0f, 12.5f), g);
+        Bayrak(new Vector3(12.6f, 0f, -1.5f), g);
 
         Vector3[] agac = { new Vector3(-9f, 0f, -11f), new Vector3(0.5f, 0f, -12.5f), new Vector3(7.5f, 0f, -14f), new Vector3(-14f, 0f, -14.5f), new Vector3(16f, 0f, -14f), new Vector3(27f, 0f, -14.5f), new Vector3(20f, 0f, 20f), new Vector3(30f, 0f, 20f),
-            new Vector3(12.5f, 0f, 20.2f), new Vector3(-6f, 0f, 14f), new Vector3(2f, 0f, 16f), new Vector3(-12f, 0f, 17f), new Vector3(-30f, 0f, 6f), new Vector3(44f, 0f, 10f) };
+            new Vector3(12.5f, 0f, 20.2f), new Vector3(-3.2f, 0f, 10.3f), new Vector3(-22f, 0f, 14f), new Vector3(-21f, 0f, -4f), new Vector3(-30f, 0f, 6f), new Vector3(44f, 0f, 10f) };
         for (int i = 0; i < agac.Length; i++)
         {
             GameObject a = EkModel("Agac_" + i, AgacModeli(i), agac[i], i * 67f, g);
-            a.transform.localScale = Vector3.one * (0.80f + (i * 37 % 10) * 0.035f);
+            a.transform.localScale = Vector3.one * (i == 9 ? 0.62f : 0.80f + (i * 37 % 10) * 0.035f);   // 9: iç avludaki ağaç
             CapsuleCollider cc = a.AddComponent<CapsuleCollider>();
             cc.radius = 0.18f; cc.height = 3f; cc.center = new Vector3(0f, 1.5f, 0f);
         }
@@ -520,6 +523,7 @@ public static partial class ArtciSahneKurucu
         Rigidbody r = o.AddComponent<Rigidbody>();
         r.mass = 0.3f;
         sarsilacaklar.Add(r);
+        ElleTasinir(o, "Defteri", "Defter");
     }
 
     static void SinifDose(OkulEsyasi e, Transform g, Transform gb)
@@ -537,25 +541,31 @@ public static partial class ArtciSahneKurucu
                 tt.gameObject.AddComponent<Tutunma>().tutamak = TutamakYap(tt.gameObject, Vector3.zero, new Vector3(0.14f, 0.62f, 0.14f));
                 foreach (float z in new[] { -0.3f, 0.3f })
                 {
-                    if (oyuncu && z > 0f) continue;       // oyuncunun sandalyesi yana çekili: altına rahat girilir
-                    Esya("Model_Sandalye", p + new Vector3(oyuncu ? 0.85f : 0.60f, 0f, oyuncu ? -0.55f : z), oyuncu ? 120f : 90f, 5f, g, false);
+                    if (oyuncu && z > 0f) continue;       // oyuncu sırada tek başına oturur: yan taraftan altına girilir
+                    // Sandalyenin arkalığı sıranın tersinde, oturan tahtaya bakar.
+                    GameObject sn = Esya("Model_Sandalye", p + new Vector3(0.62f, 0f, oyuncu ? OyuncuZ : z), -90f, oyuncu ? 13f : 5f, g, false);
+                    if (oyuncu) { sn.name = "OyuncuSandalyesi"; sn.GetComponent<Rigidbody>().mass = 5f; e.sandalye = sn.AddComponent<Oturak>(); }
                     if ((i + j + (z > 0f ? 1 : 0)) % 2 == 0) { Defter(p + new Vector3(0.05f, 0.750f, z), (no * 37) % 25 - 12f, ren[no % 5], no % 5, g); no++; }
                 }
                 if ((i * 3 + j) % 2 == 1 && !oyuncu) SabitEsya("Model_SirtCantasi", p + new Vector3(0.1f, 0f, j == 2 ? -0.82f : 0.82f), 60f + i * 40f, g, false);
             }
-        e.oyuncuSirasi = Bos("OyuncuYeri", g, V(OSatir[2] + 0.75f, 0f, 0.1f), Quaternion.identity);
+        e.oyuncuSirasi = Bos("OyuncuYeri", g, V(OSatir[2] + 0.75f, 0f, OyuncuZ), Quaternion.identity);
         GameObject ct = EkModel("OyuncuCantasi", "Model_SirtCantasi", V(OSatir[2] + 0.02f, 0.75f, 0.28f), 100f, g);
-        ct.AddComponent<BoxCollider>();
+        BoxCollider ck = ct.AddComponent<BoxCollider>();
+        Bounds cb = AgSiniri(ct); ck.center = cb.center; ck.size = cb.size * 0.92f;
+        Rigidbody cr = ct.AddComponent<Rigidbody>();
+        cr.mass = 2f; cr.interpolation = RigidbodyInterpolation.Interpolate;
+        BasCantasi bc2 = ct.AddComponent<BasCantasi>();
+        bc2.ad = "Çantanı başının üstüne"; bc2.kisaAd = "Çanta"; bc2.kullanimIpucu = "Çanta başını koruyor   Q: bırak";
+        Tutulur(ct, null, ck);
         e.canta = ct;
 
-        // Öğretmen masası, sandalyesi
+        // Öğretmen masası (üstü ve arkası boş: ders ayakta anlatılıyor)
         SabitEsya("Model_OgretmenMasasi", V(-3.45f, 0f, -2.25f), 90f, g);
-        Esya("Model_Sandalye", V(-4.05f, 0f, -2.2f), -90f, 5f, g, false);
-        Esya("Model_Kitaplar", V(-3.5f, 0.79f, -2.85f), 90f, 2f, g);
 
         // Yazı tahtası ve tebeşir yazısı
         ArtciYapi.Duragan(EkModel("YaziTahtasi", "Model_YaziTahtasi", V(-4.42f, 1.0f, 0.1f), -90f, g));
-        Yazi("TahtaYazi", "DEPREM HAFTASI\n<size=72%>Panik yapma, düşün!\nÇıkış  →  Merdiven  →  Yan bahçe</size>", V(-4.40f, 1.55f, -0.45f), -90f, 0.026f, new Color(0.93f, 0.94f, 0.90f), g);
+        Yazi("TahtaYazi", "DEPREM HAFTASI\n<size=66%>Her katta iki çıkış vardır:\n1. Ana merdiven    2. Acil çıkış\nMerdiven hasarlıysa  →  ACİL ÇIKIŞ</size>", V(-4.40f, 1.55f, -0.35f), -90f, 0.026f, new Color(0.93f, 0.94f, 0.90f), g);
         DuvaraAs("Model_DuvarSaati", V(-4.5f, 2.55f, 0.1f), 90f, 1.2f, g);
         Yazi("SinifAdi", "10-A", V(-4.49f, 2.5f, 2.3f), -90f, 0.045f, new Color(0.20f, 0.24f, 0.28f), g);
 
@@ -569,7 +579,7 @@ public static partial class ArtciSahneKurucu
         Afis(V(4.49f, 1.75f, 0.9f), 90f, "SARSINTI\nBİTMEDEN\nKOŞMA", new Color(0.10f, 0.32f, 0.50f), 2, g);
 
         // Tahliye planı (kapının yanında)
-        e.plan = TahliyePlani(V(-2.15f, 1.55f, 3.49f), 0f, g);
+        e.plan = TahliyePlani("Plan_Sinif", V(-1.98f, 1.55f, 3.495f), 0f, g);
 
         // Tavan lambaları ve projeksiyon
         for (int i = 0; i < 3; i++)
@@ -604,37 +614,11 @@ public static partial class ArtciSahneKurucu
         YerelYazi("Alt", "Deprem anında yapılacaklar", t, new Vector3(0f, -0.38f, -0.006f), 0.0075f, new Color(0.15f, 0.15f, 0.17f), TextAnchor.MiddleCenter);
     }
 
-    /// Çerçeveli kat planı: sınıf, koridor, merdiven ve yeşil kaçış oku.
-    static GameObject TahliyePlani(Vector3 k, float yAci, Transform g)
-    {
-        Transform t = Bos("TahliyePlani", g, k, Quaternion.Euler(0f, yAci, 0f));
-        ArtciYapi y = new ArtciYapi("Plan", t, false);
-        Material bey = Duz("LevhaBeyaz", new Color(0.88f, 0.88f, 0.86f), 0.4f), siy = Duz("PlanCizgi", new Color(0.12f, 0.13f, 0.15f), 0.3f), yes = Duz("LevhaYesil", new Color(0.015f, 0.27f, 0.12f), 0.45f), alu = Duz("AluminyumKoyu", new Color(0.13f, 0.14f, 0.15f), 0.55f, 0.6f), kir = Duz("ZincirKirmizi", new Color(0.72f, 0.08f, 0.06f), 0.4f);
-        y.Kutu(alu, new Vector3(-0.42f, -0.30f, -0.014f), new Vector3(0.42f, 0.30f, 0f), 0.004f);
-        y.Kutu(bey, new Vector3(-0.40f, -0.28f, -0.016f), new Vector3(0.40f, 0.28f, -0.01f));
-        y.Kutu(yes, new Vector3(-0.40f, 0.19f, -0.017f), new Vector3(0.40f, 0.28f, -0.015f));
-        System.Action<Material, float, float, float, float> c = (m, a0, b0, a1, b1) => y.Kutu(m, new Vector3(Mathf.Min(a0, a1) - 0.004f, Mathf.Min(b0, b1) - 0.004f, -0.0172f), new Vector3(Mathf.Max(a0, a1) + 0.004f, Mathf.Max(b0, b1) + 0.004f, -0.0155f));
-        // Plan: sınıf solda altta, koridor üstte, merdiven sağda
-        c(siy, -0.34f, -0.22f, 0.34f, -0.22f); c(siy, -0.34f, -0.22f, -0.34f, 0.08f); c(siy, 0.34f, -0.22f, 0.34f, 0.16f); c(siy, -0.34f, 0.08f, 0.20f, 0.08f); c(siy, 0.20f, 0.08f, 0.20f, 0.16f); c(siy, 0.20f, 0.16f, 0.34f, 0.16f);
-        c(siy, -0.34f, -0.04f, -0.20f, -0.04f); c(siy, -0.12f, -0.04f, 0.34f, -0.04f); c(siy, 0.06f, -0.22f, 0.06f, -0.04f);
-        for (int i = 0; i < 4; i++) c(siy, 0.21f, 0.10f + i * 0.016f, 0.33f, 0.10f + i * 0.016f);
-        y.KutuM(kir, new Vector3(-0.05f, -0.15f, -0.017f), new Vector3(0.026f, 0.026f, 0.003f));
-        c(yes, -0.05f, -0.10f, -0.16f, -0.10f); c(yes, -0.16f, -0.10f, -0.16f, 0.02f); c(yes, -0.16f, 0.02f, 0.27f, 0.02f); c(yes, 0.27f, 0.02f, 0.27f, 0.07f);
-        Ucgen(y, yes, new Vector2(0.27f, 0.105f), new Vector2(0.245f, 0.07f), new Vector2(0.295f, 0.07f), -0.0175f);
-        y.Bitir(false, false);
-        YerelYazi("Baslik", "TAHLİYE PLANI  •  1. KAT", t, new Vector3(0f, 0.235f, -0.019f), 0.0095f, new Color(0.93f, 0.93f, 0.91f), TextAnchor.MiddleCenter);
-        YerelYazi("Burada", "Buradasın", t, new Vector3(-0.05f, -0.19f, -0.019f), 0.005f, new Color(0.55f, 0.06f, 0.05f), TextAnchor.MiddleCenter);
-        YerelYazi("Merdiven", "Merdiven", t, new Vector3(0.27f, -0.015f, -0.019f), 0.005f, new Color(0.1f, 0.1f, 0.12f), TextAnchor.MiddleCenter);
-        BoxCollider b = t.gameObject.AddComponent<BoxCollider>();
-        b.size = new Vector3(0.9f, 0.66f, 0.05f);
-        return t.gameObject;
-    }
-
     static void OkulKoridorDose(OkulEsyasi e, Transform g)
     {
         // Öğrenci dolapları (güney duvarı, sınıf kapıları arasında)
         for (int i = 0; i < 3; i++) SabitEsya("Model_OkulDolabi", V(-1.2f + i * 1.5f, 0f, 3.84f), 0f, g);
-        for (int i = 0; i < 2; i++) SabitEsya("Model_OkulDolabi", V(-10.2f + i * 1.5f, 0f, 3.84f), 0f, g);
+        for (int i = 0; i < 2; i++) SabitEsya("Model_OkulDolabi", V(-11.6f + i * 1.5f, 0f, 3.84f), 0f, g);
         ArtciYapi.Duragan(EkModel("Asansor", "Model_Asansor", V(3.2f, 0f, 6.24f), 180f, g));
         GameObject dg = new GameObject("AsansorDugmesi");
         dg.transform.SetParent(g, false);
@@ -669,7 +653,7 @@ public static partial class ArtciSahneKurucu
         DepremEfektleri d = k.sistem.gameObject.AddComponent<DepremEfektleri>();
         d.deprem = k.deprem;
         d.kapilar = new[] { e.sinifKapisi };
-        d.tozlar = new[] { TavanTozu("Toz_On", -4.4f, -0.2f, -3.4f, 3.4f, g), TavanTozu("Toz_Arka", 0.2f, 4.4f, -3.4f, 3.4f, g), TavanTozu("Toz_Koridor", -6f, 2f, 3.7f, 6.1f, g), TavanTozu("Toz_Koridor2", 2f, 8.8f, 3.7f, 6.1f, g) };
+        d.tozlar = new[] { TavanTozu("Toz_On", -4.4f, -0.2f, -3.4f, 3.4f, g), TavanTozu("Toz_Arka", 0.2f, 4.4f, -3.4f, 3.4f, g), TavanTozu("Toz_Koridor", -6f, 2f, 3.7f, 6.1f, g), TavanTozu("Toz_Koridor2", 2f, 8.8f, 3.7f, 6.1f, g), TavanTozu("Toz_Bati", -13.5f, -11.1f, 7f, 14f, g), TavanTozu("Toz_Arka", -4f, 6f, 14.5f, 16.9f, g), TavanTozu("Toz_Merdiven", 6f, 8.8f, 6.3f, 8.1f, g) };
         List<GameObject> c = new List<GameObject>();
         c.Add(CatlakYap(true, 1.6f, 2.9f, 3.50f, -1, 1.7f, 1f, 3, g));
         c.Add(CatlakYap(false, 1.9f, 2.9f, -4.50f, 1, 1.4f, -0.8f, 5, g));
@@ -677,7 +661,11 @@ public static partial class ArtciSahneKurucu
         c.Add(CatlakYap(true, -2.8f, 2.9f, 6.24f, -1, 0.4f, 1f, 13, g));
         c.Add(CatlakYap(true, 2.0f, 2.9f, 3.64f, 1, 1.0f, 0.8f, 21, g));
         c.Add(CatlakYap(true, -5.2f, 2.8f, 3.64f, 1, 1.6f, -0.9f, 34, g));
-        Vector2[] s = { new Vector2(-2.6f, -2.2f), new Vector2(-0.6f, 1.1f), new Vector2(1.0f, -1.2f), new Vector2(3.2f, 0.6f), new Vector2(3.4f, -2.4f), new Vector2(-3.6f, 1.6f), new Vector2(-1.5f, 5.0f), new Vector2(2.4f, 4.9f), new Vector2(5.1f, 5.3f), new Vector2(0.4f, 2.6f) };
+        c.Add(CatlakYap(false, 9.8f, 2.9f, -13.64f, 1, 1.8f, 1f, 55, g));
+        c.Add(CatlakYap(true, -4.2f, 2.9f, 17.0f, -1, 1.7f, -1f, 89, g));
+        c.Add(CatlakYap(true, 3.2f, 2.9f, 17.0f, -1, 1.9f, 0.8f, 144, g));
+        c.Add(CatlakYap(false, 5.2f, 2.9f, 8.90f, -1, 1.6f, 0.9f, 233, g));
+        Vector2[] s = { new Vector2(-12.3f, 8.3f), new Vector2(-9.2f, 15.4f), new Vector2(7.0f, 15.2f), new Vector2(-2.6f, -2.2f), new Vector2(-0.6f, 1.1f), new Vector2(1.0f, -1.2f), new Vector2(3.2f, 0.6f), new Vector2(3.4f, -2.4f), new Vector2(-3.6f, 1.6f), new Vector2(-1.5f, 5.0f), new Vector2(2.4f, 4.9f), new Vector2(5.1f, 5.3f), new Vector2(0.4f, 2.6f) };
         List<Rigidbody> r = new List<Rigidbody>();
         for (int i = 0; i < s.Length; i++) r.Add(SivaYap(s[i].x, s[i].y, 0.07f + (i * 5 % 4) * 0.022f, 700 + i * 17, g, c));
         foreach (GameObject o in c) o.SetActive(false);
@@ -734,14 +722,23 @@ public static partial class ArtciSahneKurucu
         foreach (float sy in new[] { EY - 0.2f, EY + OKat - 0.1f })
         {
             GunesPerdesi(g, new Vector3(-2.4f, sy, -3.63f), new Vector3(23f, 0.42f, 0.20f));
-            GunesPerdesi(g, new Vector3(-13.77f, sy, 1.4f), new Vector3(0.20f, 0.42f, 10f));
+            GunesPerdesi(g, new Vector3(-13.77f, sy, 8.6f), new Vector3(0.20f, 0.42f, 24.6f));
+            GunesPerdesi(g, new Vector3(-0.9f, sy, 14.27f), new Vector3(19.8f, 0.42f, 0.20f));
+            GunesPerdesi(g, new Vector3(-10.87f, sy, 10.3f), new Vector3(0.20f, 0.42f, 8f));
         }
         for (int i = 0; i < 3; i++) GunIsigiKapisi(true, -2.7f + i * 2.8f, 1.78f, -3.42f, 1, 1.9f, 1.5f, 9f, g);
-        foreach (float x in new[] { -11.3f, -7.1f, -2.9f, 0.3f }) GunIsigiKapisi(true, x, 1.78f, 6.16f, -1, 1.6f, 1.5f, 10f, g);
+        foreach (float x in new[] { -7.1f, -2.9f, 0.3f }) GunIsigiKapisi(true, x, 1.78f, 6.16f, -1, 1.6f, 1.5f, 10f, g);
         GunIsigiKapisi(false, 4.9f, 1.78f, 8.82f, -1, 1.2f, 1.5f, 9f, g);
         GunIsigiKapisi(false, 7.25f, 1.78f, 8.82f, -1, 1.1f, 1.5f, 9f, g);
         GunIsigiKapisi(true, 7.4f, 2.92f - OKat, 11.9f, -1, 1.6f, 0.7f, 12f, g);
         GunIsigiKapisi(false, 7.25f, 1.2f - OKat, 8.82f, -1, 1.2f, 2.1f, 10f, g);
+
+        foreach (float z in new[] { 8.3f, 11.9f }) GunIsigiKapisi(false, z, 1.78f, -11.06f, -1, 1.6f, 1.5f, 8f, g);
+        foreach (float x in new[] { -8.3f, -4.5f, -0.7f, 3.1f }) GunIsigiKapisi(true, x, 1.78f, 14.46f, 1, 1.6f, 1.5f, 8f, g);
+        foreach (float z in new[] { 5.2f, 8.6f, 12.2f }) TavanSpotu("Bati_Isik", V(-12.32f, 2.95f, z), 3.4f, 7f, false, LightmapBakeType.Baked, g);
+        foreach (float x in new[] { -11.2f, -4.5f, 3.1f, 7.2f }) TavanSpotu("Arka_Isik", V(x, 2.95f, 15.7f), 3.4f, 7f, false, LightmapBakeType.Baked, g);
+        foreach (float z in new[] { 8.6f, 12.2f }) LambaYap("KoridorArmatur", V(-12.32f, 3.1f, z), g, 0.36f);
+        foreach (float x in new[] { -11.2f, -4.5f, 3.1f, 7.2f }) LambaYap("KoridorArmatur", V(x, 3.1f, 15.7f), g, 0.36f);
 
         TavanSpotu("Sinif_Isik_1", V(-1.6f, 2.5f, 0f), 5.0f, 9f, true, LightmapBakeType.Mixed, g);
         TavanSpotu("Sinif_Isik_2", V(2.0f, 2.5f, 0f), 5.0f, 9f, true, LightmapBakeType.Mixed, g);
@@ -752,6 +749,13 @@ public static partial class ArtciSahneKurucu
 
         YansimaKur("Yansima_Sinif", V(-4.5f, 0f, -3.5f), V(4.5f, 3.1f, 3.5f), 1f, g);
         YansimaKur("Yansima_Koridor", V(-13.6f, 0f, 3.64f), V(8.9f, 3.1f, 6.24f), 1f, g);
+        YansimaKur("Yansima_BatiKoridor", V(-13.64f, 0f, 6.24f), V(-11f, 3.1f, 14.4f), 1f, g);
+        YansimaKur("Yansima_ArkaKoridor", V(-13.64f, 0f, 14.4f), V(8.9f, 3.1f, 17f), 1f, g);
+        SondaHacmi(g, "SondaHacmi_Bati", V(-12.32f, 1.5f, 10.4f), new Vector3(3.2f, 3.3f, 8.6f), 0, 1);
+        SondaHacmi(g, "SondaHacmi_Arka", V(-2.3f, 1.5f, 15.7f), new Vector3(23.4f, 3.3f, 3.2f), 0, 1);
+        SondaHacmi(g, "SondaHacmi_Avlu", new Vector3(-2.5f, 5f, 10.4f), new Vector3(17f, 10f, 8.4f), 1, 2);
+        PozlamaHacmi("Pozlama_Kat", V(-13.7f, -0.1f, 6.3f), V(-10.9f, 3.2f, 14.3f), 0.40f, 0.9f, g);
+        PozlamaHacmi("Pozlama_Kat", V(-13.7f, -0.1f, 14.3f), V(8.95f, 3.2f, 17.1f), 0.40f, 0.9f, g);
         YansimaKur("Yansima_Merdiven", new Vector3(5.9f, 0f, 6.24f), new Vector3(8.9f, 10f, 12f), 1f, g).importance = 0;
         SondaHacmi(g, "SondaHacmi_Kat", V(-2.4f, 1.5f, 1.35f), new Vector3(23.4f, 3.3f, 10.4f), 0, 1);
         SondaHacmi(g, "SondaHacmi_Merdiven", new Vector3(7.4f, 5f, 9.1f), new Vector3(3.4f, 10.4f, 6.4f), 0, 1);

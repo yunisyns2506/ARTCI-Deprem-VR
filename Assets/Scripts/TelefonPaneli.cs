@@ -4,7 +4,7 @@ using UnityEngine;
 /// Toplanma alanında 112'yi arama: önce tuş takımıyla numara çevrilir,
 /// sonra görevliye bilgiler DOĞRU SIRAYLA verilir:
 ///   1) Açık adres  2) Ne oldu  3) Yaralı sayısı ve durumu  4) Görevli kapatana kadar hatta kal
-/// Yanlış numara, yanlış sıra ya da telefonu kapatmak puan götürür ve karneye yazılır.
+/// Yanlış numara, yanlış sıra ya da telefonu kapatmak karneye yazılır.
 /// Butonlar EtkilesimNesnesi'dir; sahne kurucu TusaBas(n), Sil(), Ara(), BilgiSec(n)'e bağlar.
 /// </summary>
 public class TelefonPaneli : MonoBehaviour
@@ -86,8 +86,7 @@ public class TelefonPaneli : MonoBehaviour
             hata++;
             if (oyun != null)
             {
-                if (OyuncuDurumu.Ornek != null) OyuncuDurumu.Ornek.PuanEkle(-20);
-                oyun.Uyar("Bu numara acil çağrı numarası değil! (-20)");
+                oyun.Uyar("Bu numara acil çağrı numarası değil!");
                 if (!yanlisNumaraYazildi)
                 {
                     yanlisNumaraYazildi = true;
@@ -123,15 +122,13 @@ public class TelefonPaneli : MonoBehaviour
         if (adim < 1 || adim > 4 || buton < 0 || buton >= yerlesim.Length) return;
         int bilgi = yerlesim[buton];
         OyunYoneticisi oyun = OyunYoneticisi.Ornek;
-        OyuncuDurumu oyuncu = OyuncuDurumu.Ornek;
 
         if (bilgi == 4)
         {
             hata++;
-            if (oyuncu != null) oyuncu.PuanEkle(-40);
             if (oyun != null)
             {
-                oyun.Uyar("Telefonu kapatma! Görevli bilgileri almadan yardım yönlendiremez. (-40)");
+                oyun.Uyar("Telefonu kapatma! Görevli bilgileri almadan yardım yönlendiremez.");
                 if (!kapatmaYazildi)
                 {
                     kapatmaYazildi = true;
@@ -147,10 +144,9 @@ public class TelefonPaneli : MonoBehaviour
         if (bilgi != beklenen)
         {
             hata++;
-            if (oyuncu != null) oyuncu.PuanEkle(-30);
             if (oyun != null)
             {
-                oyun.Uyar("Görevli önce başka bir şey soruyor. Soruyu dinle! (-30)");
+                oyun.Uyar("Görevli önce başka bir şey soruyor. Soruyu dinle!");
                 if (!siraHatasiYazildi)
                 {
                     siraHatasiYazildi = true;
@@ -163,7 +159,6 @@ public class TelefonPaneli : MonoBehaviour
         }
 
         // Doğru bilgi
-        if (oyuncu != null) oyuncu.PuanEkle(50);
         SesUretici.Cal(SesUretici.Dogru, transform.position, 0.5f);
         if (bilgiButonlari[buton] != null)
         {

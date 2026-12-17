@@ -100,7 +100,7 @@ public class MobilyaSabitleme : MonoBehaviour
         if (d != null) { d.EldenBirak(); d.gameObject.SetActive(false); }
         if (kalip != null) kalip.SetActive(false);
         if (takili != null) takili.SetActive(true);
-        SesUretici.Cal(SesUretici.Tik, transform.position, 0.8f);
+        SesUretici.Cal(SesUretici.MetalKucuk, transform.position, 0.8f);
         if (OyunYoneticisi.Ornek != null) OyunYoneticisi.Ornek.Uyar("L demir yerinde. Şimdi vidaları matkapla sık.");
     }
 

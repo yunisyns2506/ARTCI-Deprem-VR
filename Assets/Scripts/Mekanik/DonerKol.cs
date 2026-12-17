@@ -50,6 +50,7 @@ public class DonerKol : MonoBehaviour
         aci0 = transform.localRotation;
         yer0 = transform.localPosition;
         uc = oran > 0.97f ? 1 : 0;
+        tur = Kayar ? Tur.Cekmece : ipucuBasta.Contains("Dolab") ? Tur.Dolap : ipucuBasta.ToLowerInvariant().Contains("kapıyı") || ipucuBasta.Contains("kapısını") ? Tur.Kapi : Tur.Kol;
         if (tutamak != null)
         {
             tutamak.Tutuldu += () => { elAcisi = ElAcisi(); hedef = -1f; };
@@ -94,13 +95,25 @@ public class DonerKol : MonoBehaviour
         }
         if (Mathf.Approximately(eski, oran)) return;
         Uygula();
+        bool kapak = tur != Tur.Kol;
+        if (kapak && eski < 0.03f && oran >= 0.03f) SesUretici.Cal(UcSesi(true), transform.position, 0.6f);
 
         int yeni = oran > 0.97f ? 1 : oran < 0.03f ? 0 : uc;
         if (yeni == uc) return;
         uc = yeni;
         if (tutamak != null) tutamak.Titret(0.8f, 0.06f);
-        SesUretici.Cal(sesKlibi != null ? sesKlibi : SesUretici.Tik, transform.position, 0.6f);
+        if (!kapak || uc == 0) SesUretici.Cal(sesKlibi != null ? sesKlibi : UcSesi(uc == 1), transform.position, 0.6f);
         (uc == 1 ? sonaGeldi : basaGeldi).Invoke();
+    }
+
+    enum Tur { Kol, Kapi, Dolap, Cekmece }
+    Tur tur;
+
+    AudioClip UcSesi(bool sonda)
+    {
+        if (tur == Tur.Kapi) return sonda ? SesUretici.KapiAc : SesUretici.KapiKapat;
+        if (tur == Tur.Dolap) return sonda ? SesUretici.DolapAc : SesUretici.DolapKapat;
+        return tur == Tur.Cekmece ? (sonda ? SesUretici.Cekmece : SesUretici.DolapKapat) : SesUretici.Tik;
     }
 
     bool Kayar { get { return kayma != Vector3.zero; } }

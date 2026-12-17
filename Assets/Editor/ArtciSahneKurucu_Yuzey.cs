@@ -20,7 +20,7 @@ public static partial class ArtciSahneKurucu
     {
         { "Doku_DuvarBoya", new Vector3(0.62f, 0.55f, 0.47f) }, { "Doku_Stucco", new Vector3(0.84f, 0.83f, 0.82f) }, { "Doku_FircaBeton", new Vector3(0.42f, 0.37f, 0.30f) },
         { "Doku_YunHali", new Vector3(0.47f, 0.46f, 0.44f) }, { "Doku_Keten", new Vector3(0.57f, 0.67f, 0.81f) }, { "Doku_Siva", new Vector3(0.84f, 0.80f, 0.75f) },
-        { "Doku_Granit", new Vector3(0.31f, 0.31f, 0.31f) }
+        { "Doku_Granit", new Vector3(0.31f, 0.31f, 0.31f) }, { "Doku_KirikBeton", new Vector3(0.53f, 0.52f, 0.48f) }, { "Doku_DosemeAlti", new Vector3(0.52f, 0.51f, 0.48f) }
     };
 
     /// Dünya ölçüsünde döşenen yüzey malzemesi (metre: dokunun gerçek kenarı).

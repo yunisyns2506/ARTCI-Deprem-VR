@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.XR;
+using UnityEngine.XR.Interaction.Toolkit.Interactors.Casters;
 using UnityEngine.XR.Management;
 
 /// <summary>
@@ -25,6 +26,9 @@ public class OyuncuSecici : MonoBehaviour
     {
         Ornek = this;
         MasaustuTestKontrol.hareketKilitli = false;   // her sahne serbest başlar
+        // Pim, hortum ucu, kapı kolu, vana gibi parçalar tetik çarpıştırıcıdır; elin yakın taraması onları da görmeli.
+        if (vrOyuncusu != null)
+            foreach (SphereInteractionCaster c in vrOyuncusu.GetComponentsInChildren<SphereInteractionCaster>(true)) c.physicsTriggerInteraction = QueryTriggerInteraction.Collide;
         bool masaustu = Ilerleme.MasaustuModu || vrOyuncusu == null || (gozlukYoksaMasaustu && !VrCalisiyor);
         ModuAyarla(masaustu);
     }

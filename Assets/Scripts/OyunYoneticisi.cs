@@ -15,9 +15,8 @@ public enum OyunAsamasi
 /// <summary>
 /// Bir level'ın akışını yönetir:
 ///   Hazırlık -> Deprem -> Tahliye (görevler) -> [Sorular] -> Başarılı / Başarısız
-/// Süreleri sayar, kazanma-kaybetme koşullarını kontrol eder, yıldızı hesaplar,
-/// sonucu kaydeder ve Deprem Karnesi'ne doğru/yanlış kararları yazar.
-/// Final level'ı (enkaz altı) kendi yöneticisini kullanır; bu script orada yalnızca
+/// Süreleri sayar, bitiş koşullarını kontrol eder ve Deprem Karnesi'ne doğru/yanlış kararları yazar.
+/// Son bölüm (enkaz altı) kendi yöneticisini kullanır; bu script orada yalnızca
 /// sonuç ve kayıt işleri için çalışır.
 /// </summary>
 public class OyunYoneticisi : MonoBehaviour
@@ -34,12 +33,15 @@ public class OyunYoneticisi : MonoBehaviour
     [Tooltip("Sarsıntı sürerken çıkış bölgesine girmek level'ı kaybettirsin mi?")]
     public bool disariKacmakYasak = true;
 
-    [Header("Süreler (saniye, zorluğa göre ölçeklenir)")]
+    [Header("Süreler (saniye)")]
     public float hazirlikSuresi = 45f;
     [Tooltip("Hazırlık süresine rastgele eklenen/çıkarılan saniye: deprem hep aynı anda gelmesin.")]
     public float hazirlikOynama = 0f;
     [Tooltip("Hazırlıkta kalan süre ekranda gösterilmesin (depremin ne zaman olacağı bilinmez).")]
     public bool sureGizli = false;
+    [Tooltip("Hazırlıktan sonra, depremden önceki güvenli alan keşfi (saniye). 0 = yok.")]
+    public float kesifSuresi = 0f;
+    [TextArea] public string kesifMesaji = "";
     [Tooltip("0 = süre sınırı yok")]
     public float tahliyeSuresi = 90f;
     [Tooltip("Can bitince gösterilecek mesaj (boşsa varsayılan).")]
@@ -76,6 +78,9 @@ public class OyunYoneticisi : MonoBehaviour
     public float artciSuresi = 6f;
     [Range(0.2f, 1f)] public float artciSiddetOrani = 0.55f;
 
+    [Tooltip("Görev tamamlanınca çalan ses (boşsa varsayılan).")]
+    public AudioClip gorevSesi;
+
     [Header("Durum (otomatik)")]
     public OyunAsamasi asama = OyunAsamasi.Hazirlik;
     public float kalanSure;
@@ -85,8 +90,6 @@ public class OyunYoneticisi : MonoBehaviour
     public int toplamTehlike;
     public int yanlisSecim;
     public int hataSayisi;
-    public int yildiz;
-    public bool rekor;
 
     float uyariSayaci;
     float depremBaslangicZamani;
@@ -98,12 +101,30 @@ public class OyunYoneticisi : MonoBehaviour
     bool artciSuruyor;
     float artciKorunma;
     float artciGecen;
-    int soruDogru, soruToplam;
 
     /// Aşama her değiştiğinde çağrılır (seviye senaryoları dinler).
     public event System.Action<OyunAsamasi> AsamaDegisti;
     /// Seviye bitmeden hemen önce çağrılır (karneye son kayıtlar için).
     public event System.Action<bool> Bitiyor;
+
+    /// Güvenli alan keşfi başlayınca çağrılır.
+    public event System.Action KesifBasladi;
+    /// Depremden hemen önceki keşif süresi işliyor mu?
+    public bool KesifSuruyor { get { return kesif && asama == OyunAsamasi.Hazirlik; } }
+    /// Doğruyken keşif süresi beklemede kalır (asistan anlatırken).
+    [System.NonSerialized] public bool kesifBekliyor;
+    bool kesif;
+
+    /// Hazırlık bitti: deprem başlamadan önce güvenli alanları gezmek için süre verir.
+    public void KesfiBaslat()
+    {
+        if (asama != OyunAsamasi.Hazirlik || kesif) return;
+        if (kesifSuresi <= 0f) { DepremiBaslat(); return; }
+        kesif = true;
+        kalanSure = kesifSuresi;
+        mesaj = kesifMesaji;
+        if (KesifBasladi != null) KesifBasladi();
+    }
 
     void AsamayaGec(OyunAsamasi a)
     {
@@ -145,7 +166,7 @@ public class OyunYoneticisi : MonoBehaviour
         }
 
         AsamayaGec(OyunAsamasi.Hazirlik);
-        kalanSure = (hazirlikSuresi + Random.Range(-hazirlikOynama, hazirlikOynama)) * Ilerleme.SureCarpani;
+        kalanSure = hazirlikSuresi + Random.Range(-hazirlikOynama, hazirlikOynama);
         mesaj = hazirlikMesaji;
         if (kalanSure <= 0.01f) DepremiBaslat();
     }
@@ -171,8 +192,8 @@ public class OyunYoneticisi : MonoBehaviour
 
         if (asama == OyunAsamasi.Hazirlik)
         {
-            kalanSure -= Time.deltaTime;
-            if (kalanSure <= 0f) DepremiBaslat();
+            if (!(kesif && kesifBekliyor)) kalanSure -= Time.deltaTime;
+            if (kalanSure <= 0f) { if (kesif) DepremiBaslat(); else KesfiBaslat(); }
         }
         else if (asama == OyunAsamasi.Deprem)
         {
@@ -187,13 +208,13 @@ public class OyunYoneticisi : MonoBehaviour
                     tepkiOlculdu = true;
                     float tepki = Time.time - depremBaslangicZamani;
                     Karne.TepkiSuresiKaydet(levelNo, tepki);
-                    Uyar("Güvendesin, " + tepki.ToString("0.0") + " saniyede korundun. Tutun ve sarsıntı bitene kadar bekle.");
+                    if (GuvenliAlanHalkasi.Hepsi.Count == 0) Uyar("Güvendesin, " + tepki.ToString("0.0") + " saniyede korundun. Tutun ve sarsıntı bitene kadar bekle.");
                     mesaj = "Yerinden kalkma. Sıkıca tutun, sarsıntının bitmesini bekle.";
                 }
             }
 
             if (oyuncu != null && oyuncu.CanBitti)
-                Bitir(false, "Canın bitti. Sarsıntıda hemen güvenli bir yere geç ve başını koru.");
+                Bitir(false, "Ağır yaralandın. Sarsıntıda hemen güvenli bir yere geç ve başını koru.");
             else if (deprem == null || !deprem.depremVar)
                 DepremBitti();
         }
@@ -204,7 +225,7 @@ public class OyunYoneticisi : MonoBehaviour
 
             if (oyuncu != null && oyuncu.CanBitti)
                 Bitir(false, string.IsNullOrEmpty(canBitinceMesaji)
-                    ? "Canın bitti. Deprem sonrası tehlikelere (cam, ateş, duman) dikkat et." : canBitinceMesaji);
+                    ? "Ağır yaralandın. Deprem sonrası tehlikelere (cam, ateş, duman) dikkat et." : canBitinceMesaji);
             else if (tahliyeSuresi > 0f && kalanSure <= 0f)
                 Bitir(false, "Süre doldu. Deprem sonrası işleri hızlı ve doğru sırayla yapmalısın.");
             else if (toplanmaAlani != null && toplanmaAlani.oyuncuIceride)
@@ -246,14 +267,14 @@ public class OyunYoneticisi : MonoBehaviour
             DogruYap("Sarsıntıda Çök-Kapan-Tutun yaptın");
         else
             HataYap("Sarsıntının çoğunda açıkta kaldın",
-                "Çök-Kapan-Tutun: sağlam bir masanın altına gir, başını ve enseni koru, sarsıntı bitene kadar bekle.");
+                "Çök-Kapan-Tutun: sağlam bir masanın altına ya da sağlam bir eşyanın yanına çök, başını ve enseni koru, sarsıntı bitene kadar bekle.");
         TahliyeyiBaslat();
     }
 
     void TahliyeyiBaslat()
     {
         AsamayaGec(OyunAsamasi.Tahliye);
-        kalanSure = tahliyeSuresi * Ilerleme.SureCarpani;
+        kalanSure = tahliyeSuresi;
         mesaj = tahliyeMesaji;
 
         for (int i = 0; i < tahliyedeAcilacaklar.Length; i++)
@@ -295,8 +316,7 @@ public class OyunYoneticisi : MonoBehaviour
                 if (artciGecen > 0f && artciKorunma / artciGecen >= 0.5f)
                 {
                     DogruYap("Artçı sarsıntıda çöküp başını korudun");
-                    if (oyuncu != null) oyuncu.PuanEkle(100);
-                    Uyar("Artçı geçti. İyi iş, korundun! (+100)");
+                    Uyar("Artçı geçti. Doğru yaptın, korundun.");
                 }
                 else
                 {
@@ -370,26 +390,23 @@ public class OyunYoneticisi : MonoBehaviour
     }
 
     /// SoruPaneli bütün sorular bitince çağırır.
-    public void SorularBitti(int dogru, int toplam)
+    public void SorularBitti()
     {
         if (asama != OyunAsamasi.Soru) return;
-        soruDogru = dogru;
-        soruToplam = toplam;
         if (telefonPaneli != null)
         {
             mesaj = "Şimdi 112'yi ara ve durumu bildir.";
             telefonPaneli.Baslat();
             return;
         }
-        Bitir(true, "Toplanma alanına ulaştın. Sorular: " + dogru + " / " + toplam + " doğru.");
+        Bitir(true, "Toplanma alanına güvenle ulaştın.");
     }
 
     /// TelefonPaneli 112 araması bitince çağırır.
     public void TelefonBitti(int hata)
     {
         if (asama != OyunAsamasi.Soru) return;
-        string ek = soruToplam > 0 ? " Sorular: " + soruDogru + " / " + soruToplam + " doğru." : "";
-        Bitir(true, "Komşunla birlikte güvendesin ve 112'yi " + (hata == 0 ? "eksiksiz" : "hatalarla") + " aradın." + ek);
+        Bitir(true, "Komşunla birlikte güvendesin ve 112'yi " + (hata == 0 ? "eksiksiz" : "hatalarla") + " aradın.");
     }
 
     // ------------------------------------------------------------------
@@ -423,31 +440,29 @@ public class OyunYoneticisi : MonoBehaviour
         Uyar(bilgi);
     }
 
-    /// Gorev scripti tamamlanınca burayı çağırır. Sıra atlanırsa ceza verir.
+    /// Gorev scripti tamamlanınca burayı çağırır. Sıra atlanırsa uyarır.
     public void GorevTamamlandi(Gorev gorev)
     {
         Gorev atlanan = null;
         for (int i = 0; i < gorevler.Length; i++)
         {
             Gorev g = gorevler[i];
-            if (g == null || g == gorev || g.tamamlandi || g.hazirlikta || gorev.hazirlikta || g.gizli) continue;
+            if (g == null || g == gorev || g.tamamlandi || g.hazirlikta || gorev.hazirlikta || g.depremde || gorev.depremde || g.gizli) continue;
             if (g.sira < gorev.sira && (atlanan == null || g.sira < atlanan.sira)) atlanan = g;
         }
 
         if (atlanan != null)
         {
-            if (oyuncu != null) oyuncu.PuanEkle(gorev.puan / 2 - 50);
             HataYap("Sırayı karıştırdın: \"" + gorev.baslik + "\" yapmadan önce \"" + atlanan.baslik + "\" gerekiyordu",
                 atlanan.afadOnerisi);
-            Uyar("Yapıldı ama sıra yanlış: önce " + atlanan.baslik + ". (-50)");
+            Uyar("Yapıldı ama sıra yanlış: önce " + atlanan.baslik + ".");
             SesUretici.Cal(SesUretici.Hata, oyuncu != null ? oyuncu.KafaKonumu : transform.position, 0.5f);
         }
         else
         {
-            if (oyuncu != null) oyuncu.PuanEkle(gorev.puan);
             DogruYap(string.IsNullOrEmpty(gorev.dogruMesaji) ? gorev.baslik : gorev.dogruMesaji);
-            Uyar((string.IsNullOrEmpty(gorev.dogruMesaji) ? gorev.baslik : gorev.dogruMesaji) + ".  +" + gorev.puan);
-            SesUretici.Cal(SesUretici.Dogru, oyuncu != null ? oyuncu.KafaKonumu : transform.position, 0.6f);
+            Uyar((string.IsNullOrEmpty(gorev.dogruMesaji) ? gorev.baslik : gorev.dogruMesaji) + ".");
+            SesUretici.Cal(gorevSesi != null ? gorevSesi : SesUretici.Dogru, oyuncu != null ? oyuncu.KafaKonumu : transform.position, 0.6f);
         }
     }
 
@@ -471,11 +486,10 @@ public class OyunYoneticisi : MonoBehaviour
         Karne.Ekle(levelNo, true, olay, "");
     }
 
-    /// Puan cezası + karne + uyarı (asansör, bağırmak gibi yanlış hareketler için).
-    public void Ceza(int puan, string uyariMetni, string karneOlayi, string afadOnerisi)
+    /// Yanlış hareket (asansör çağırmak gibi): uyarı verir, karneye yazar.
+    public void Ceza(string uyariMetni, string karneOlayi, string afadOnerisi)
     {
-        if (oyuncu != null) oyuncu.PuanEkle(-puan);
-        Uyar(uyariMetni + (puan > 0 ? "  (-" + puan + ")" : ""));
+        Uyar(uyariMetni);
         HataYap(karneOlayi, afadOnerisi);
         SesUretici.Cal(SesUretici.Hata, oyuncu != null ? oyuncu.KafaKonumu : transform.position, 0.6f);
     }
@@ -497,34 +511,19 @@ public class OyunYoneticisi : MonoBehaviour
         for (int i = 0; i < gorevler.Length; i++)
         {
             Gorev g = gorevler[i];
-            if (g != null && !g.tamamlandi)
+            if (g != null && !g.tamamlandi && !g.depremde)
                 HataYap("Yapılmadı: " + g.baslik, g.afadOnerisi);
         }
 
-        yildiz = 0;
-        int puan = oyuncu != null ? oyuncu.puan : 0;
-        if (basarili)
-        {
-            float canOrani = oyuncu != null ? oyuncu.can / Mathf.Max(1f, oyuncu.maksimumCan) : 1f;
-            if (oyuncu != null) oyuncu.PuanEkle(Mathf.RoundToInt(oyuncu.can) * 2);
-            puan = oyuncu != null ? oyuncu.puan : 0;
+        if (basarili) Ilerleme.LevelAc(levelNo + 1);
 
-            bool tehlikelerTamam = toplamTehlike == 0 || bulunanTehlike >= Mathf.CeilToInt(toplamTehlike * 0.8f);
-            yildiz = 1;
-            if (canOrani >= 0.4f && hataSayisi <= 3) yildiz = 2;
-            if (canOrani >= 0.7f && hataSayisi <= 1 && tehlikelerTamam) yildiz = 3;
-
-            Ilerleme.LevelAc(levelNo + 1);
-            rekor = Ilerleme.SonucKaydet(levelNo, yildiz, puan);
-        }
-
-        mesaj = (basarili ? "BAŞARILI! " : "BAŞARISIZ. ") + aciklama;
+        mesaj = aciklama;
         uyari = "";
         Vector3 ses = oyuncu != null ? oyuncu.KafaKonumu : transform.position;
         SesUretici.Cal(basarili ? SesUretici.Basari : SesUretici.Hata, ses, 0.8f);
 
         if (sonucPaneli != null)
-            sonucPaneli.Goster(basarili, yildiz, puan, rekor, aciklama, basarili);
+            sonucPaneli.Goster(basarili, aciklama, basarili);
     }
 
     // ------------------------------------------------------------------

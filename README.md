@@ -4,7 +4,7 @@
 Yunis Teymurlu · Sabri Duruk · Batouchan Rıza
 Bursa Uludağ Üniversitesi · Bilgisayar Mühendisliği
 
-ARTÇI, deprem anında ve özellikle **deprem sonrasında** doğru davranışları öğreten, level'lı bir VR eğitim oyunudur. Unity 6 + XR Interaction Toolkit ile Meta Quest için geliştiriliyor; gözlük olmadan klavye-fare ile de oynanabiliyor.
+ARTÇI, deprem anında ve özellikle **deprem sonrasında** doğru davranışları öğreten, bölümlerden oluşan bir VR eğitim simülasyonudur. Puan, yıldız, rekor ve zorluk seçimi yoktur; bölüm sonunda yalnızca neyin doğru yapıldığı ve neye dikkat edileceği yazar. Unity 6 + XR Interaction Toolkit ile Meta Quest için geliştiriliyor; gözlük olmadan klavye-fare ile de oynanabiliyor.
 
 > Bu dosya ekibin (ve ekip üyelerinin kullandığı yardımcı araçların) projeyi hızlıca anlaması için yazıldı. Projeye yeni bir şey eklemeden önce **"5. Nasıl çalışır?"** ve **"10. Kurallar"** bölümlerini mutlaka okuyun.
 
@@ -48,15 +48,15 @@ ARTÇI, deprem anında ve özellikle **deprem sonrasında** doğru davranışlar
 
 Deprem eğitimleri genelde "çök-kapan-tutun" ile biter. Ama kayıpların çoğu **sarsıntıdan sonra** olur: yangın, duman, elektrik kesintisi, artçılar, yardım bekleyen komşular, enkaz altında geçen saatler. ARTÇI oyuncuyu bu zincirleme tehlikelerin içine koyar. Her level farklı bir beceriyi ölçer.
 
-| Level | Mekân | Ölçülen beceri | Kısaca |
+| Bölüm | Mekân | Öğrettiği | Kısaca |
 |---|---|---|---|
-| **Alıştırma** | Ana menünün yanındaki park | Kontrolleri öğrenme | Işınlan → feneri tut ve yak → masanın altına eğil → butona bas |
-| **1 – Okul** | Sınıf, koridor, bahçe | Gözlem | Deprem öncesi tehlikeli eşyaları bul (tuzaklar var) → sarsıntıda öğretmen masasının altına gir → koridordan çıkıp toplanma alanına git → 2 soru |
-| **2 – Ev** | Salon, mutfak, giriş | Karar sırası | Sarsıntı → masa altı. Sonra yerde cam kırıkları ve mutfakta yangın (yeri her oyunda farklı: tava, fırın ya da devrilen yağ şişesi): **ayakkabını giy → ocağı kapat → söndürücüyle söndür** → dışarı, toplanma alanı → 2 soru |
-| **3 – Apartman (gece)** | Yatak odası, dumanlı koridor, merdiven, sokak | Kurtarma | Sarsıntı → masa altı. Elektrik gider: **feneri al**, dumanda **eğil** (dik yürürsen ekran kararır, öksürürsün), **asansörü kullanma**, tekerlekli sandalyedeki **komşunu** yanına al, **artçı sarsıntıda çök**, merdivenden in → toplanma alanı → hasar tespiti sorusu → **sanal telefonla 112'yi ara** ve bilgileri doğru sırayla ver |
-| **Final – Enkaz altı** | Yıkıntı boşluğu | Hayatta kalma | Yürüyemezsin, enerjin azalır. Kurtarma ekibi "SESSİZLİK!" deyince **düdüğü ağzına götürüp çal** ya da **demir çubukla boruya vur**. 3 işaret duyulunca kurtarılırsın. Bağırmak enerji götürür. Bezle ağzını kapatırsan tozdan korunursun. |
+| **Alıştırma** | Ana menünün yanındaki park | Kontroller | Yürü, tut, masanın altına çök, seç |
+| **1 – Okul** | Sınıf, koridor, yan bahçe | Karmaşada doğru karar | Tahliye planına bak → sarsıntıda sıranın altına gir → başını çantanla koru → merdiven kapanınca acil çıkışı bul → yoklamaya katıl → sorular |
+| **2 – Ev** | 5 katlı apartmanda 2+1 daire | Öncesi, sırası ve sonrası | Deprem çantası → mobilya sabitleme → 30 sn güvenli alan keşfi → ÇÖK-KAPAN-TUTUN → yangın, gaz, elektrik, çanta, merdiven → toplanma alanı → sorular |
+| **3 – Market** | Market, depo, otopark | Kalabalıkta yönlendirme | İkinci çıkışı öğren → kalabalığı arka çıkışa yönlendir → sıkışana yardım çağır → kaybolan çocuğu bul |
+| **Final – Enkaz altı** | Dar yıkıntı boşluğu | Hayatta kalma | Ağzını bezle kapat → duvarın arkasındakine vurarak cevap ver → sessizlikte üç kez ses ver |
 
-**Ortak sistemler:** hasar alınca ekranın kızarması, can-süre-puan, 1–3 yıldız, kilitli level'lar, Kolay/Normal/Zor, rastgele başlangıç noktası ve rastgele deprem şiddeti/süresi, kumanda titreşimi, kodla üretilen sesler ve **Deprem Karnesi** (her level'daki doğru/yanlış kararlar, sarsıntıya tepki süresi ve her hata için AFAD önerisi).
+**Ortak sistemler:** fiziksel etkileşim (tut, çevir, vidala, sık), kumanda titreşimi, gerçek ses kayıtları, sarsıntı ve artçı, hasar alınca ekranın kızarması ve **Deprem Karnesi** (doğru ve yanlış kararlar, her hata için AFAD önerisi).
 
 **Mide bulantısı kuralı:** Kamera ve oyuncu **asla** sarsılmaz. Sarsıntı; devrilen eşyalar, titreyen ışıklar, gürleme sesi ve kumanda titreşimiyle hissettirilir.
 
@@ -94,7 +94,7 @@ Starter Assets kurulu değilse: **Window → Package Manager → XR Interaction 
 | **Tek Sahne Kur → …** | Yalnızca seçilen sahneyi yeniden kurar |
 | **2 - Masaustu Test Modunu Ac-Kapat** | VR ↔ klavye-fare (bütün sahneler için kaydedilir) |
 | **3 - Tum Level'lari Ac** | Kilitleri açar (test) |
-| **4 - Ilerlemeyi Sifirla** | Yıldız, puan ve karneyi siler |
+| **4 - Ilerlemeyi Sifirla** | Açılan bölümleri ve karneyi siler |
 | **5 - Scene Gorunumunu …** | Scene panelini ekran görüntüsü için güzel bir açıya getirir |
 | **6 - Model ve Doku Durumu** | Hangi gerçekçi modellerin ve dokuların projede bulunduğunu, hangilerinin eksik olduğunu listeler |
 
@@ -128,17 +128,15 @@ Hazirlik ──(süre biter / G tuşu)──► Deprem ──(sarsıntı biter)�
                                      │                              │
                                      └── dışarı kaçtı / can bitti ──┴── can bitti / süre bitti ──► Basarisiz
 ```
-- **Hazirlik:** Level 1'de tehlike avı (45 sn), diğerlerinde kısa bir giriş.
+- **Hazirlik:** bölümün deprem öncesi görevleri. Ev'de görevler bitince 30 saniyelik güvenli alan keşfi başlar, sarsıntı ondan sonra gelir.
 - **Deprem:** `DepremYoneticisi` eşyalara kuvvet uygular, asılı eşyaları düşürür, ışıkları titretir, kumandaları titreştirir. Oyuncu **güvenli bölgede** (masa altı) değilse can kaybeder. Güvenli bölgedeyse hasar %80 azalır.
 - **Tahliye:** Deprem bitince `tahliyedeAcilacaklar` (cam/duman bölgeleri), `tahliyedeBaslayacaklar` (yangın), `tahliyedeGorunecekler` / `tahliyedeGizlenecekler` devreye girer. Görevler sırayla yapılır.
 - **Toplanma alanı:** Zorunlu görevler bitmeden ve komşu yanında değilken level bitmez. Bitince varsa sorular gelir.
-- **Bitiş:** Yıldız hesaplanır, sonraki level açılır, sonuç paneli (Sonraki / Tekrar / Menü) oyuncunun önünde açılır.
+- **Bitiş:** Sonraki bölüm açılır, doğru yapılanlar ve dikkat edilecekler özetlenir, sonuç paneli (Sonraki / Tekrar / Menü) oyuncunun önünde açılır.
 - **Final:** `depremVar = false`. Level doğrudan Tahliye aşamasında başlar, süre sınırı yoktur. Akışı `EnkazYoneticisi` yönetir.
 
-### 5.4 Yıldızlar
-- **1 yıldız:** level başarılı
-- **2 yıldız:** can ≥ %40 ve hata ≤ 3
-- **3 yıldız:** can ≥ %70, hata ≤ 1 ve (Level 1'de) tehlikelerin en az %80'i bulunmuş
+### 5.4 Geri bildirim
+Puan, yıldız, rekor ve zorluk yoktur. Doğru davranış `DogruYap`, hata `HataYap` ile karneye yazılır; sonuç paneli bunları "Doğru yaptıkların" ve "Bir dahaki sefere dikkat et" başlıklarıyla gösterir.
 
 ### 5.5 VR ve masaüstü aynı nesneleri kullanıyor
 Her etkileşimli nesnenin bir **"seçilince ne olacak"** metodu var. İki taraf aynı metodu çağırıyor:
@@ -153,43 +151,49 @@ Böylece oyun mantığı tek yerde duruyor.
 
 | Script | Görevi |
 |---|---|
-| `OyunYoneticisi` | Level akışı, süreler, kazanma/kaybetme, görev sırası, yıldız, kayıt, sahne geçişleri. Diğer scriptler `OyunYoneticisi.Ornek` üzerinden çağırır. |
+| `OyunYoneticisi` | Level akışı, süreler, kazanma/kaybetme, görev sırası, keşif süresi, kayıt, sahne geçişleri. Diğer scriptler `OyunYoneticisi.Ornek` üzerinden çağırır. |
 | `DepremYoneticisi` | Sarsıntı: rastgele şiddet ve süre, Rigidbody'lere kuvvet, düşen eşyalar, titreyen ışıklar, gürleme sesi, kumanda titreşimi, oyuncuya hasar. `ArtciBaslat()` ile kısa ve zayıf artçı (artçıda çömelmek de korur). |
-| `OyuncuDurumu` | Can (finalde "enerji"), puan, güvenli bölgede mi, ayakkabı giyili mi, kafa/ayak konumu, kafa yüksekliği |
+| `OyuncuDurumu` | Can (finalde "enerji"), güvenli bölgede mi, kafa/ayak konumu, kafa yüksekliği |
 | `OyuncuSecici` | VR ya da masaüstü oyuncusunu açar. Gözlük yoksa masaüstüne geçer. `Isinla()` ve `HareketiAyarla()` (enkazda yürümeyi kapatır). |
 | `MasaustuTestKontrol` | Klavye-fare kontrolü, nişan ve ipucu yazısı, alet alma/kullanma |
 | `Bolge` | Görünmez kutu. Oyuncunun **kafası** girince haber verir. Türleri: `GuvenliBolge`, `CikisKoridoru` (sarsıntıda yasak), `ToplanmaAlani` |
-| `HasarBolgesi` | Deprem sonrası açılan tehlike: `CamKirigi` (ayakkabısız basınca) ve `Duman` (kafa 1,25 m'nin üstündeyse) |
-| `TehlikeNesnesi` | Level 1'deki tehlike ve tuzak eşyalar (seçilince yeşil/kırmızı, ±puan) |
-| `EtkilesimNesnesi` | **Genel seçilebilir nesne:** butonlar, ocak düğmesi, ayakkabı, komşu, düdük, boru, bez... Seçilince `secildiginde` olayı çalışır. |
-| `Gorev` | Sıra numaralı görev (ör. 1-Ayakkabı, 2-Ocak, 3-Yangın). Sıra atlanırsa ceza. `zorunlu` ise yapılmadan level bitmez. |
+| `HasarBolgesi` | Deprem sonrası açılan tehlike: `CamKirigi` (üstüne basınca) ve `Duman` (kafa 1,25 m'nin üstündeyse) |
+| `TehlikeNesnesi` | Level 1'deki tehlike ve tuzak eşyalar (seçilince yeşil/kırmızı) |
+| `EtkilesimNesnesi` | **Genel seçilebilir nesne:** butonlar, düğmeler, komşu, düdük, boru, bez... Seçilince `secildiginde` olayı çalışır. |
+| `Gorev` | Görev listesindeki bir madde; `hazirlikta` deprem öncesi, `depremde` sarsıntı sırasında yapılır. `zorunlu` ise yapılmadan level bitmez. |
 | `ElAleti` | Tutulan aletler: **söndürücü** (ilk tetik pimi çeker, sonra sıkar, menzil 4 m), **fener** (açılır/kapanır, pili biter), **düdük** (ağza götürüp tetik), **demir çubuk** (boruya çarptırınca ya da yakınken tetiğe basınca vurur) |
 | `Yangin` | Büyüyen ateş ve duman, yakındaki oyuncuyu yakar. **Ocak açıkken sönmez.** Sönünce görevi tamamlar. Ev level'ında 3 aday yerden biri rastgele tutuşur. |
 | `Komsu` | Tekerlekli sandalyedeki komşu. Oyuncunun yürüdüğü izi takip eder, geride kalırsa yakına ışınlanır. |
-| `CezaNesnesi` | Yanlış hareket cezası (ör. asansör butonu): puan düşer, uyarı çıkar, karneye yazılır |
+| `CezaNesnesi` | Yanlış hareket cezası (ör. asansör butonu): uyarı çıkar, karneye yazılır |
 | `EnkazYoneticisi` | Final: gürültü ↔ sessizlik döngüsü, enerji kaybı, düdük/boru/bağırma, 3 işarette kurtarılma |
 | `SoruPaneli` | Toplanma alanındaki 3 seçenekli sorular |
-| `SonucPaneli` | Level sonu paneli: başlık, yıldız, puan, Sonraki / Tekrar / Menü |
-| `HudGosterge` | Oyuncunun önünde süzülen 3B yazı: can, süre, puan, görev listesi, uyarılar |
-| `AnaMenuYoneticisi` | Level butonları (kilit + yıldız), zorluk, mod, karne, sıfırlama, çıkış |
+| `SonucPaneli` | Level sonu paneli: başlık, doğrular, dikkat edilecekler, Sonraki / Tekrar / Menü |
+| `HudGosterge` | Oyuncunun önündeki göstergeler: can, süre, görev listesi, uyarılar, asistan alt yazısı, ÇÖK KAPAN TUTUN |
+| `AnaMenuYoneticisi` | Bölüm butonları, mod, karne, sıfırlama, çıkış |
 | `PanelYerlesimi` | Paneli oyuncunun önüne koyma, buton rengi/yazısı değiştirme |
-| `Ilerleme` | Kayıtlar (PlayerPrefs): açık level, yıldız, en iyi puan, zorluk, mod. Sahne adları burada tanımlı. |
+| `Ilerleme` | Kayıtlar (PlayerPrefs): açık bölüm, mod. Sahne adları burada tanımlı. |
 | `Karne` | Deprem Karnesi kayıtları (JSON olarak PlayerPrefs'te) ve metne çevirme |
-| `SesUretici` | Bütün sesler kodla üretiliyor: gürleme, ateş, düdük, vurma, matkap, siren, öksürük, cam çıtırtısı, telefon, başarı/hata. Ses dosyası gerekmiyor. |
+| `SesUretici` | Sesleri adıyla çalar: kayıtlar `Assets/Resources/Sesler` ve `Assets/Audio` içindedir |
 | `EkranEfekti` | Gözün önündeki saydam perde: dumanda dik yürürken ekran kararır ve öksürük sesi gelir; hasar alınca ekran kızarır |
 | `TelefonPaneli` | 112 araması: tuş takımıyla numarayı çevir, sonra görevliye adres → olay → yaralı → hatta kal sırasıyla bilgi ver |
 | `AlistirmaYoneticisi` | Ana menüdeki 4 adımlı alıştırma (ışınlanma, tutma, eğilme, seçme) |
 | `Vurulabilir` | Demir çubukla vurulabilen yüzey (enkazdaki boru) |
 
-### Zorluk etkisi (`Ilerleme`)
-| | Kolay | Normal | Zor |
-|---|---|---|---|
-| Deprem şiddeti | ×0,8 | ×1 | ×1,2 |
-| Alınan hasar | ×0,6 | ×1 | ×1,4 |
-| Verilen süre | ×1,3 | ×1 | ×0,75 |
+### Fiziksel mekanikler (`Scripts/Mekanik/`)
+| Script | Görevi |
+|---|---|
+| `EgitimAsistani` | Türkçe sesli anlatım ve alt yazı; kayıtlar `Assets/Audio/Seslendirme/Ev/` |
+| `ElModeli`, `VrElGorseli` | Gerçekçi eller; tutma, uzanma ve baş koruma pozları |
+| `CantaEsyasi`, `AfetCantasi`, `EsyaVurgusu` | Deprem çantası: bir elle taşınır, camgöbeği vurgulu 8 eşya öbür elle içine atılır; tahliyede sırta takılır |
+| `GuvenliAlanHalkasi` | Yeşil hayat üçgeni ve kırmızı tehlike halkaları; çök, kapan, tutun denetimi |
+| `AkuluMatkap`, `LDemir`, `Vida`, `MobilyaSabitleme` | İki elle mobilya sabitleme |
+| `Sondurucu`, `Hortum`, `AtesAlani`, `DumanKatmani` | İki elle kullanılan pimli söndürücü, yayılan yangın, duman |
+| `Sarsilan`, `DevrilenMobilya`, `KirilanCam` | Sarsıntıda sallanan, devrilen, kırılan eşya |
+| `ElNesnesi`, `DonerKol`, `VrTutamak`, `Tutunma` | Tutma, kapı ve vana çevirme, tutunma |
+| `EvSenaryosu`, `OkulSenaryosu`, `MarketSenaryosu` | Bölüme özel olaylar |
 
 ### Kayıt anahtarları (PlayerPrefs)
-`artci_acik_level`, `artci_yildiz_N`, `artci_puan_N`, `artci_zorluk`, `artci_masaustu`, `artci_karne`
+`artci_acik_level`, `artci_masaustu`, `artci_karne`
 
 ---
 
@@ -202,10 +206,12 @@ Hepsi aynı sınıfın parçaları: `public static partial class ArtciSahneKuruc
 | `ArtciSahneKurucu.cs` | ARTCI menüleri, sahneleri sırayla kurma, Build Settings |
 | `ArtciSahneKurucu_Modeller.cs` | **Gerçekçi model ve doku sistemi** (`ModelUygula`, `DokuUygula`, `Agac`) ve ARTCI > 6 menüsü |
 | `ArtciSahneKurucu_Yardimci.cs` | **Ortak araçlar:** materyaller (`Assets/Materials/M_*.mat`), `Kutu/Silindir/Kure/Parca`, `Yazi/YerelYazi`, ışıklar, bölgeler, `Etkilesim`, `Bagla`, `GorevEkle`, `Buton`, `PanelArka`, `YanginKur`, `SondurucuKur`, `FenerKur`, `DudukKur`, `CubukKur`, `TelefonPaneliKur`, ekran perdesi materyali, parçacık efektleri, oyuncu ve sistem kurulumu (`SistemleriKur`), sonuç/soru panelleri, **VR bağlantıları** |
-| `ArtciSahneKurucu_Okul.cs` | Level 1 (sınıf 9×7 m, koridor, bahçe, 14 tehlike + 4 tuzak) |
-| `ArtciSahneKurucu_Ev.cs` | Level 2 + duvar yardımcıları (`DuvarX`, `DuvarZ`, `TavanYap`, `SaglamMasa`, `BasitSandalye`, `CamKiriklari`) |
-| `ArtciSahneKurucu_Apartman.cs` | Level 3 (1. kat y = 3 m, koridor, asansör, komşu, merdiven rampası, sokak) |
-| `ArtciSahneKurucu_Enkaz.cs` | Final (3×3 m yıkıntı boşluğu, düdük, boru, bez, bağır butonu, toz) |
+| `ArtciSahneKurucu_OkulYeni.cs`, `_OkulKanat.cs` | Okul |
+| `ArtciSahneKurucu_EvYeni.cs`, `_EvMimari.cs`, `_EvEsya.cs` | Ev: görevler, bina, eşyalar |
+| `ArtciSahneKurucu_EvCanta.cs`, `_EvEgitim.cs`, `ArtciElUretici.cs` | Ev: çanta ve 8 eşya; panolar, halkalar, asistan; eller |
+| `ArtciSahneKurucu_Market.cs`, `_MarketUrun.cs` | Market |
+| `ArtciSahneKurucu_Isik.cs` | Işık haritası: `IsikPisir()` **sahne her kurulduğunda yeniden çalıştırılmalı** |
+| `ArtciSahneKurucu_Enkaz.cs` | Final: dar yıkıntı boşluğu |
 | `ArtciSahneKurucu_Menu.cs` | Ana menü (park, panel, karne paneli, nasıl oynanır, grup paneli) ve **alıştırma alanı** |
 
 **Ölçü birimi:** 1 Unity birimi = 1 metre. Bütün konumlar dünya koordinatıdır.
@@ -214,59 +220,44 @@ Hepsi aynı sınıfın parçaları: `public static partial class ArtciSahneKuruc
 
 ## 8. Level'ların ayrıntılı akışı
 
-### Level 1 – Okul
-- **Başlangıç:** sınıfın arkasında rastgele 3 noktadan biri
-- **Hazırlık (45 sn):** tehlikeleri seç. Gerçek tehlike +100, tuzak −50.
-  - **Tehlikeler (14):** sabitlenmemiş dolap, dolap üstü koliler (2), raftaki kutular (3), pencere camları (3), tavan lambaları (4), projeksiyon
-  - **Tuzaklar (4):** sabit kitaplık, sırt çantası, çöp kutusu, saksı
-- **Deprem:** öğretmen masasının altı = güvenli bölge. Koridora çıkmak = başarısız.
-- **Tahliye (60 sn):** bahçedeki toplanma alanına git.
-- **Sorular:** çanta için içeri dönülür mü? Artçıda açık alanda ne yapılır?
+### 1 – Okul
+- **Öncesi (85 sn):** kapının yanındaki tahliye planına bak, sırana dönüp otur.
+- **Deprem:** sıranın altına gir.
+- **Tahliye (300 sn):** başını çantanla koru. Merdiven kapanınca acil çıkışı bul, yan bahçede yoklamaya katıl.
 
-### Level 2 – Ev
-- **Hazırlık (10 sn):** akşam, yemek ocakta
-- **Deprem:** yemek masası ya da çalışma masasının altı güvenli. Kapının dışına çıkmak = başarısız.
-- **Tahliye (150 sn):** pencere camı kırılır, yerde cam kırıkları çıkar (basınca çıtırtı sesi), mutfakta yangın başlar. Yangının yeri rastgele: **tava**, **fırın** ya da **devrilen yağ şişesi**.
-  1. **Ayakkabını giy** (yemek masasının yanında): giymeden cama basınca can gider
-  2. **Ocağı kapat** (tezgahın önündeki düğme): kapatmadan söndürmeye çalışınca ateş geri alevlenir
-  3. **Yangını söndür** (söndürücü giriş koridorunda): ilk tetik pimi çeker, sonra basılı tut
-  - Sıra atlanırsa: −50 puan + karne kaydı
-- **Sorular:** büyüyen yangında ne yapılır? Söndürücü nereye sıkılır?
+### 2 – Ev
+1. **Karşılama:** sesli asistan bölümü anlatır.
+2. **Deprem çantası:** su, konserve, ilk yardım çantası, ilaç, el feneri, yedek pil, düdük ve telefon camgöbeği parlar. Dış kapının yanındaki çanta bir ele alınır, eşyalar öbür elle içine atılır; uygun olmayan eşya kabul edilmez.
+3. **Sabitleme:** kitaplık ve gardırop, akülü matkap ve L demirle duvara vidalanır; dolap üstündeki koliler yere indirilir.
+4. **Keşif (30 sn):** yeşil halkalar güvenli, kırmızı halkalar tehlikeli yerleri gösterir. Üç güvenli alan gezilir.
+5. **Deprem (6.8):** yeşil halkada **çök**, başını **koru**, **tutun**. Cam önünde durunca asistan uyarır.
+6. **Tahliye (330 sn):** gaz vanası, yangın, ana şalter, deprem çantası. Asansör değil merdiven kullanılır; artçıda yeniden çökülür.
+7. **Toplanma alanı:** 4 soru ve sonuç.
 
-### Level 3 – Apartman (gece)
-- **Hazırlık (8 sn):** gece yarısı, abajur açık
-- **Deprem:** çalışma masasının altı güvenli. Merdivene gitmek = başarısız.
-- **Tahliye (180 sn):** abajur ve koridor lambası söner, koridor dumanla dolar.
-  1. **El fenerini al** (komodinin üstünde)
-  2. **Komşuna yardım et** (koridorda, "Yardım edin!" yazısı) → seni takip eder
-  - **Asansör butonu:** −100 puan + karne kaydı
-  - **Duman:** kafa 1,25 m'nin üstündeyse can gider → eğil / C tuşu
-  - **Duman:** dik yürürsen ekran kararır ve öksürürsün.
-  - **Artçı sarsıntı:** tahliyenin 20–40. saniyesi arasında 6 sn'lik artçı gelir. Olduğun yerde **çök** (C), başını koru. Korunursan +100, korunmazsan can kaybı ve karne kaydı.
-  - Merdivenden (rampa) in, sokaktaki toplanma alanına git. Komşu yanında olmalı.
-- **Soru:** X çatlaklı binaya girilir mi? Artçıda nerede beklenir?
-- **112 telefonu:** tuş takımında 1-1-2 → ARA. Sonra görevlinin sorularına sırayla cevap ver: **adres → ne oldu → yaralı durumu → kapatana kadar hatta kal**. Yanlış numara −20, yanlış sıra −30, "hemen kapatırım" −40.
+### 3 – Market
+- **Öncesi (90 sn):** yeşil acil çıkış levhasını bul. Raflardan sepete ürün koymak serbesttir, görev değildir.
+- **Tahliye (240 sn):** ön kapıya yığılanlara arka çıkışı söyle, rafın altında kalana yardım çağır, kaybolan çocuğu bul.
 
 ### Final – Enkaz altı
-- Yürüme kapalı. Enerji saniyede 0,55 azalır, bez kullanılmazsa +0,5 daha.
-- **Döngü:** 5–10 sn matkap gürültüsü → 6 sn **SESSİZLİK**
-- **Düdük:** al, **ağzına götür** (VR), tetiğe bas. Masaüstünde E ile al, F ile çal.
-- **Demir çubuk:** al, **boruya çarptır** (VR) ya da boruya yakınken tetiğe bas. Masaüstünde E ile al, boruya bakıp F.
-- **Sessizlikte** düdük ya da boru: +150 puan, 3 işarette kurtarılırsın.
-- **Gürültüde** işaret vermek: −3 enerji. **Bağırmak:** −20 enerji ve −50 puan.
+- Yürüme kapalıdır, süre sınırı yoktur.
+- Ağzını ve burnunu bezle kapat, duvarın arkasındakine vurarak cevap ver.
+- Ekip sessizlik isteyince düdükle ya da boruya vurarak üç kez ses ver. Bağırmak enerji götürür.
 
 ---
 
 ## 9. Kontroller
 
 **VR (Starter Assets varsayılanı)**
-- Yan tuş (kavrama / grip): **seç** ve **tut**
-- Tetik: tuttuğun aleti **kullan** (söndürücüyü sık, feneri aç)
+- Yan tuş (kavrama / grip): **seç** ve **tut** (alet, çanta, masa ayağı, kapı kolu, enkazda kurtarma eli)
+- Tetik: tuttuğun aleti **kullan** (feneri aç, matkabı çalıştır, düdüğü çal)
+- Söndürücü: bir elle tüpü tut, öbür elle pimi çek, sonra hortumun ucunu tutup tetiği sık. Tek elle sıkılmaz.
+- Deprem çantası: bir elle kulpundan taşı, öbür elindeki eşyayı ağzına bırak (okulda başının üstünde tut)
+- Dokunma / vurma: acil çıkış kolunu it, asansör düğmesine dokun, enkazda duvara/boruya vur, bezi ağzına götür
 - Sol çubuk: yürü · Sağ çubuk: ışınlan / dön
-- Çömelmek ve eğilmek için gerçekten eğil
+- Çömelmek için gerçekten eğil · Başını korumak için iki elini başına götür
 
 **Masaüstü**
-`WASD` yürü · `Sağ tık` basılı tutup bak · `Sol tık` seç · `E` aleti al · `F` kullan (basılı tut) · `Q` bırak · `C` / `Ctrl` eğil · `G` depremi hemen başlat · `R` yeniden başlat · `Esc` ana menü
+`WASD` yürü · `Sağ tık` basılı tutup bak · `Sol tık` seç · `E` al, koy, kullan · `Sol tık` aleti kullan · `Q` bırak · `C` / `Ctrl` çök · `Sağ tık` sarsıntıda başını koru · `G` depremi hemen başlat · `R` yeniden başlat · `Esc` ana menü
 
 ---
 
@@ -296,13 +287,13 @@ VR bağlantısı otomatik yapılır (`etkilesimler` listesine girdiği için). N
 
 ### Yeni görev
 ```csharp
-Gorev g = GorevEkle(k.sistem, "Kapıyı kapat", 4 /*sıra*/, false /*zorunlu mu*/, 100 /*puan*/,
+Gorev g = GorevEkle(k.sistem, "Kapıyı kapat", 4 /*sıra*/, false /*zorunlu mu*/,
     "Karnede doğru yapılınca yazacak cümle", "AFAD önerisi (yapılmazsa / sıra yanlışsa)");
 oyun.gorevler = new Gorev[] { ..., g };
 ```
 
 ### Ceza veren nesne
-`CezaNesnesi` ekle, `puanCezasi` / `uyari` / `karneOlayi` / `afadOnerisi` doldur, `Bagla(e, ceza.Uygula)`.
+`CezaNesnesi` ekle, `uyari` / `karneOlayi` / `afadOnerisi` doldur, `Bagla(e, ceza.Uygula)`.
 
 ### Deprem sonrası tehlike bölgesi
 ```csharp
@@ -327,7 +318,7 @@ oyun.soruPaneli = SoruPaneliKur(k.sistem,
 OyunYoneticisi.Ornek.Uyar("Ekranda 4 sn görünen uyarı");
 OyunYoneticisi.Ornek.DogruYap("Karneye doğru karar");
 OyunYoneticisi.Ornek.HataYap("Karneye hata", "AFAD önerisi");
-OyunYoneticisi.Ornek.Ceza(50, "uyarı", "karne olayı", "AFAD önerisi");
+OyunYoneticisi.Ornek.Ceza("uyarı", "karne olayı", "AFAD önerisi");
 ```
 
 ---
@@ -381,24 +372,12 @@ Renk haritasını `Doku_Parke.jpg`, normal haritasını `Doku_Parke_Normal.jpg` 
 
 ## 13. Projenin şu anki durumu
 
-**Çalıştığı görülenler (Unity'de denendi):** Level 1'in ilk sürümü kuruldu. Hazırlık, tehlike seçimi, deprem (eşyalar devriliyor), can kaybı, güvenli bölge ve HUD Play modunda çalıştı.
+Okul, Ev, Enkaz ve Ana Menü kuruldu, ışıkları pişirildi; gerçekçi 3B eller ve VR el etkileşimleri eklendi, doğal asistan sesi onaylandı, masaüstü ve simüle VR modlarında denendi. *(Market bölümü şimdilik duruyor, ileride kaldırılması planlanıyor.)*
 
-**Unity'de kuruldu:** 5 sahnenin hepsi hatasız kuruldu (VR bağlantıları tam), ana menü Play modunda açıldı.
-
-**Yazıldı, uçtan uca oynanarak denenmesi gerekenler:** Level 2, Level 3, Final, alıştırma, artçı sarsıntı, 112 telefonu, ekran efektleri, düdük ve demir çubuk, model ve doku sistemi.
-
-### Kalan işler (raporla tam uyum için)
-- [x] Model ve doku yuvası sistemi (kod tarafı hazır)
-- [x] Gerçekçi modelleri ve dokuları indirip `Assets/Models` içine koymak (bölüm 12)
-- [x] Level 3'te artçı sarsıntı
-- [x] Level 2'de yangının yerinin rastgele olması
-- [x] Dumanda ekranın kararması ve öksürük sesi, hasarda ekranın kızarması
-- [x] 112'nin sanal telefonla aranması
-- [x] Ana menüde alıştırma bölümü
-- [x] Düdüğü ağza götürme, demir çubukla boruya vurma
-- [ ] Bütün level'ları masaüstü modunda baştan sona oynayıp hataları düzeltmek
-- [ ] Quest build ve gözlükte uçtan uca test
-- [ ] Teslimde istenirse: tanıtım videosu / sunum
+### Kalan işler
+- [ ] Gerçek VR gözlüğüyle (Quest / OpenXR) uçtan uca test
+- [ ] Gözlükte kare hızı ölçümü, kullanılmayan model temizliği ve son optimizasyon
+- [ ] Teslim için exe (istendiğinde)
 
 ---
 

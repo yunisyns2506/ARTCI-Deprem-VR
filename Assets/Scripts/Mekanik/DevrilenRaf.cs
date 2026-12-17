@@ -32,6 +32,7 @@ public class DevrilenRaf : MonoBehaviour
         if (dusuyor || devrildi) return;
         dusuyor = true;
         hiz = 6f;
+        SesUretici.Cal(SesUretici.Gicirti, transform.position + Vector3.up, 0.9f);
     }
 
     /// Rafı verilen açıya kaldırır (iki kişi birlikte).

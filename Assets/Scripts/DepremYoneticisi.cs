@@ -63,7 +63,7 @@ public class DepremYoneticisi : MonoBehaviour
     public void Baslat()
     {
         System.Random rastgele = (tohum == 0) ? new System.Random() : new System.Random(tohum);
-        siddet = Mathf.Lerp(enAzSiddet, enCokSiddet, (float)rastgele.NextDouble()) * Ilerleme.SiddetCarpani;
+        siddet = Mathf.Lerp(enAzSiddet, enCokSiddet, (float)rastgele.NextDouble());
         sure = Mathf.Lerp(enAzSure, enCokSure, (float)rastgele.NextDouble());
         kalanSure = sure;
         gecenSure = 0f;
@@ -97,7 +97,7 @@ public class DepremYoneticisi : MonoBehaviour
     /// Daha kısa ve zayıf bir artçı sarsıntı başlatır (tahliye sırasında).
     public void ArtciBaslat(float siddetOrani, float artciSuresi)
     {
-        siddet = Mathf.Lerp(enAzSiddet, enCokSiddet, 0.5f) * Ilerleme.SiddetCarpani * siddetOrani;
+        siddet = Mathf.Lerp(enAzSiddet, enCokSiddet, 0.5f) * siddetOrani;
         sure = artciSuresi;
         kalanSure = sure;
         gecenSure = 0f;
@@ -156,6 +156,7 @@ public class DepremYoneticisi : MonoBehaviour
         ivme *= siddet * Zarf();
 
         for (int i = 0; i < DevrilenMobilya.Hepsi.Count; i++) DevrilenMobilya.Hepsi[i].Sars(ivme * 0.55f);
+        for (int i = 0; i < Sarsilan.Hepsi.Count; i++) Sarsilan.Hepsi[i].Sars(ivme);
 
         for (int i = 0; i < sarsilacaklar.Count; i++)
         {
@@ -189,9 +190,10 @@ public class DepremYoneticisi : MonoBehaviour
 
         // Oyuncuya hasar: güvenli bölgede çok daha az.
         OyuncuDurumu oyuncu = OyuncuDurumu.Ornek;
-        if (oyuncu != null)
+        if (oyuncu != null && EnkazYoneticisi.Ornek == null)      // enkaz altında hasarı başını koruyup korumadığı belirler
         {
             float carpan = oyuncu.guvenliBolgede ? (Tutunma.Tutunuyor ? 0f : guvenliBolgeCarpani) : (OyuncuKorunuyor(oyuncu) ? 0.3f : 1f);
+            if (VrElGorseli.BasKorunuyor) carpan *= 0.5f;
             oyuncu.HasarAl(saniyedeHasar * carpan * guc * Time.deltaTime);
         }
 
@@ -208,7 +210,7 @@ public class DepremYoneticisi : MonoBehaviour
         if (titresimSayaci <= 0f)
         {
             titresimSayaci = 0.1f;
-            float titresim = Mathf.Clamp01(guc * siddet / Mathf.Max(0.01f, enCokSiddet * Ilerleme.SiddetCarpani));
+            float titresim = Mathf.Clamp01(guc * siddet / Mathf.Max(0.01f, enCokSiddet));
             Titret(XRNode.LeftHand, titresim);
             Titret(XRNode.RightHand, titresim);
         }

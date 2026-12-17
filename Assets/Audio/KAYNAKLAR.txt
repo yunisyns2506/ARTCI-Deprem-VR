@@ -1,0 +1,9 @@
+ARTÇI — Assets/Audio kaynakları
+===============================
+Seslendirme/Ev/   Metinler bize ait. Ses yapay zekâ ile üretildi: Chatterbox Multilingual V3 (Resemble AI, MIT lisansı),
+                  https://huggingface.co/ResembleAI/chatterbox — modelin hazır sesi kullanıldı, gerçek bir kişinin sesi
+                  kopyalanmadı. Kayıtlar modelin duyulmayan Perth filigranını taşır.
+                  Bir cümleyi değiştirmek için aynı adlı ogg dosyasını değiştirmek yeterli.
+Efekt/            fermuar, esyakoy_1..3, cantatak: OpenGameArt'taki CC0 kumaş, metal ve ayak sesi kayıtlarından kesilip
+                  karıştırıldı. Bağlantılar: Assets/Resources/Sesler/KAYNAKLAR.txt
+                  gorev_tamam: kendimiz ürettik.

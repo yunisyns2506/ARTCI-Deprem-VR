@@ -14,6 +14,23 @@ public class VrTutamak : XRBaseInteractable
     [Tooltip("El, parçaya en fazla bu kadar uzaktan (metre) tutabilir.")]
     public float enFazlaMesafe = 0.14f;
 
+    [Tooltip("Doluysa el görseli bunu kavrar (+Y: başparmağın baktığı yön). Örnek: hortum ucu.")]
+    public Transform sap;
+
+    static readonly System.Collections.Generic.List<VrTutamak> tutulanlar = new System.Collections.Generic.List<VrTutamak>();
+
+    /// VR'da verilen kumandanın tuttuğu parça.
+    public static VrTutamak Tutulan(Transform kumanda)
+    {
+        for (int i = tutulanlar.Count - 1; i >= 0; i--)
+        {
+            VrTutamak t = tutulanlar[i];
+            if (t == null || t.el == null) { tutulanlar.RemoveAt(i); continue; }
+            if (t.el.transform.IsChildOf(kumanda)) return t;
+        }
+        return null;
+    }
+
     public event Action Tutuldu;
     public event Action Birakildi;
 
@@ -55,6 +72,7 @@ public class VrTutamak : XRBaseInteractable
     {
         base.OnSelectEntered(args);
         el = args.interactorObject as XRBaseInputInteractor;
+        if (!tutulanlar.Contains(this)) tutulanlar.Add(this);
         Titret(0.35f, 0.05f);
         if (Tutuldu != null) Tutuldu();
     }

@@ -1,0 +1,26 @@
+ARTÇI — ses kayıtlarının kaynakları
+===================================
+Aşağıdaki paketlerin hepsi OpenGameArt'ta CC0 (serbest kullanım, kredi zorunlu değil) olarak yayımlanmıştır.
+Kayıtlar kırpıldı, üst üste bindirildi, yankı eklendi ve döngüye çevrildi.
+
+https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx      darbe, taş, cam, metal
+https://opengameart.org/content/100-cc0-metal-and-wood-sfx           ahşap, metal, dolap
+https://opengameart.org/content/100-cc0-sfx                          tabak, kapı, anahtar
+https://opengameart.org/content/100-cc0-sfx-2                        hava, gök gürültüsü, şantiye, yol, parke ve sert zemin ayak sesi
+https://opengameart.org/content/68-workshop-sounds                   matkap, çekiç, sürtme
+https://opengameart.org/content/202-more-sound-effects               kumaş
+https://opengameart.org/content/earthquake-and-open-sesame           deprem
+https://opengameart.org/content/rumble-fx                            gürleme
+https://opengameart.org/content/cave-in                              göçük
+https://opengameart.org/content/breaking-rock                        taş
+https://opengameart.org/content/stone-rock-or-wood-moved-sound       taş
+https://opengameart.org/content/fire-crackling                       ateş
+https://opengameart.org/content/glass-break                          cam
+https://opengameart.org/content/old-man-cough                        öksürük
+https://opengameart.org/content/female-scream-1                      çığlık
+https://opengameart.org/content/crowd-shoutingspeaking-ambience      kalabalık
+https://opengameart.org/content/tree-creaking                        gıcırtı
+https://opengameart.org/content/door-open-door-close-set             kapı
+https://opengameart.org/content/fantozzis-footsteps-grasssand-stone  toprak ve moloz ayak sesi
+
+Kendimiz ürettik: düdük, uzak siren, arayüz sesleri (ui_*), telefon tuş ve çevir sesi.

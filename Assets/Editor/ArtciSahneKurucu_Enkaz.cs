@@ -11,6 +11,7 @@ using UnityEngine.Rendering;
 
 public static partial class ArtciSahneKurucu
 {
+    const float Cukur = 0.46f;           // ekibin açıklığın önünde kazdığı çukurun derinliği
     const float EnkazOturma = -0.62f;    // oyuncu yerde oturur: gerçek zemin gözden bu kadar aşağıda
 
     static void EnkazSahnesiniKur()
@@ -35,19 +36,24 @@ public static partial class ArtciSahneKurucu
         GameObject so = new GameObject("EnkazYoneticisi");
         so.transform.SetParent(k.sistem, false);
         EnkazYoneticisi e = so.AddComponent<EnkazYoneticisi>();
-        e.seslenme = so.AddComponent<Seslenme>();
-        e.gBez = GorevEkle(k.sistem, "Ağzını ve burnunu bezle kapat", 1, false, 100, "Tozdan korunmak için ağzını kapattın", "Enkaz altında tozu solumamak için ağzını ve burnunu bir bezle kapat.");
-        e.gKomsu = GorevEkle(k.sistem, "Yandaki kazazedeyi sakinleştir", 1, false, 150, "Yandaki kazazedeyi sakinleştirdin", "Yakınında başka biri varsa konuş: bağırmadan, sırayla ses verin; birbirinize moral verin.");
-        e.gIsaret = GorevEkle(k.sistem, "Sessizlikte üç kez ses ver", 1, false, 200, "Ekip yerini buldu", "Ekip sessizlik isteyince düdük çal ya da boruya, duvara düzenli vur.");
+        e.gBez = GorevEkle(k.sistem, "Ağzını ve burnunu bezle kapat", 1, false, "Tozdan korunmak için ağzını kapattın", "Enkaz altında tozu solumamak için ağzını ve burnunu bir bezle kapat.");
+        e.gKomsu = GorevEkle(k.sistem, "Duvarın arkasındakine vurarak cevap ver", 1, false, "Yandaki kazazedeyi sakinleştirdin", "Yakınında başka biri varsa duvara vurarak haberleşin; bağırmadan, sırayla ses verin.");
+        e.gIsaret = GorevEkle(k.sistem, "Sessizlikte üç kez ses ver", 1, false, "Ekip yerini buldu", "Ekip sessizlik isteyince düdük çal ya da boruya, duvara düzenli vur.");
         oyun.gorevler = new[] { e.gBez, e.gKomsu, e.gIsaret };
 
+        // Vurunca yerinden kalkan toz (kendiliğinden çıkmaz)
+        e.vuruTozu = BulutSistemi("VuruTozu", gEfekt, Vector3.zero, BulutMat("EnkazTozu", new Color(0.62f, 0.57f, 0.50f, 1f)), 0.7f, 1.6f, 0.05f, 0.2f, 0.05f, 0.14f, 2.4f, 0f, 0.28f, 80);
+        inceKirik = true;
         EnkazBosluk(e, gBosluk);
         EnkazEsya(e, gEsya);
+        inceKirik = false;
         EnkazDisi(gEnkaz);
         EnkazCevre(e, gDis);
 
         // ---------------- Kişiler ----------------
-        e.itfaiyeci = InsanKoy("Fire_Male_01", "Kurtarma ekibi", new Vector3(0.05f, 0f, 2.28f), 180f, gKisi);
+        e.itfaiyeci = InsanKoy("Fire_Male_01", "Kurtarma ekibi", new Vector3(0.20f, -Cukur, 2.06f), 180f, gKisi);
+        e.kurtarmaci = e.itfaiyeci.gameObject.AddComponent<KurtarmaciBeden>();
+        e.kurtarmaciYeri = Bos("KurtarmaciYeri", gKisi, new Vector3(0.20f, -Cukur, 2.06f), Quaternion.Euler(0f, 180f, 0f));
         e.itfaiyeci2 = InsanKoy("Fire_Female_03", "Kurtarma ekibi", new Vector3(-3.4f, 0f, 5.2f), 160f, gKisi);
         e.saglikci = InsanKoy("Medical_Female_03", "Sağlık görevlisi", new Vector3(3.2f, 0f, 9.2f), 200f, gKisi);
         e.komsu = InsanKoy("Female_Adult_14", "Nurten", new Vector3(1.9f, 0f, 9.4f), 200f, gKisi);
@@ -55,55 +61,61 @@ public static partial class ArtciSahneKurucu
         InsanKoy("Female_Adult_01", "", new Vector3(-3.8f, 0f, 14.8f), 185f, gKisi);
         InsanKoy("Male_Adult_16", "", new Vector3(5.2f, 0f, 14.6f), 170f, gKisi);
         // Görünmeyen ses sahipleri: konuşma balonu duvarın önünde belirsin
-        e.ekipSesi = InsanKoy("Fire_Male_01", "Dışarıdaki ses", new Vector3(0.1f, -0.98f, 0.95f), 180f, gKisi);
-        e.komsuSesi = InsanKoy("Female_Adult_14", "Duvarın arkası", new Vector3(-0.82f, -1.02f, 0.45f), 90f, gKisi);
+        e.ekipSesi = InsanKoy("Fire_Male_01", "Dışarıdaki ses", new Vector3(0.12f, -1.06f, 0.92f), 180f, gKisi);
+        e.komsuSesi = InsanKoy("Female_Adult_14", "Duvarın arkası", new Vector3(-0.66f, -1.22f, 0.12f), 90f, gKisi);
         foreach (Insan i in new[] { e.ekipSesi, e.komsuSesi, e.itfaiyeci }) Object.DestroyImmediate(i.GetComponent<CapsuleCollider>());
 
         e.disariNoktasi = Bos("DisariNoktasi", gDis, new Vector3(0.6f, 0.02f, 7.3f), Quaternion.Euler(0f, 12f, 0f));
         e.kurtarmaSesNoktasi = Bos("EkipSesNoktasi", gDis, new Vector3(0.3f, 1.2f, 2.6f), Quaternion.identity);
         GameObject el = new GameObject("UzatilanEl");
         el.transform.SetParent(gKisi, false);
-        el.transform.position = new Vector3(-0.10f, 0.76f, 0.64f);
+        el.transform.position = new Vector3(0.08f, 0.50f, 0.42f);
         BoxCollider eb = el.AddComponent<BoxCollider>();
-        eb.size = new Vector3(0.7f, 0.9f, 0.5f);
+        eb.size = new Vector3(0.6f, 0.7f, 0.5f);
         EtkilesimNesnesi ee = Etkilesim(el, "İtfaiyecinin elini tut", false, true);
         Bagla(ee, e.ElTut);
         etkilesimler.Remove(ee);        // VR'da seçilmez; aşağıdaki tutamakla gerçekten kavranır
         e.elNoktasi = el;
         Transform et = Bos("ElTutamagi", el.transform, Vector3.zero, Quaternion.identity);
-        e.elTutamagi = TutamakYap(et.gameObject, Vector3.zero, new Vector3(0.14f, 0.14f, 0.18f));
-        e.elTutamagi.enFazlaMesafe = 0.12f;
+        e.elTutamagi = TutamakYap(et.gameObject, Vector3.zero, new Vector3(0.22f, 0.22f, 0.24f));
+        e.elTutamagi.enFazlaMesafe = 0.20f;
 
         // ---------------- Toz ----------------
         Material tm = BulutMat("EnkazTozu", new Color(0.62f, 0.57f, 0.50f, 1f));
-        e.tozEfekti = BulutSistemi("Toz", gEfekt, new Vector3(0f, 1.25f, 0.5f), tm, 3f, 5f, 0.05f, 0.18f, 0.12f, 0.30f, 2.2f, 5f, 0.10f, 40);
+        e.tozEfekti = BulutSistemi("Toz", gEfekt, new Vector3(0.05f, 1.0f, 0.35f), tm, 3f, 5f, 0.03f, 0.12f, 0.07f, 0.18f, 2.2f, 5f, 0.08f, 40);
         e.tozEfekti.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-        e.artciTozu = BulutSistemi("ArtciTozu", gEfekt, new Vector3(0f, 1.3f, 0.3f), tm, 2f, 4f, 0.3f, 0.7f, 0.15f, 0.40f, 2.6f, 26f, 0.22f, 120);
+        e.artciTozu = BulutSistemi("ArtciTozu", gEfekt, new Vector3(0f, 1.0f, 0.3f), tm, 2f, 4f, 0.2f, 0.5f, 0.08f, 0.22f, 2.6f, 26f, 0.20f, 120);
         e.artciTozu.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
         var am = e.artciTozu.main; am.loop = false; am.duration = 4f;
-        foreach (ParticleSystem p in new[] { e.tozEfekti, e.artciTozu }) { var sh = p.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(1.4f, 1.2f, 0.05f); }
+        foreach (ParticleSystem p in new[] { e.tozEfekti, e.artciTozu }) { var sh = p.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(0.9f, 0.9f, 0.05f); }
+        // Işık huzmesinde asılı toz zerreleri
+        ParticleSystem ze = BulutSistemi("Zerreler", gEfekt, new Vector3(0.22f, 0.62f, 0.22f), tm, 5f, 9f, 0.004f, 0.02f, 0.003f, 0.008f, 1.1f, 9f, 0.75f, 90);
+        var zs = ze.shape; zs.shapeType = ParticleSystemShapeType.Box; zs.scale = new Vector3(0.5f, 0.5f, 0.35f);
+        var zm = ze.main; zm.playOnAwake = true; zm.prewarm = true;
         DepremiBagla(k);
+        EllerKur(k.sistem);
 
         // ---------------- Işık ----------------
         GunduzIsigi(gIsik, 196f);
-        Light dolgu = IcIsik("DolguIsigi", new Vector3(0.15f, 0.95f, 0.35f), gIsik, new Color(0.80f, 0.78f, 0.74f), 2.6f, 0.32f, false);
+        Light dolgu = IcIsik("DolguIsigi", new Vector3(0.20f, 0.78f, 0.15f), gIsik, new Color(0.80f, 0.78f, 0.74f), 2.2f, 0.34f, false);
         dolgu.lightmapBakeType = LightmapBakeType.Mixed;
-        Light huzme = IcIsik("Huzme", new Vector3(0.36f, 1.28f, 1.55f), gIsik, new Color(1f, 0.90f, 0.74f), 4.5f, 9f, false);
+        Light huzme = IcIsik("Huzme", new Vector3(0.63f, EnkazTavan(0.63f, 0.2f) - 0.035f, 0.2f), gIsik, new Color(1f, 0.90f, 0.74f), 3f, 4.2f, false);
         huzme.type = LightType.Spot;
-        huzme.transform.LookAt(new Vector3(-0.05f, 0.15f, 0.15f));
-        huzme.spotAngle = 24f; huzme.innerSpotAngle = 12f;
+        huzme.transform.LookAt(new Vector3(-0.12f, 0.0f, 0.26f));
+        huzme.spotAngle = 30f; huzme.innerSpotAngle = 10f;
         huzme.lightmapBakeType = LightmapBakeType.Realtime;
         huzme.shadows = LightShadows.Soft;
-        Light kl = IcIsik("KurtarmaIsigi", new Vector3(0.05f, 0.9f, 1.5f), gIsik, new Color(1f, 0.95f, 0.86f), 4f, 2.4f, false);
+        Light kl = IcIsik("KurtarmaIsigi", new Vector3(0.26f, 0.62f, 1.22f), gIsik, new Color(1f, 0.95f, 0.86f), 2.4f, 0.55f, false);
         kl.lightmapBakeType = LightmapBakeType.Realtime; kl.shadows = LightShadows.None;
         e.kurtarmaIsigi = kl;
-        Light fe = IcIsik("ItfaiyeciFeneri", new Vector3(0.18f, 1.05f, 2.2f), gIsik, new Color(0.95f, 0.98f, 1f), 6f, 10f, false);
+        Light fe = IcIsik("ItfaiyeciFeneri", new Vector3(0.34f, 0.70f, 1.75f), gIsik, new Color(0.95f, 0.98f, 1f), 5f, 2.6f, false);
         fe.type = LightType.Spot;
-        fe.transform.LookAt(new Vector3(0f, 0.55f, 0f));
+        fe.transform.LookAt(new Vector3(0f, 0.45f, 0f));
         fe.spotAngle = 48f; fe.innerSpotAngle = 20f;
         fe.lightmapBakeType = LightmapBakeType.Realtime; fe.shadows = LightShadows.Soft;
         e.fener = fe;
-        YansimaKur("Yansima_Bosluk", new Vector3(-1.3f, 0f, -1.1f), new Vector3(1.3f, 1.5f, 1.3f), 1f, gIsik);
+        e.kurtarmaci.fener = fe;       // bareti izler
+        YansimaKur("Yansima_Bosluk", new Vector3(-0.75f, 0f, -0.75f), new Vector3(0.8f, 1.3f, 1.1f), 1f, gIsik);
         SondaHacmi(gIsik, "SondaHacmi_Bosluk", new Vector3(0f, 0.8f, 0.1f), new Vector3(3f, 2f, 3.2f), 0, 0);
         SondaHacmi(gIsik, "SondaHacmi_On", new Vector3(0f, 2f, 8f), new Vector3(20f, 5f, 14f), 1, 2);
         SondaHacmi(gIsik, "SondaHacmi_Dis", new Vector3(0f, 9f, 5f), new Vector3(110f, 20f, 90f), 2, 3);
@@ -118,13 +130,25 @@ public static partial class ArtciSahneKurucu
     }
 
     /// Kenarları kırılmış, yüzeyi pürüzlü beton/duvar parçası. ust: üst yüzün (varsa) kaplaması.
+    /// Boşluğun içindeki (yakından görülen) parçalar daha ince bölünür.
+    static bool inceKirik;
+
     static void KirikBeton(ArtciYapi y, Material m, Material ust, Vector3 c, Vector3 b, Quaternion q, int tohum, float kirik = 0.10f)
     {
         Vector3 h = b * 0.5f;
-        float enk = Mathf.Min(b.x, Mathf.Min(b.y, b.z));
+        float enk = Mathf.Min(b.x, Mathf.Min(b.y, b.z)), eb = Mathf.Max(b.x, Mathf.Max(b.y, b.z));
+        bool kucuk = eb < 0.42f && enk > eb * 0.3f;
         System.Func<Vector3, Vector3> nokta = u =>
         {
             Vector3 p = Vector3.Scale(u, h);
+            if (inceKirik && kucuk)
+            {
+                // Küçük moloz: köşeleri yenmiş, düzensiz taş parçası
+                Vector3 g0 = u * 1.3f + Vector3.one * (tohum % 97) * 0.37f;
+                Vector3 yuvar = Vector3.Scale(u.normalized * 1.18f, h);
+                p = Vector3.Lerp(p, yuvar, 0.42f + 0.25f * Gur(g0, 0.8f, 3));
+                return c + q * (p * (1f + 0.34f * Gur(g0, 0.9f, 1) + 0.16f * Gur(g0, 2.3f, 5) + 0.07f * Gur(g0, 5.1f, 8)));
+            }
             // Kenara yaklaştıkça kırık derinleşir; büyük yüzeyler düz kalır.
             int enc = h.x <= h.y && h.x <= h.z ? 0 : h.y <= h.z ? 1 : 2;
             for (int a = 0; a < 3; a++)
@@ -142,6 +166,11 @@ public static partial class ArtciSahneKurucu
         {
             int a = (eks + 1) % 3, d = (eks + 2) % 3;
             int na = Mathf.Clamp(Mathf.RoundToInt(b[a] / 0.16f), 2, 9), nd = Mathf.Clamp(Mathf.RoundToInt(b[d] / 0.16f), 2, 9);
+            if (inceKirik)
+            {
+                if (kucuk) na = nd = eb < 0.06f ? 3 : eb < 0.16f ? 4 : 6;
+                else { na = Mathf.Clamp(Mathf.RoundToInt(b[a] / 0.07f), 2, 24); nd = Mathf.Clamp(Mathf.RoundToInt(b[d] / 0.07f), 2, 24); }
+            }
             for (int s = -1; s <= 1; s += 2)
                 for (int i = 0; i < na; i++)
                     for (int j = 0; j < nd; j++)
@@ -176,136 +205,239 @@ public static partial class ArtciSahneKurucu
     }
 
     // ---------------------------------------------------------------- Boşluk
+    /// Çöken döşemenin alt yüzü: oyuncunun başının hemen üstünde, ayak ucuna ve sola doğru alçalır.
+    static float EnkazTavan(float x, float z) { return 1.33f - 0.55f * (z + 0.25f) + 0.26f * x; }
+    static readonly Quaternion TavanEgimi = Quaternion.FromToRotation(Vector3.up, new Vector3(-0.26f, 1f, 0.55f).normalized);
+
     static void EnkazBosluk(EnkazYoneticisi e, Transform g)
     {
-        Material tozlu = Yuzey("EnkazTozluBeton", "Doku_FircaBeton", 1.3f, new Color(0.50f, 0.485f, 0.46f), 1.6f, 0.35f), moloz = Yuzey("EnkazMoloz", "Doku_FircaBeton", 0.9f, new Color(0.40f, 0.385f, 0.36f), 2f, 0.25f);
-        Material boya = Yuzey("EnkazBoyali", "Doku_DuvarBoya", 2f, new Color(0.47f, 0.50f, 0.43f), 1f, 0.4f), parke = Yuzey("EnkazParke", "Doku_Laminat", 1.4f, new Color(0.50f, 0.42f, 0.33f), 1f, 0.4f), tugla = Yuzey("EnkazTugla", "Doku_Stucco", 0.8f, new Color(0.40f, 0.235f, 0.17f), 1.6f, 0.3f);
+        Material tozlu = Yuzey("EnkazTozluBeton", "Doku_KirikBeton", 0.6f, new Color(0.50f, 0.485f, 0.46f), 1.2f, 0.35f), moloz = Yuzey("EnkazMoloz", "Doku_KirikBeton", 0.75f, new Color(0.40f, 0.385f, 0.36f), 1.4f, 0.25f);
+        Material boya = Yuzey("EnkazBoyali", "Doku_Beton", 1.7f, new Color(0.50f, 0.58f, 0.50f), 1.2f, 0.4f), parke = Yuzey("EnkazParke", "Doku_Laminat", 1.4f, new Color(0.50f, 0.42f, 0.33f), 1f, 0.4f), tugla = Yuzey("EnkazTugla", "Doku_KirikBeton", 0.45f, new Color(0.36f, 0.215f, 0.16f), 1.2f, 0.3f);
+        Material ahsap = Yuzey("EnkazAhsap", "Doku_Laminat", 1.1f, new Color(0.36f, 0.25f, 0.16f), 1f, 0.45f);
 
-        // Dış kabuk: boşluğun etrafını saran, ışık sızdırmayan moloz yüzeyi. Önde kapak açıklığı bırakılır.
+        // Dış kabuk: boşluğu saran, ışık sızdırmayan moloz yüzeyi. Önde, sağa yakın dar bir açıklık kalır.
+        Vector3 orta = new Vector3(0.03f, 0.5f, 0.16f);
         System.Func<float, float, Vector3> kab = (aci, v) =>
         {
             float s = Mathf.Sin(aci), c = Mathf.Cos(aci);
-            float r = 1f / Mathf.Pow(Mathf.Pow(Mathf.Abs(s) / 1.28f, 4f) + Mathf.Pow(Mathf.Abs(c) / 1.22f, 4f), 0.25f);
-            float h = v < 0.62f ? v / 0.62f * 1.22f : 1.22f + 0.26f * Mathf.Sin((v - 0.62f) / 0.38f * Mathf.PI * 0.5f), dar = v < 0.62f ? 1f - 0.06f * v : 0.963f * Mathf.Cos((v - 0.62f) / 0.38f * Mathf.PI * 0.5f);
-            Vector3 p = new Vector3(s * r * dar, h, c * r * dar + 0.1f);
-            float g0 = Gur(p, 1.7f, 4) * 0.12f + Gur(p, 5f, 7) * 0.07f + Gur(p, 13f, 11) * 0.03f;
-            return p + new Vector3(s, 0.3f, c) * (g0 * Mathf.Clamp01(v * 8f));
+            float r = 1f / Mathf.Pow(Mathf.Pow(Mathf.Abs(s) / 0.74f, 4f) + Mathf.Pow(Mathf.Abs(c) / 0.92f, 4f), 0.25f);
+            float dar = v < 0.62f ? 1f : Mathf.Cos((v - 0.62f) / 0.38f * Mathf.PI * 0.5f);
+            float x = orta.x + s * r * dar, z = orta.z + c * r * dar, ust = Mathf.Max(0.52f, EnkazTavan(x, z) + 0.10f);
+            Vector3 p = new Vector3(x, v < 0.62f ? v / 0.62f * ust : ust, z);
+            float g0 = Mathf.Max(-0.02f, Gur(p, 1.9f, 4) * 0.08f + Gur(p, 5f, 7) * 0.05f + Gur(p, 13f, 11) * 0.025f);
+            return p + new Vector3(s * dar, v > 0.55f ? 0.8f : 0f, c * dar) * (g0 * Mathf.Clamp01(v * 8f));
         };
         ArtciYapi kb = new ArtciYapi("Kabuk", g, true);
-        const float AC = 25f * Mathf.Deg2Rad;
+        const float A0 = -8f * Mathf.Deg2Rad, A1 = 30f * Mathf.Deg2Rad;       // açıklık
         System.Action<float, float, float, float, int, int, bool> izg = (v0, v1, a0, a1, nv, na, kapali) =>
         {
             Vector3[,] p = new Vector3[nv + 1, kapali ? na : na + 1];
             for (int i = 0; i <= nv; i++)
                 for (int j = 0; j < p.GetLength(1); j++) p[i, j] = kab(Mathf.Lerp(a0, a1, j / (float)na), Mathf.Lerp(v0, v1, i / (float)nv));
-            // İçeri bakan normal
-            Vector3 n = Vector3.Cross(p[1, 0] - p[0, 0], p[0, 1] - p[0, 0]), ic = new Vector3(0f, 0.6f, 0.1f) - p[0, 0];
+            Vector3 n = Vector3.Cross(p[1, 0] - p[0, 0], p[0, 1] - p[0, 0]), ic = orta - p[0, 0];
             kb.Izgara(moloz, p, kapali, Vector2.one, Vector3.Dot(n, ic) < 0f);
         };
-        izg(0f, 0.60f, AC, 2f * Mathf.PI - AC, 24, 124, false);
-        izg(0.60f, 1f, 0f, 2f * Mathf.PI, 20, 144, true);
-        izg(0f, 0.16f, -AC, AC, 3, 20, false);
-        kb.Dortgen(tozlu, new Vector3(-1.5f, 0f, -1.3f), new Vector3(1.5f, 0f, -1.3f), new Vector3(1.5f, 0f, 1.5f), new Vector3(-1.5f, 0f, 1.5f), Vector3.up);
+        izg(0f, 0.60f, A1, 2f * Mathf.PI + A0, 20, 110, false);
+        izg(0.60f, 1f, 0f, 2f * Mathf.PI, 16, 128, true);
+        izg(0f, 0.12f, A0, A1, 3, 16, false);
+        kb.Dortgen(tozlu, new Vector3(-1.0f, 0f, -0.95f), new Vector3(1.0f, 0f, -0.95f), new Vector3(1.0f, 0f, 1.25f), new Vector3(-1.0f, 0f, 1.25f), Vector3.up);
         kb.Bitir();
+
+        // Çöken döşeme: ayrı nesne, artçıda birkaç santim iner.
+        Vector3 dm = new Vector3(0.06f, EnkazTavan(0.06f, 0.14f), 0.14f) + TavanEgimi * Vector3.up * 0.085f;
+        Transform tk = Bos("CokenDoseme", g, dm, TavanEgimi);
+        ArtciYapi dk = new ArtciYapi("Doseme", tk, true);
+        KirikBeton(dk, Yuzey("EnkazDosemeAlti", "Doku_DosemeAlti", 1.3f, new Color(0.50f, 0.487f, 0.46f), 0.75f, 0.5f), null, Vector3.zero, new Vector3(1.42f, 0.15f, 1.98f), Quaternion.identity, 3, 0.07f);
+        // Sıvası dökülmüş yerden görünen donatı
+        for (int i = 0; i < 6; i++) dk.Boru(PasliDemir(), 0.006f, 6, new Vector3(-0.52f + i * 0.13f, -0.079f, 0.34f), new Vector3(-0.51f + i * 0.13f, -0.084f, 0.62f), new Vector3(-0.50f + i * 0.13f, -0.079f, 0.96f));
+        for (int i = 0; i < 3; i++) dk.Boru(PasliDemir(), 0.005f, 6, new Vector3(-0.58f, -0.090f, 0.42f + i * 0.17f), new Vector3(0.22f, -0.090f, 0.43f + i * 0.17f));
+        Filizler(dk, Vector3.zero, Quaternion.identity, new Vector3(1.42f, 0.15f, 1.98f), 7, 3);
+        dk.Bitir();
+        GameObjectUtility.SetStaticEditorFlags(dk.kok, StaticEditorFlags.ContributeGI | StaticEditorFlags.ReflectionProbeStatic);   // hareket eder: toplu çizime girmez
+        e.tavan = tk;
 
         // Görünen parçalar
         ArtciYapi y = new ArtciYapi("BoslukParcalari", g, false);
         System.Action<Material, Material, Vector3, Vector3, Vector3, int, int> kp = (m, ust, c, b, aci, t, demir) =>
         {
             Quaternion q = Quaternion.Euler(aci);
-            KirikBeton(y, m, ust, c, b, q, t);
+            KirikBeton(y, m, ust, c, b, q, t, 0.06f);
             if (demir > 0) Filizler(y, c, q, b, demir, t);
         };
-        kp(tozlu, null, new Vector3(0.05f, 1.36f, -0.15f), new Vector3(2.2f, 0.17f, 1.8f), new Vector3(-7f, 4f, 5f), 3, 0);          // çökmüş döşeme
-        kp(tozlu, null, new Vector3(-0.35f, 1.28f, 0.95f), new Vector3(2.0f, 0.24f, 0.24f), new Vector3(4f, 8f, -6f), 5, 4);         // kiriş
-        kp(tozlu, null, new Vector3(-1.02f, 0.55f, 0.95f), new Vector3(0.28f, 1.25f, 0.28f), new Vector3(8f, 20f, 7f), 8, 0);         // kolon
-        kp(boya, null, new Vector3(-1.12f, 0.62f, -0.05f), new Vector3(0.14f, 1.15f, 1.15f), new Vector3(0f, 3f, -9f), 11, 0);        // boyalı duvar parçası
-        kp(tugla, null, new Vector3(-0.85f, 0.10f, -0.72f), new Vector3(0.36f, 0.20f, 0.19f), new Vector3(8f, 35f, 12f), 12, 0);
-        kp(tugla, null, new Vector3(0.62f, 0.09f, -0.80f), new Vector3(0.34f, 0.19f, 0.19f), new Vector3(-6f, -25f, 4f), 14, 0);
-        kp(tugla, null, new Vector3(0.84f, 0.26f, -0.62f), new Vector3(0.19f, 0.34f, 0.19f), new Vector3(25f, 10f, 40f), 15, 0);
-        kp(tozlu, parke, new Vector3(0.10f, 0.50f, -1.10f), new Vector3(1.5f, 0.15f, 0.95f), new Vector3(62f, 8f, 6f), 17, 5);        // arkada dik duran parkeli döşeme
-        kp(tozlu, null, new Vector3(0.66f, 0.17f, 0.78f), new Vector3(0.46f, 0.34f, 0.40f), new Vector3(0f, 20f, 3f), 21, 2);         // düdüğün durduğu blok
-        kp(tozlu, null, new Vector3(-0.52f, 0.13f, 0.72f), new Vector3(0.50f, 0.26f, 0.36f), new Vector3(0f, -14f, 0f), 24, 0);       // bezin durduğu blok
-        kp(tozlu, null, new Vector3(1.15f, 0.25f, -0.15f), new Vector3(0.30f, 0.50f, 0.85f), new Vector3(3f, -6f, 10f), 27, 3);
+        kp(boya, null, new Vector3(-0.70f, 0.50f, 0.02f), new Vector3(0.12f, 1.02f, 1.0f), new Vector3(0f, 2f, -5f), 11, 0);          // solda boyalı ara duvar: arkasında komşu var
+        kp(tozlu, null, new Vector3(0.76f, 0.40f, 0.52f), new Vector3(0.24f, 1.05f, 0.24f), new Vector3(24f, 14f, 9f), 8, 5);         // sağda kırılmış kolon
+        kp(tozlu, parke, new Vector3(0.02f, 0.62f, -0.82f), new Vector3(1.35f, 0.13f, 1.25f), new Vector3(74f, 5f, 4f), 17, 4);       // arkada dik duran parkeli döşeme
+        kp(tugla, null, new Vector3(-0.50f, 0.09f, -0.52f), new Vector3(0.30f, 0.18f, 0.18f), new Vector3(8f, 35f, 12f), 12, 0);
+        kp(tugla, null, new Vector3(0.47f, 0.08f, -0.56f), new Vector3(0.28f, 0.16f, 0.17f), new Vector3(-6f, -25f, 4f), 14, 0);
+        kp(tozlu, null, new Vector3(0.50f, 0.10f, 0.48f), new Vector3(0.30f, 0.20f, 0.26f), new Vector3(0f, 20f, 3f), 21, 2);         // düdüğün durduğu blok
+        kp(tozlu, null, new Vector3(0.24f, 0.05f, 1.00f), new Vector3(0.62f, 0.18f, 0.30f), new Vector3(-4f, 6f, 3f), 24, 2);         // açıklığın eşiği
+
+        // Ezilmiş masa: döşemenin sol ön köşesini tutuyor
+        float tx = -0.36f, tz = 0.62f;
+        KirikBeton(y, ahsap, ahsap, new Vector3(tx, EnkazTavan(tx, tz) - 0.03f, tz), new Vector3(0.66f, 0.030f, 0.62f), TavanEgimi * Quaternion.Euler(3f, 8f, 0f), 61, 0.012f);
+        foreach (float ax in new[] { -0.62f, -0.10f })
+            foreach (float az in new[] { 0.38f, 0.86f })
+            {
+                if (ax > -0.3f && az < 0.5f) continue;       // dördüncü ayak kopmuş: açıklığın önü kapanmasın
+                float ust = EnkazTavan(ax, az) - 0.05f;
+                y.Boru(Duz("MasaAyagi", new Color(0.10f, 0.10f, 0.11f), 0.5f), 0.016f, 10, ArtciYapi.Yuvarla(0.05f, new Vector3(ax, ust, az), new Vector3(ax + 0.07f * Mathf.Sign(ax + 0.3f), ust * 0.5f, az - 0.05f), new Vector3(ax + 0.01f, 0.01f, az + 0.02f)));
+            }
+        // Devrilmiş dolap: sağ arkada, kapağı açılmış
+        KirikBeton(y, ahsap, null, new Vector3(0.70f, 0.30f, -0.34f), new Vector3(0.26f, 0.58f, 0.80f), Quaternion.Euler(0f, -4f, 7f), 63, 0.010f);
+        KirikBeton(y, ahsap, null, new Vector3(0.53f, 0.17f, -0.30f), new Vector3(0.020f, 0.32f, 0.44f), Quaternion.Euler(0f, -12f, 24f), 64, 0.008f);
+
         System.Random r = new System.Random(31);
-        for (int i = 0; i < 60; i++)
+        for (int i = 0; i < 150; i++)
         {
-            float a = (float)r.NextDouble() * Mathf.PI * 2f, d = 0.62f + (float)r.NextDouble() * 0.52f, s = 0.03f + (float)(r.NextDouble() * r.NextDouble()) * 0.13f;
-            KirikBeton(y, i % 5 == 0 ? tugla : i % 3 == 0 ? boya : tozlu, null, new Vector3(Mathf.Sin(a) * d, s * 0.35f, Mathf.Cos(a) * d + 0.05f), new Vector3(s * 1.5f, s, s * 1.2f),
+            float a = (float)r.NextDouble() * Mathf.PI * 2f, d = 0.40f + (float)r.NextDouble() * 0.36f, s = 0.016f + (float)(r.NextDouble() * r.NextDouble()) * 0.075f;
+            float px = Mathf.Sin(a) * d * 0.95f, pz = Mathf.Cos(a) * d * 1.15f + 0.12f;
+            KirikBeton(y, i % 6 == 0 ? tugla : tozlu, null, new Vector3(px, s * 0.35f, pz), new Vector3(s * 1.5f, s, s * 1.2f),
                 Quaternion.Euler((float)r.NextDouble() * 50f, (float)r.NextDouble() * 360f, (float)r.NextDouble() * 50f), 40 + i, s * 0.4f);
         }
-        // Duvarlara ve tavana sıkışmış molozlar
-        for (int i = 0; i < 130; i++)
+        // Duvarlara sıkışmış molozlar
+        for (int i = 0; i < 230; i++)
         {
-            float a = (float)r.NextDouble() * Mathf.PI * 2f, v = 0.05f + (float)r.NextDouble() * 0.72f, s = 0.10f + (float)(r.NextDouble() * r.NextDouble()) * 0.30f, son = Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, 0f));
-            if (son < 31f && v < 0.66f) continue;
+            float a = (float)r.NextDouble() * Mathf.PI * 2f, v = 0.03f + (float)r.NextDouble() * 0.60f, s = 0.07f + (float)(r.NextDouble() * r.NextDouble()) * 0.20f, son = a * Mathf.Rad2Deg;
+            if (son > 180f) son -= 360f;
+            if (son > -16f && son < 38f && v > 0.08f) continue;
             Vector3 p = kab(a, v);
-            p += (p - new Vector3(0f, 0.6f, 0.1f)).normalized * s * 0.12f;
-            KirikBeton(y, i % 6 == 0 ? tugla : i % 7 == 0 ? boya : tozlu, null, p, new Vector3(s * (1.1f + (float)r.NextDouble() * 0.9f), s * 0.75f, s), Quaternion.Euler((float)r.NextDouble() * 80f, (float)r.NextDouble() * 360f, (float)r.NextDouble() * 80f), 700 + i, s * 0.3f);
+            p += new Vector3(p.x - orta.x, 0f, p.z - orta.z).normalized * s * 0.22f;
+            KirikBeton(y, i % 9 == 0 ? tugla : tozlu, null, p, new Vector3(s * (1.1f + (float)r.NextDouble() * 0.9f), s * 0.75f, s), Quaternion.Euler((float)r.NextDouble() * 80f, (float)r.NextDouble() * 360f, (float)r.NextDouble() * 80f), 700 + i, s * 0.3f);
         }
         // Tavandan sarkan kablolar
-        Material kablo = Duz("Kablo", new Color(0.06f, 0.06f, 0.07f), 0.4f);
-        y.Boru(kablo, 0.004f, 6, ArtciYapi.Yuvarla(0.08f, new Vector3(-0.55f, 1.30f, 0.30f), new Vector3(-0.50f, 0.98f, 0.34f), new Vector3(-0.62f, 0.82f, 0.42f), new Vector3(-0.58f, 0.72f, 0.46f)));
-        y.Boru(Duz("KabloMavi", new Color(0.06f, 0.14f, 0.34f), 0.4f), 0.003f, 6, ArtciYapi.Yuvarla(0.08f, new Vector3(-0.53f, 1.30f, 0.28f), new Vector3(-0.55f, 1.05f, 0.30f), new Vector3(-0.46f, 0.90f, 0.40f)));
+        System.Func<float, float, float, Vector3> tv = (x, z, asagi) => new Vector3(x, EnkazTavan(x, z) - asagi, z);
+        y.Boru(Duz("Kablo", new Color(0.06f, 0.06f, 0.07f), 0.4f), 0.004f, 6, ArtciYapi.Yuvarla(0.06f, tv(-0.46f, 0.10f, -0.02f), tv(-0.43f, 0.13f, 0.22f), tv(-0.51f, 0.20f, 0.34f), tv(-0.46f, 0.23f, 0.43f)));
+        y.Boru(Duz("KabloMavi", new Color(0.06f, 0.14f, 0.34f), 0.4f), 0.003f, 6, ArtciYapi.Yuvarla(0.06f, tv(-0.44f, 0.08f, -0.02f), tv(-0.47f, 0.10f, 0.16f), tv(-0.40f, 0.18f, 0.27f)));
         y.Bitir(true);
+
+        // Evden kalanlar: kol mesafesinde, devrilmiş
+        GameObject yas = EkModel("Yastiklar", "Model_Yastiklar", new Vector3(-0.30f, 0.02f, -0.50f), 25f, g);
+        if (yas != null) yas.transform.localScale = new Vector3(0.75f, 0.5f, 0.75f);
+        EkModel("Kitaplar", "Model_Kitaplar", new Vector3(0.30f, 0.0f, -0.44f), 35f, g);
+        GameObject sa = EkModel("CalarSaat", "Model_CalarSaat", new Vector3(0.44f, 0.05f, 0.12f), 200f, g);
+        if (sa != null) sa.transform.rotation = Quaternion.Euler(80f, 20f, 0f);
+
+        // Işık sızan çatlak: döşemenin sağ kenarı ile duvar arası
+        Material isik = Duz("CatlakIsigi", new Color(1f, 0.95f, 0.86f), 0f);
+        Parlat(isik, new Color(1f, 0.90f, 0.74f) * 2.6f);
+        ArtciYapi ck = new ArtciYapi("Catlaklar", g, false);
+        for (int i = 0; i < 9; i++)
+        {
+            if (i == 4) continue;
+            float bx = 0.655f, z0 = 0.02f + i * 0.045f, z1 = z0 + 0.047f, k0 = 0.002f + 0.008f * Mathf.PerlinNoise(i * 0.8f, 3f), k1 = 0.002f + 0.008f * Mathf.PerlinNoise((i + 1) * 0.8f, 3f);
+            ck.Dortgen(isik, new Vector3(bx, EnkazTavan(bx, z0) - 0.02f - k0, z0), new Vector3(bx, EnkazTavan(bx, z1) - 0.02f - k1, z1), new Vector3(bx + 0.01f, EnkazTavan(bx, z1) - 0.02f + k1, z1), new Vector3(bx + 0.01f, EnkazTavan(bx, z0) - 0.02f + k0, z0), new Vector3(-1f, -0.4f, 0f).normalized);
+        }
+        ck.Bitir(true, false);
 
         // Çarpışma: eşyalar durur, oyuncu ortada oturur
         ArtciYapi cp = new ArtciYapi("BoslukCarpisma", g, false);
-        cp.Carpisma(new Vector3(0f, EnkazOturma - 0.05f, -0.25f), new Vector3(0.8f, 0.1f, 0.8f));
-        cp.Carpisma(new Vector3(0f, -0.05f, 0.85f), new Vector3(3f, 0.1f, 1.5f));
-        cp.Carpisma(new Vector3(0f, -0.05f, -1.1f), new Vector3(3f, 0.1f, 0.9f));
-        foreach (float x in new[] { -0.95f, 0.95f }) cp.Carpisma(new Vector3(x, -0.05f, -0.2f), new Vector3(1.1f, 0.1f, 1.2f));
-        cp.Carpisma(new Vector3(0.66f, 0.17f, 0.78f), new Vector3(0.46f, 0.34f, 0.40f));
-        cp.Carpisma(new Vector3(-0.52f, 0.13f, 0.72f), new Vector3(0.50f, 0.26f, 0.36f));
-        foreach (float x in new[] { -1.25f, 1.32f }) cp.Carpisma(new Vector3(x, 0.7f, 0f), new Vector3(0.2f, 1.6f, 2.8f));
-        cp.Carpisma(new Vector3(0f, 0.7f, -1.25f), new Vector3(2.6f, 1.6f, 0.2f));
-        cp.Carpisma(new Vector3(0f, 1.5f, 0f), new Vector3(2.8f, 0.15f, 2.8f));
+        cp.Carpisma(new Vector3(0f, EnkazOturma - 0.05f, -0.25f), new Vector3(0.7f, 0.1f, 0.7f));
+        cp.Carpisma(new Vector3(0f, -0.05f, 0.75f), new Vector3(2f, 0.1f, 1.4f));
+        cp.Carpisma(new Vector3(0f, -0.05f, -0.95f), new Vector3(2f, 0.1f, 0.8f));
+        foreach (float x in new[] { -0.75f, 0.75f }) cp.Carpisma(new Vector3(x, -0.05f, -0.2f), new Vector3(0.9f, 0.1f, 0.9f));
+        cp.Carpisma(new Vector3(0.50f, 0.10f, 0.48f), new Vector3(0.30f, 0.20f, 0.26f));
+        foreach (float x in new[] { -0.80f, 0.82f }) cp.Carpisma(new Vector3(x, 0.7f, 0f), new Vector3(0.2f, 1.6f, 2.4f));
+        cp.Carpisma(new Vector3(0f, 0.7f, -0.88f), new Vector3(2f, 1.6f, 0.2f));
+        cp.Bitir();
 
-        // Önü kapatan üç parça; ekip sırayla kaldırır
-        Vector3[] kc = { new Vector3(0.17f, 0.98f, 1.48f), new Vector3(-0.28f, 0.72f, 1.52f), new Vector3(0.18f, 0.46f, 1.50f) };
-        Vector3[] kb2 = { new Vector3(0.62f, 0.34f, 0.40f), new Vector3(0.52f, 0.95f, 0.42f), new Vector3(0.78f, 0.62f, 0.44f) };
-        Vector3[] ka = { new Vector3(6f, 8f, 4f), new Vector3(-4f, -10f, 8f), new Vector3(5f, 6f, -6f) };
-        e.kapaklar = new GameObject[3];
-        for (int i = 0; i < 3; i++)
+        // Artçıda tavandan dökülen çakıllar
+        e.cakillar = new Rigidbody[14];
+        for (int i = 0; i < e.cakillar.Length; i++)
         {
-            Transform t = Bos("Kapak_" + (i + 1), g, kc[i], Quaternion.Euler(ka[i]));
-            ArtciYapi ky = new ArtciYapi("Ag", t, false);
-            KirikBeton(ky, i == 1 ? tugla : tozlu, null, Vector3.zero, kb2[i], Quaternion.identity, 70 + i * 3, 0.08f);
-            if (i != 1) Filizler(ky, Vector3.zero, Quaternion.identity, kb2[i], 2, 90 + i);
-            ky.Carpisma(Vector3.zero, kb2[i]);
-            ky.Bitir(true);
-            e.kapaklar[i] = t.gameObject;
+            float s = 0.018f + (float)r.NextDouble() * 0.03f, x = -0.40f + 0.82f * (float)r.NextDouble(), z = 0.02f + 0.6f * (float)r.NextDouble();
+            Transform t = Bos("Cakil_" + i, g, new Vector3(x, EnkazTavan(x, z) - 0.06f, z), Quaternion.Euler(i * 40f, i * 73f, 0f));
+            ArtciYapi cy = new ArtciYapi("Ag", t, false);
+            KirikBeton(cy, i % 4 == 0 ? tugla : tozlu, null, Vector3.zero, new Vector3(s * 1.4f, s, s * 1.1f), Quaternion.identity, 900 + i, s * 0.3f);
+            cy.Bitir(true);
+            t.gameObject.AddComponent<BoxCollider>().size = new Vector3(s * 1.3f, s * 0.9f, s);
+            Rigidbody rb = t.gameObject.AddComponent<Rigidbody>();
+            rb.mass = 0.05f;
+            rb.isKinematic = true;
+            t.gameObject.SetActive(false);
+            e.cakillar[i] = rb;
         }
 
-        // Açıklığın çevresi: içten dışa tünel
+        // Açıklığı kapatan taşlar: itfaiyeci üstten başlayarak teker teker, iki eliyle çeker. x, y, genişlik, yükseklik, derinlik
+        float[,] tv2 = {
+            { 0.20f, 0.665f, 0.25f, 0.17f, 0.22f }, { -0.03f, 0.655f, 0.25f, 0.19f, 0.21f }, { 0.42f, 0.650f, 0.24f, 0.20f, 0.22f },
+            { 0.35f, 0.480f, 0.31f, 0.21f, 0.23f }, { 0.04f, 0.485f, 0.33f, 0.20f, 0.22f }, { 0.20f, 0.310f, 0.24f, 0.21f, 0.23f }, { -0.03f, 0.315f, 0.24f, 0.20f, 0.21f }, { 0.42f, 0.305f, 0.24f, 0.21f, 0.22f } };
+        // Yana bırakılan yerler: solunda ve sağında iki küçük yığın
+        Vector3[] yb = { new Vector3(-0.34f, 0.08f - Cukur, 1.66f), new Vector3(-0.37f, 0.09f - Cukur, 1.90f), new Vector3(0.75f, 0.09f - Cukur, 1.66f), new Vector3(0.79f, 0.10f - Cukur, 1.91f), new Vector3(-0.35f, 0.27f - Cukur, 1.75f), new Vector3(0.74f, 0.28f - Cukur, 1.76f), new Vector3(-0.60f, 0.10f - Cukur, 1.74f), new Vector3(0.99f, 0.10f - Cukur, 1.76f) };
+        int nt = tv2.GetLength(0);
+        e.taslar = new Transform[nt]; e.tasBoyu = new Vector3[nt]; e.tasYeri = yb;
+        for (int i = 0; i < nt; i++)
+        {
+            Vector3 b0 = new Vector3(tv2[i, 2], tv2[i, 3], tv2[i, 4]);
+            Transform t = Bos("AciklikTasi_" + (i + 1), g, new Vector3(tv2[i, 0], tv2[i, 1], 1.14f + (i % 3) * 0.02f), Quaternion.Euler((i * 37 % 11) - 5f, (i * 53 % 17) - 8f, (i * 29 % 9) - 4f));
+            ArtciYapi ky = new ArtciYapi("Ag", t, false);
+            KirikBeton(ky, i % 4 == 1 ? tugla : tozlu, null, Vector3.zero, b0 * 1.16f, Quaternion.identity, 70 + i * 3, 0.05f);
+            if (i % 3 == 0) Filizler(ky, Vector3.zero, Quaternion.identity, b0 * 0.9f, 1, 90 + i);
+            ky.Bitir(true);
+            e.taslar[i] = t; e.tasBoyu[i] = b0;
+        }
+        // Yerinde kalan eşik: en alttaki iki parça
+        ArtciYapi es = new ArtciYapi("AciklikEsigi", g, false);
+        KirikBeton(es, tozlu, null, new Vector3(0.06f, 0.13f, 1.16f), new Vector3(0.36f, 0.20f, 0.26f), Quaternion.Euler(0f, -6f, 3f), 131, 0.05f);
+        KirikBeton(es, tugla, null, new Vector3(0.38f, 0.12f, 1.17f), new Vector3(0.36f, 0.19f, 0.26f), Quaternion.Euler(2f, 7f, -3f), 134, 0.05f);
+        es.Carpisma(new Vector3(0.22f, 0.10f, 1.12f), new Vector3(0.8f, 0.22f, 0.34f));
+        es.Bitir();
+        // Taşlar oynarken dökülen küçük parçalar
+        e.kirintilar = new Rigidbody[24];
+        for (int i = 0; i < e.kirintilar.Length; i++)
+        {
+            float s = 0.014f + 0.020f * (float)r.NextDouble();
+            Transform t = Bos("Kirinti_" + i, g, new Vector3(0.2f, 0.4f, 1.1f), Quaternion.Euler(i * 40f, i * 73f, 0f));
+            ArtciYapi cy = new ArtciYapi("Ag", t, false);
+            KirikBeton(cy, i % 4 == 0 ? tugla : tozlu, null, Vector3.zero, new Vector3(s * 1.4f, s, s * 1.1f), Quaternion.identity, 1000 + i, s * 0.3f);
+            cy.Bitir(true);
+            t.gameObject.AddComponent<BoxCollider>().size = new Vector3(s * 1.3f, s * 0.9f, s);
+            Rigidbody rb = t.gameObject.AddComponent<Rigidbody>();
+            rb.mass = 0.05f; rb.isKinematic = true;
+            t.gameObject.SetActive(false);
+            e.kirintilar[i] = rb;
+        }
+
+        // Açıklıktan dışarı uzanan dar geçit
         ArtciYapi tn = new ArtciYapi("Tunel", g, false);
-        KirikBeton(tn, tozlu, null, new Vector3(0.05f, 1.38f, 1.75f), new Vector3(1.9f, 0.26f, 1.0f), Quaternion.Euler(3f, 2f, -3f), 101);
-        KirikBeton(tn, tozlu, null, new Vector3(-0.86f, 0.62f, 1.72f), new Vector3(0.56f, 1.35f, 0.95f), Quaternion.Euler(0f, 6f, 3f), 103);
-        KirikBeton(tn, tozlu, null, new Vector3(0.92f, 0.62f, 1.72f), new Vector3(0.56f, 1.35f, 0.95f), Quaternion.Euler(0f, -5f, -4f), 105);
-        KirikBeton(tn, tozlu, null, new Vector3(0.03f, 0.07f, 1.72f), new Vector3(1.4f, 0.26f, 0.95f), Quaternion.Euler(-3f, 0f, 1f), 107);
+        KirikBeton(tn, tozlu, null, new Vector3(0.22f, 1.30f, 1.66f), new Vector3(2.7f, 0.56f, 1.15f), Quaternion.Euler(-8f, 2f, -3f), 101);
+        KirikBeton(tn, tozlu, null, new Vector3(-1.14f, 0.50f, 1.66f), new Vector3(0.80f, 1.35f, 1.0f), Quaternion.Euler(0f, 6f, 3f), 103);
+        KirikBeton(tn, tozlu, null, new Vector3(1.56f, 0.50f, 1.66f), new Vector3(0.80f, 1.35f, 1.0f), Quaternion.Euler(0f, -5f, -4f), 105);
+        // Kazılmış çukur: toprak zemin ve moloz kenarlar
+        tn.Dortgen(moloz, new Vector3(-0.95f, -Cukur, 1.2f), new Vector3(1.35f, -Cukur, 1.2f), new Vector3(1.35f, -Cukur, 2.95f), new Vector3(-0.95f, -Cukur, 2.95f), Vector3.up);
+        KirikBeton(tn, tozlu, null, new Vector3(0.22f, -0.26f, 1.22f), new Vector3(2.2f, 0.52f, 0.16f), Quaternion.Euler(4f, 0f, 0f), 107);
+        KirikBeton(tn, moloz, null, new Vector3(-0.88f, -0.25f, 2.1f), new Vector3(0.22f, 0.50f, 1.8f), Quaternion.Euler(0f, 0f, 6f), 111);
+        KirikBeton(tn, moloz, null, new Vector3(1.28f, -0.25f, 2.1f), new Vector3(0.22f, 0.50f, 1.8f), Quaternion.Euler(0f, 0f, -6f), 113);
+        KirikBeton(tn, moloz, null, new Vector3(0.2f, -0.25f, 2.90f), new Vector3(2.3f, 0.50f, 0.22f), Quaternion.Euler(-10f, 0f, 0f), 117);
         tn.Bitir();
     }
 
     // ---------------------------------------------------------------- Kullanılabilir eşyalar
     static void EnkazEsya(EnkazYoneticisi e, Transform g)
     {
-        DudukKur(new Vector3(0.62f, 0.40f, 0.70f), 215f, g);
+        ElAleti dd = DudukKur(new Vector3(0.48f, 0.23f, 0.44f), 215f, g);
+        dd.transform.Find("TutmaNoktasi").localRotation = Quaternion.Euler(40f, 0f, 0f);     // VR: kumandanın kavrama ekseni boyunca, ağızlık başparmak yanında
 
-        // Kalorifer borusu: sağ duvar boyunca
-        Material br = Duz("KaloriferBorusu", new Color(0.74f, 0.72f, 0.66f), 0.45f);
-        ArtciYapi y = new ArtciYapi("KaloriferBorusu", g, false);
-        y.Boru(br, 0.024f, 14, ArtciYapi.Yuvarla(0.08f, new Vector3(0.88f, 1.35f, 0.42f), new Vector3(0.90f, 0.70f, 0.40f), new Vector3(0.93f, 0.64f, -0.85f)));
-        y.Boru(br, 0.024f, 14, new Vector3(0.965f, 1.35f, 0.40f), new Vector3(0.985f, 0.02f, 0.36f));
-        foreach (float z in new[] { 0.10f, -0.55f }) y.Boru(Celik(), 0.031f, 14, new Vector3(0.912f, 0.67f, z), new Vector3(0.913f, 0.668f, z + 0.035f));
-        y.Boru(PasliDemir(), 0.030f, 12, new Vector3(0.888f, 1.02f, 0.41f), new Vector3(0.89f, 0.97f, 0.41f));
-        GameObject bo = y.Bitir(true);
-        BoxCollider bc = bo.AddComponent<BoxCollider>();
-        bc.center = new Vector3(0.92f, 0.70f, -0.05f); bc.size = new Vector3(0.16f, 0.22f, 1.15f);
-        bo.AddComponent<Vurulabilir>();
+        // Kalorifer borusu: sağ duvar boyunca, bükülmüş
+        Material br = Yuzey("KaloriferBorusu", "Doku_Siva", 0.5f, new Color(0.52f, 0.49f, 0.43f), 0.6f, 0.5f);
+        Transform bk = Bos("KaloriferBorusu", g, new Vector3(0.58f, 0.72f, 0f), Quaternion.identity);
+        ArtciYapi y = new ArtciYapi("Boru", bk, false);
+        y.Boru(br, 0.022f, 14, ArtciYapi.Yuvarla(0.07f, new Vector3(0.02f, 0.55f, 0.24f), new Vector3(0.00f, 0.02f, 0.22f), new Vector3(0.03f, -0.04f, -0.66f)));
+        foreach (float z in new[] { 0.02f, -0.45f }) y.Boru(Celik(), 0.029f, 14, new Vector3(0.008f, 0.005f, z), new Vector3(0.009f, 0.003f, z + 0.032f));
+        y.Bitir(true);
+        BoxCollider bc = bk.gameObject.AddComponent<BoxCollider>();
+        bc.center = new Vector3(0.01f, 0f, -0.20f); bc.size = new Vector3(0.13f, 0.20f, 0.90f);
+        bk.gameObject.AddComponent<Vurulabilir>().toz = e.vuruTozu;
 
-        // İnşaat demiri parçası: levyenin yerine gerçek bir filiz parçası
-        ElAleti c = CubukKur(new Vector3(-0.30f, 0.05f, 0.30f), new Vector3(0f, 70f, 0f), g);
+        // Komşunun arkasında olduğu duvar: elle vurulur
+        Transform dv = Bos("KomsuDuvari", g, new Vector3(-0.62f, 0.62f, 0.02f), Quaternion.identity);
+        e.komsuDuvari = dv.gameObject.AddComponent<DarbeYuzeyi>();
+        e.komsuDuvari.boyut = new Vector3(0.14f, 0.80f, 0.90f);
+        e.komsuDuvari.toz = e.vuruTozu;
+
+        // İnşaat demiri parçası: gerçek bir filiz parçası
+        ElAleti c = CubukKur(new Vector3(0.05f, 0.04f, 0.34f), new Vector3(0f, 62f, 0f), g);
         c.ad = "Demir çubuk";
+        c.transform.Find("TutmaNoktasi").localRotation = Quaternion.Euler(40f, 0f, 0f);
         foreach (Renderer r in c.GetComponentsInChildren<Renderer>()) r.enabled = false;
         ArtciYapi dy = new ArtciYapi("InsaatDemiri", c.transform, false);
         dy.Boru(PasliDemir(), 0.011f, 10, ArtciYapi.Yuvarla(0.04f, new Vector3(0f, 0f, -0.20f), new Vector3(0f, 0f, 0.30f), new Vector3(0.02f, 0.015f, 0.39f)));
@@ -313,7 +445,7 @@ public static partial class ArtciSahneKurucu
         dy.Bitir(true);
 
         // Bez: buruşuk pamuklu kumaş
-        Transform bt = Bos("Bez", g, new Vector3(-0.52f, 0.275f, 0.70f), Quaternion.Euler(0f, 24f, 0f));
+        Transform bt = Bos("Bez", g, new Vector3(-0.30f, 0.015f, 0.36f), Quaternion.Euler(0f, 24f, 0f));
         ArtciYapi by = new ArtciYapi("BezAgi", bt, false);
         Material km = Yuzey("BezKumas", "Doku_Keten", 0.35f, new Color(0.45f, 0.58f, 0.68f), 1f, 0.4f);
         Vector3[,] p = new Vector3[15, 19];
@@ -329,19 +461,34 @@ public static partial class ArtciSahneKurucu
         by.Bitir(true);
         BoxCollider bz = bt.gameObject.AddComponent<BoxCollider>();
         bz.center = new Vector3(0f, 0.03f, 0f); bz.size = new Vector3(0.36f, 0.08f, 0.26f);
-        EtkilesimNesnesi eb = Etkilesim(bt.gameObject, "Bezle ağzını ve burnunu kapat", false, true);
-        Bagla(eb, e.gBez.Tamamla);
-        UnityEditor.Events.UnityEventTools.AddBoolPersistentListener(eb.secildiginde, bt.gameObject.SetActive, false);
+        Rigidbody br2 = bt.gameObject.AddComponent<Rigidbody>();
+        br2.mass = 0.1f; br2.linearDamping = 2f;
+        AgizBezi ab = bt.gameObject.AddComponent<AgizBezi>();
+        ab.ad = "Bezle ağzını ve burnunu kapat:"; ab.kisaAd = "Bez"; ab.gorev = e.gBez;
+        Tutulur(bt.gameObject, null, bz);
 
-        // Evden kalanlar
-        EkModel("Kitaplar", "Model_Kitaplar", new Vector3(0.40f, 0.0f, -0.78f), 35f, g);
+        // Elle alınabilen şeyler: boruya taşla da vurulabilir.
+        Material ts = Yuzey("EnkazTozluBeton", "Doku_KirikBeton", 0.6f, new Color(0.50f, 0.485f, 0.46f), 1.2f, 0.35f);
+        Vector3[] ty = { new Vector3(0.28f, 0.07f, 0.26f), new Vector3(-0.22f, 0.07f, 0.60f), new Vector3(0.36f, 0.07f, 0.02f), new Vector3(-0.38f, 0.08f, 0.12f) };
+        for (int i = 0; i < ty.Length; i++)
+        {
+            Vector3 tb = new Vector3(0.10f + i * 0.012f, 0.07f + (i % 2) * 0.015f, 0.085f);
+            Transform tt = Bos("Tas_" + i, g, ty[i], Quaternion.Euler(0f, i * 70f, 0f));
+            ArtciYapi ta = new ArtciYapi("Ag", tt, false);
+            KirikBeton(ta, ts, null, Vector3.zero, tb, Quaternion.identity, 1300 + i * 7, 0.02f);
+            ta.Bitir(true);
+            tt.gameObject.AddComponent<BoxCollider>().size = tb * 0.9f;
+            Rigidbody tr = tt.gameObject.AddComponent<Rigidbody>();
+            tr.mass = 1.3f; tr.interpolation = RigidbodyInterpolation.Interpolate;
+            ElleTasinir(tt.gameObject, "Taş parçasını", "Taş");
+        }
     }
 
     // ---------------------------------------------------------------- Yığının dışı
     static void EnkazDisi(Transform g)
     {
-        Material moloz = Yuzey("EnkazMoloz", "Doku_FircaBeton", 0.9f, new Color(0.40f, 0.385f, 0.36f), 2f, 0.25f), tozlu = Yuzey("EnkazTozluBeton", "Doku_FircaBeton", 1.3f, new Color(0.50f, 0.485f, 0.46f), 1.6f, 0.35f);
-        Material boya = Yuzey("EnkazBoyali", "Doku_DuvarBoya", 2f, new Color(0.47f, 0.50f, 0.43f), 1f, 0.4f), parke = Yuzey("EnkazParke", "Doku_Laminat", 1.4f, new Color(0.50f, 0.42f, 0.33f), 1f, 0.4f), tugla = Yuzey("EnkazTugla", "Doku_Stucco", 0.8f, new Color(0.40f, 0.235f, 0.17f), 1.6f, 0.3f);
+        Material moloz = Yuzey("EnkazMoloz", "Doku_KirikBeton", 0.75f, new Color(0.40f, 0.385f, 0.36f), 1.4f, 0.25f), tozlu = Yuzey("EnkazTozluBeton", "Doku_KirikBeton", 0.6f, new Color(0.50f, 0.485f, 0.46f), 1.2f, 0.35f);
+        Material boya = Yuzey("EnkazBoyali", "Doku_Beton", 1.7f, new Color(0.50f, 0.58f, 0.50f), 1.2f, 0.4f), parke = Yuzey("EnkazParke", "Doku_Laminat", 1.4f, new Color(0.50f, 0.42f, 0.33f), 1f, 0.4f), tugla = Yuzey("EnkazTugla", "Doku_KirikBeton", 0.45f, new Color(0.36f, 0.215f, 0.16f), 1.2f, 0.3f);
         Material cephe = Cephe("Enkaz", new Color(0.66f, 0.55f, 0.42f)), fayans = Yuzey("EnkazFayans", "Doku_DuvarFayansi", 1.2f, new Color(0.62f, 0.64f, 0.62f), 1f, 0.6f);
 
         // Yığın: gürültülü tepe
@@ -441,12 +588,14 @@ public static partial class ArtciSahneKurucu
     static void EnkazCevre(EnkazYoneticisi e, Transform g)
     {
         Material asf = Yuzey("OkulAsfalt", "Doku_Asfalt", 3f, new Color(0.78f, 0.78f, 0.78f), 1f, 0.6f), tas = Yuzey("OkulTas", "Doku_Kaldirim", 1.8f, new Color(0.80f, 0.80f, 0.80f), 1f, 0.7f), cim = Yuzey("Cimen", "Doku_Cim", 2.2f, new Color(0.62f, 0.66f, 0.55f), 1f, 0.5f);
-        ZeminYap("Zemin_Enkaz", tas, -14f, 14f, 1.6f, 11.5f, -0.02f, g);
+        ZeminYap("Zemin_Enkaz", tas, -14f, 14f, 2.85f, 11.5f, -0.02f, g);
+        ZeminYap("Zemin_Sol", tas, -14f, -0.85f, 1.6f, 2.85f, -0.02f, g);       // ortada ekibin kazdığı çukur
+        ZeminYap("Zemin_Sag", tas, 1.25f, 14f, 1.6f, 2.85f, -0.02f, g);
         ZeminYap("Yol", asf, -60f, 60f, 11.5f, 19.5f, -0.06f, g, false);
         ZeminYap("KarsiKaldirim", tas, -60f, 60f, 19.5f, 22f, -0.01f, g, false);
         ZeminYap("Cimen_Sol", cim, -60f, -14f, -40f, 11.5f, -0.05f, g, false);
         ZeminYap("Cimen_Sag", cim, 14f, 60f, -40f, 11.5f, -0.05f, g, false);
-        ZeminYap("Cimen_Arka", cim, -14f, 14f, -40f, 1.6f, -0.2f, g, false);
+        ZeminYap("Cimen_Arka", cim, -14f, 14f, -40f, 1.1f, -0.2f, g, false);
         ZeminYap("Cimen_On", cim, -60f, 60f, 22f, 60f, -0.05f, g, false);
 
         // Güvenlik şeridi

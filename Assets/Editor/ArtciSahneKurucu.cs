@@ -154,7 +154,7 @@ public static partial class ArtciSahneKurucu
     [MenuItem("ARTCI/4 - Ilerlemeyi Sifirla", false, 4)]
     public static void IlerlemeyiSifirla()
     {
-        if (!EditorUtility.DisplayDialog("ARTÇI", "Yıldızlar, puanlar ve Deprem Karnesi silinsin mi?", "Sil", "Vazgeç")) return;
+        if (!EditorUtility.DisplayDialog("ARTÇI", "Açılan bölümler ve Deprem Karnesi silinsin mi?", "Sil", "Vazgeç")) return;
         Ilerleme.Sifirla();
     }
 
