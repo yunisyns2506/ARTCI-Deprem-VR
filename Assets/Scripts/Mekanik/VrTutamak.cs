@@ -17,6 +17,9 @@ public class VrTutamak : XRBaseInteractable
     [Tooltip("Doluysa el görseli bunu kavrar (+Y: başparmağın baktığı yön). Örnek: hortum ucu.")]
     public Transform sap;
 
+    [Tooltip("İşaretliyse yan tuşa bir kez basmak tutar, yeniden basmak bırakır (hortum ucu gibi taşınan parçalar). Kapı kolu, vana, tutunma: basılı tutulur.")]
+    public bool yapiskan;
+
     static readonly System.Collections.Generic.List<VrTutamak> tutulanlar = new System.Collections.Generic.List<VrTutamak>();
 
     /// VR'da verilen kumandanın tuttuğu parça.

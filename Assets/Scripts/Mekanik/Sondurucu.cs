@@ -57,6 +57,7 @@ public class Sondurucu : ElNesnesi
         pim0 = pim.localPosition; kolAci0 = kol.localRotation;
         jetOrani = jet.emission.rateOverTimeMultiplier;
         jet.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (luleTutamak != null) luleTutamak.yapiskan = true;      // hortum ucu bir kez basınca elde kalır
         if (pimTutamak != null) { pimTutamak.Tutuldu += PimTutuldu; pimTutamak.Birakildi += PimBirakildi; }
     }
 

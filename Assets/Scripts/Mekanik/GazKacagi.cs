@@ -50,7 +50,7 @@ public class GazKacagi : MonoBehaviour
         if (o == null || o.asama != OyunAsamasi.Tahliye) return false;
         o.HataYap("Gaz kokusu varken elektrik düğmesine dokundun",
             "Gaz kokusu alırsan elektrik düğmelerine, prizlere ve şaltere dokunma; kıvılcım patlamaya yol açar. Önce gaz vanasını kapat, pencereyi aç.");
-        o.Bitir(false, "Gaz varken şaltere dokundun, çıkan kıvılcım gazı patlattı. Önce vana, sonra pencere.");
+        o.Uyar("Gaz varken elektrik kıvılcımı patlamaya yol açabilir! Önce vanayı kapat, pencereyi aç.");
         return true;
     }
 

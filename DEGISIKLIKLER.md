@@ -74,3 +74,38 @@ Aşağıdaki maddeler 16.12 oynanış testi sonucunda not alındı (bir sonraki 
   - Sahne yeniden kurulup ışık haritası (`IsikPisir()`) pişirildi; masaüstü ve simüle VR modunda uçtan uca doğrulandı.
 - **Market (`Level3_Market`):** Şimdilik mevcut hâliyle bırakıldı (ileride kaldırılması planlanıyor).
 - **Bekleyen:** Gerçek VR başlık (Meta Quest / OpenXR) ile canlı test, kullanılmayan model temizliği ve son optimizasyon.
+
+---
+
+## 9. 18.12 — Quest 3S Testi Sonrası Sunum Kolaylıkları
+Gerçek gözlükle yapılan testte bölümler geçilemedi; seviye tasarımı değiştirilmeden kontroller ve kurallar kolaylaştırıldı. Sahne dosyalarına dokunulmadı: değişiklikler oyun başlarken koddan uygulanıyor, ışık haritaları geçerli.
+- **Tut / bırak (`TutmaModu.cs`, yeni):** taşınan eşyalar yan tuşa bir basışla tutulur, ikinci basışla bırakılır; çanta artık elden kayıp düşmez. Kapı kolu, vana, şalter, pim, masa ayağı ve itfaiyecinin eli basılı tutmayla kalır. Hortum ucu da bir basışla tutulur (`VrTutamak.yapiskan`).
+- **Eşyayla yükselme:** elde tutulan eşya oyuncunun gövdesine (CharacterController) çarpmıyor; eşya ayağın altına girip oyuncuyu üst kata kaldıramaz. Bırakılan eşya gövdeden uzaklaşınca yeniden çarpışır.
+- **Kırık kol görüntüsü (`ElModeli.cs`):** ön kol elin sırtını izliyor, bilek yarıdan fazla bükülmüyor; avuç yukarı ya da geriye dönünce kol burulmuyor.
+- **Bölüm kilitleri kaldırıldı (`Ilerleme.cs`):** menüden her bölüm seçilebilir.
+- **Can, enerji ve süre kaldırıldı (`OyuncuDurumu.cs`, `OyunYoneticisi.cs`):** yara, yangın, duman, enkazdaki enerji kaybı ve süre dolması bölümü bitirmiyor; hasarda ekran yalnızca kısa bir an kızarır. Sarsıntıda dışarı kaçmak ve gazlı ortamda kıvılcım da artık bölümü bitirmez, uyarı verir.
+- **Zıplama:** hazır XR düzeneğindeki 1,25 m zıplama 0,3 m'ye indi, havada ikinci zıplama kapandı (`OyuncuSecici.cs`).
+- **Tuş ipuçları (`KontrolIpucu.cs`, yeni):** bölüm başında Quest tuşları bir kez yazılır; 20 saniye ilerleme olmazsa sıradaki görevin hangi tuşla yapılacağı söylenir; sarsıntıda korunmayan oyuncuya Çök-Kapan-Tutun hatırlatılır.
+- **Denendi (simüle VR):** çanta tek basışla elde kalıyor ve ikinci basışla bırakılıyor; kapı kolu tuş bırakılınca bırakılıyor; 500 hasarda can 100'de kalıyor ve bölüm sürüyor; ipuçları çıkıyor; kollar altı zor açıda burulmuyor. Eşyayla yükselme simülasyonda yeniden oluşturulamadı; düzeltme gözlükte denenmeli.
+- **Okul'un acil çıkış kapısı (`OkulSenaryosu.cs`, `OyuncuSecici.cs`):** gözlükte açılmıyordu, çünkü kumandanın yakın tutma algılayıcısı "Ignore Raycast" katmanındaki tutamakları görmüyordu. Sandalyeye oturma tutamağı da aynı sebeple çalışmıyordu. Artık algılanıyorlar. Kapı ayrıca yazdığı gibi itilerek açılıyor: koluna elle dokunmak ya da kapıya yaslanmak yeter.
+- **İnsanların oyuncuyu yukarı itmesi (`Insan.cs`):** yürüyen kişinin gövdesi oyuncunun içine girince oyuncuyu kaldırıp sıkıştırıyordu. Kişilerin gövdesi artık oyuncuyla çarpışmıyor; kişiler oyuncunun çevresinden dolanmaya devam ediyor. Kemik ölçüsü alınamayan kişide arada çıkan NullReference hatası da giderildi.
+
+## 10. 18.12 — VR Optimizasyonu (Quest 3S + RTX 2060, hedef 72 FPS)
+Gözlükte yaklaşık 50 FPS görülüyordu. 72'ye çıkmak için kare süresinin yaklaşık 1,45 kat kısalması gerekiyor.
+- **Ölçüm:** `ArtciPerf.Olc()` (Editor) sahneyi Quest 3S'in iki gözü boyutunda (2 × 1832×1920) çizip süreyi ölçer. Oyunun kodu, fizik ve animasyon kare başına ~3,5 ms; asıl yük çözünürlükle büyüyen ekran kartı işi.
+- **URP ayarları (`PC_RPAsset`, kurucu `UrpAyarlariniOptimizeEt`):** 4x → 2x MSAA, gölge 42 m / 4 kademe → 20 m / 2 kademe (4096 atlas kaldı; ilk kademe 4 m, yakın gölge yine keskin; ötesi pişmiş shadowmask), yumuşak gölge yüksek → orta, hiçbir gölgelendiricinin kullanmadığı opak doku kopyası kapatıldı, bloom çeyrek çözünürlük ve 4 adım.
+- **Sonuç (aynı bilgisayar, aynı açılar):** Okul 14,3 → 11,9 ms, Ev 12,9 → 10,9 ms. Bunun ~4–5 ms'si çözünürlükten bağımsız; ekran kartının payı %23–25 azaldı.
+- **Otomatik çözünürlük (`DinamikCozunurluk.cs`, yeni):** VR'da ekran kartının kare süresini izler. 72 Hz bütçesinin %90'ını aşınca göz çözünürlüğünü %10 düşürür (en az %70), rahatlayınca geri yükseltir. Adımlar arasında 2,5 sn bekler. Ev'de %85 çözünürlük 9,4 ms ölçüldü. Editörde URP ayar dosyası değişmesin diye kapanınca eski değeri geri yazar.
+- **Frame Timing Stats** açıldı (ekran kartı süresini okumak için).
+- **Tavan lambalarının gerçek zamanlı gölgesi kapatıldı (`PC_RPAsset` → Additional Light Shadows):** en büyük yük buydu; 4 lamba her karede yüzlerce eşyayı kendi gölge haritasına yeniden çiziyordu. URP ek ışık gölgesi kapalıyken pişmiş shadowmask gölgesini tam güçte uygular, bu yüzden duvar, dolap, sıra gölgeleri yerinde kalır; yalnız hareket eden eşyanın lamba gölgesi gider. Güneşin gerçek zamanlı gölgesi aynen sürüyor.
+- **Küçük ve uzak eşyayı çizmeme (`UzakCizim.cs`, yeni):** 4 m'den küçük her eşyaya tek seviyeli LODGroup eklenir; ekranda çok küçük kalınca (ekran yüksekliğinin %1,5'i, LOD Bias 2 ile ~%0,75) ne kendisi ne gölgesi çizilir. 35 cm'den küçük eşyalar gerçek zamanlı gölge düşürmez. Modellerin kendi detay seviyeleri (Mesh LOD, modellerde zaten açık; 8–9 seviye) bununla birlikte çalışmaya devam eder (ölçüldü).
+- **Masaüstü sonuçları (editör, oyun penceresi 1101×506):**
+
+| Bölüm | Üçgen | Çizim çağrısı | Gölge düşüren | FPS |
+|---|---|---|---|---|
+| Okul | 2,06 M → 0,92 M | 1068 → 544 | 763 → 239 | 216 → 225–233 |
+| Ev | 2,57 M → 1,38 M | 1809 → 1099 | 1162 → 470 | 201 → 206 |
+| Enkaz | 1,31 M → 1,10 M | 471 → 436 | 251 → 218 | 251 → 263 |
+
+  Editörde FPS'in tavanını artık editörün kendisi belirliyor: oyunun işi kare başına ~2,7 ms (çizim 1,2 ms, kod 0,4 ms, animasyon 0,25 ms), editörle birlikte ~4,3–4,8 ms. Ekran kartı bu pencerede ~1,5–2 ms. Exe'de editör yükü olmadığı için FPS daha yüksek çıkar; exe'de ölçülmedi.
+

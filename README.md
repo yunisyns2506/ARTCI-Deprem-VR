@@ -4,7 +4,7 @@
 Yunis Teymurlu · Sabri Duruk · Batouchan Rıza
 Bursa Uludağ Üniversitesi · Bilgisayar Mühendisliği
 
-ARTÇI, deprem anında ve özellikle **deprem sonrasında** doğru davranışları öğreten, bölümlerden oluşan bir VR eğitim simülasyonudur. Puan, yıldız, rekor ve zorluk seçimi yoktur; bölüm sonunda yalnızca neyin doğru yapıldığı ve neye dikkat edileceği yazar. Unity 6 + XR Interaction Toolkit ile Meta Quest için geliştiriliyor; gözlük olmadan klavye-fare ile de oynanabiliyor.
+ARTÇI, deprem anında ve özellikle **deprem sonrasında** doğru davranışları öğreten, bölümlerden oluşan bir VR eğitim simülasyonudur. Puan, yıldız, rekor ve zorluk seçimi yoktur; bölüm sonunda yalnızca neyin doğru yapıldığı ve neye dikkat edileceği yazar. Unity 6 + XR Interaction Toolkit ile geliştiriliyor; Meta Quest 3S gözlükle, bilgisayara Link ile bağlanarak (PC VR) oynanır; gözlük olmadan klavye-fare ile de oynanabiliyor.
 
 > Bu dosya ekibin (ve ekip üyelerinin kullandığı yardımcı araçların) projeyi hızlıca anlaması için yazıldı. Projeye yeni bir şey eklemeden önce **"5. Nasıl çalışır?"** ve **"10. Kurallar"** bölümlerini mutlaka okuyun.
 
@@ -26,6 +26,7 @@ ARTÇI, deprem anında ve özellikle **deprem sonrasında** doğru davranışlar
 13. [Projenin şu anki durumu](#13-projenin-şu-anki-durumu)
 14. [Git ile ortak çalışma](#14-git-ile-ortak-çalışma)
 15. [Yardımcı araç kullananlar için teknik notlar](#15-yardımcı-araç-kullananlar-için-teknik-notlar)
+16. [Ne kullandık, neden? (teknik tercihler, ışık, optimizasyon)](#16-ne-kullandık-neden-teknik-tercihler-ışık-optimizasyon)
 
 ---
 
@@ -66,11 +67,12 @@ Deprem eğitimleri genelde "çök-kapan-tutun" ile biter. Ama kayıpların çoğ
 
 | Şey | Sürüm / not |
 |---|---|
-| Unity | **6.6 (6000.6.5f1)**, VR şablonu |
-| Render | Universal Render Pipeline (URP) |
-| XR | XR Interaction Toolkit **3.6.1** + **Starter Assets** örneği, OpenXR, XR Plug-in Management, XR Hands |
-| Girdi | Input System (yeni) |
-| Hedef cihaz | Meta Quest; ayrıca Windows'ta masaüstü modu |
+| Unity | **6.7 (6000.7.0f1)**, VR şablonu |
+| Render | Universal Render Pipeline (URP) **17.7**, Forward+ |
+| XR | XR Interaction Toolkit **3.6.1** + **Starter Assets** örneği, OpenXR **1.18.1**, XR Plug-in Management 6.0 |
+| Girdi | Input System 6.7 |
+| Hedef cihaz | Meta Quest 3S + Windows PC (Link, 72 Hz); gözlük yoksa masaüstü modu. Teslim: Windows exe |
+| Test bilgisayarı | RTX 2060 (masaüstü ve dizüstü) |
 | Proje yolu (Yunis'te) | `C:\UnityProjeler\ARTCI` |
 
 Starter Assets kurulu değilse: **Window → Package Manager → XR Interaction Toolkit → Samples → Starter Assets → Import**.
@@ -125,14 +127,13 @@ Sahneler elle değil, `Assets/Editor` içindeki **sahne kurucu** ile oluşturulu
 ### 5.3 Bir level'ın akışı (OyunYoneticisi)
 ```
 Hazirlik ──(süre biter / G tuşu)──► Deprem ──(sarsıntı biter)──► Tahliye ──(toplanma alanı)──► [Soru] ──► Basarili
-                                     │                              │
-                                     └── dışarı kaçtı / can bitti ──┴── can bitti / süre bitti ──► Basarisiz
 ```
+Bölüm yarıda **bitmez**: can, enerji ve süre sınırı yoktur; yanlış davranış yalnızca uyarı ve karnede "dikkat edilecekler" olarak döner.
 - **Hazirlik:** bölümün deprem öncesi görevleri. Ev'de görevler bitince 30 saniyelik güvenli alan keşfi başlar, sarsıntı ondan sonra gelir.
-- **Deprem:** `DepremYoneticisi` eşyalara kuvvet uygular, asılı eşyaları düşürür, ışıkları titretir, kumandaları titreştirir. Oyuncu **güvenli bölgede** (masa altı) değilse can kaybeder. Güvenli bölgedeyse hasar %80 azalır.
+- **Deprem:** `DepremYoneticisi` eşyalara kuvvet uygular, asılı eşyaları düşürür, ışıkları titretir, kumandaları titreştirir. Oyuncu **güvenli bölgede** (masa altı) değilse ekran kızarır ve uyarılır; can azalmaz.
 - **Tahliye:** Deprem bitince `tahliyedeAcilacaklar` (cam/duman bölgeleri), `tahliyedeBaslayacaklar` (yangın), `tahliyedeGorunecekler` / `tahliyedeGizlenecekler` devreye girer. Görevler sırayla yapılır.
 - **Toplanma alanı:** Zorunlu görevler bitmeden ve komşu yanında değilken level bitmez. Bitince varsa sorular gelir.
-- **Bitiş:** Sonraki bölüm açılır, doğru yapılanlar ve dikkat edilecekler özetlenir, sonuç paneli (Sonraki / Tekrar / Menü) oyuncunun önünde açılır.
+- **Bitiş:** Doğru yapılanlar ve dikkat edilecekler özetlenir, sonuç paneli (Sonraki / Tekrar / Menü) oyuncunun önünde açılır.
 - **Final:** `depremVar = false`. Level doğrudan Tahliye aşamasında başlar, süre sınırı yoktur. Akışı `EnkazYoneticisi` yönetir.
 
 ### 5.4 Geri bildirim
@@ -153,7 +154,7 @@ Böylece oyun mantığı tek yerde duruyor.
 |---|---|
 | `OyunYoneticisi` | Level akışı, süreler, kazanma/kaybetme, görev sırası, keşif süresi, kayıt, sahne geçişleri. Diğer scriptler `OyunYoneticisi.Ornek` üzerinden çağırır. |
 | `DepremYoneticisi` | Sarsıntı: rastgele şiddet ve süre, Rigidbody'lere kuvvet, düşen eşyalar, titreyen ışıklar, gürleme sesi, kumanda titreşimi, oyuncuya hasar. `ArtciBaslat()` ile kısa ve zayıf artçı (artçıda çömelmek de korur). |
-| `OyuncuDurumu` | Can (finalde "enerji"), güvenli bölgede mi, kafa/ayak konumu, kafa yüksekliği |
+| `OyuncuDurumu` | Hasar kızarması (can azalmaz), güvenli bölgede mi, kafa/ayak konumu, kafa yüksekliği |
 | `OyuncuSecici` | VR ya da masaüstü oyuncusunu açar. Gözlük yoksa masaüstüne geçer. `Isinla()` ve `HareketiAyarla()` (enkazda yürümeyi kapatır). |
 | `MasaustuTestKontrol` | Klavye-fare kontrolü, nişan ve ipucu yazısı, alet alma/kullanma |
 | `Bolge` | Görünmez kutu. Oyuncunun **kafası** girince haber verir. Türleri: `GuvenliBolge`, `CikisKoridoru` (sarsıntıda yasak), `ToplanmaAlani` |
@@ -165,7 +166,7 @@ Böylece oyun mantığı tek yerde duruyor.
 | `Yangin` | Büyüyen ateş ve duman, yakındaki oyuncuyu yakar. **Ocak açıkken sönmez.** Sönünce görevi tamamlar. Ev level'ında 3 aday yerden biri rastgele tutuşur. |
 | `Komsu` | Tekerlekli sandalyedeki komşu. Oyuncunun yürüdüğü izi takip eder, geride kalırsa yakına ışınlanır. |
 | `CezaNesnesi` | Yanlış hareket cezası (ör. asansör butonu): uyarı çıkar, karneye yazılır |
-| `EnkazYoneticisi` | Final: gürültü ↔ sessizlik döngüsü, enerji kaybı, düdük/boru/bağırma, 3 işarette kurtarılma |
+| `EnkazYoneticisi` | Final: gürültü ↔ sessizlik döngüsü, düdük/boru/bağırma, 3 işarette kurtarılma |
 | `SoruPaneli` | Toplanma alanındaki 3 seçenekli sorular |
 | `SonucPaneli` | Level sonu paneli: başlık, doğrular, dikkat edilecekler, Sonraki / Tekrar / Menü |
 | `HudGosterge` | Oyuncunun önündeki göstergeler: can, süre, görev listesi, uyarılar, asistan alt yazısı, ÇÖK KAPAN TUTUN |
@@ -193,7 +194,7 @@ Böylece oyun mantığı tek yerde duruyor.
 | `EvSenaryosu`, `OkulSenaryosu`, `MarketSenaryosu` | Bölüme özel olaylar |
 
 ### Kayıt anahtarları (PlayerPrefs)
-`artci_acik_level`, `artci_masaustu`, `artci_karne`
+`artci_masaustu`, `artci_karne` (`artci_acik_level` artık kullanılmıyor: bütün bölümler her zaman açık)
 
 ---
 
@@ -241,19 +242,21 @@ Hepsi aynı sınıfın parçaları: `public static partial class ArtciSahneKuruc
 ### Final – Enkaz altı
 - Yürüme kapalıdır, süre sınırı yoktur.
 - Ağzını ve burnunu bezle kapat, duvarın arkasındakine vurarak cevap ver.
-- Ekip sessizlik isteyince düdükle ya da boruya vurarak üç kez ses ver. Bağırmak enerji götürür.
+- Ekip sessizlik isteyince düdükle ya da boruya vurarak üç kez ses ver.
 
 ---
 
 ## 9. Kontroller
 
-**VR (Starter Assets varsayılanı)**
-- Yan tuş (kavrama / grip): **seç** ve **tut** (alet, çanta, masa ayağı, kapı kolu, enkazda kurtarma eli)
+**VR (Meta Quest 3S)**
+- Yan tuş (kavrama / grip), **taşınan eşya** (çanta, çanta eşyaları, söndürücü ve hortum ucu, matkap, L demir, koli, çubuk, düdük, bez): bir kez bas → elde kalır, tuşu bırakabilirsin; yeniden bas → bırakırsın.
+- Yan tuş, **yerinde tutulan parça** (kapı/dolap kolu, vana, şalter, pim, masa ayağı, itfaiyecinin eli): basılı tuttuğun sürece tutarsın.
 - Tetik: tuttuğun aleti **kullan** (feneri aç, matkabı çalıştır, düdüğü çal)
 - Söndürücü: bir elle tüpü tut, öbür elle pimi çek, sonra hortumun ucunu tutup tetiği sık. Tek elle sıkılmaz.
 - Deprem çantası: bir elle kulpundan taşı, öbür elindeki eşyayı ağzına bırak (okulda başının üstünde tut)
-- Dokunma / vurma: acil çıkış kolunu it, asansör düğmesine dokun, enkazda duvara/boruya vur, bezi ağzına götür
-- Sol çubuk: yürü · Sağ çubuk: ışınlan / dön
+- Dokunma / vurma: acil çıkış kapısının koluna elinle dokun ya da kapıya yaslan (açılır), asansör düğmesine dokun, enkazda duvara/boruya vur, bezi ağzına götür
+- Sol çubuk: yürü · Sağ çubuk: ışınlan / dön · Zıplama alçak (0,3 m), havada ikinci zıplama yok
+- İpucu: bölüm başında tuşlar bir kez yazılır; 20 saniye ilerleme olmazsa sıradaki işin hangi tuşla yapılacağı söylenir (`KontrolIpucu`)
 - Çömelmek için gerçekten eğil · Başını korumak için iki elini başına götür
 
 **Masaüstü**
@@ -270,6 +273,7 @@ Hepsi aynı sınıfın parçaları: `public static partial class ArtciSahneKuruc
 5. **Sahneye kalıcı değişiklik = kurucu koduna yaz** (bkz. 5.1).
 6. **Oyun metinleri AFAD önerilerine dayanmalı.** Yanlış davranış için karneye bir AFAD önerisi cümlesi yazılır.
 7. **Quest performansı:** az ışık, parçacık sayısı sınırlı, modellerde 1K–2K doku.
+8. **VR kare hızı (72 Hz, RTX 2060):** URP ayarları `ArtciSahneKurucu_Isik.cs` → `UrpAyarlariniOptimizeEt()` içinde yazılır: 2x MSAA, 20 m'lik iki kademeli gölge (ötesi pişmiş), orta yumuşak gölge, opak doku kopyası kapalı, bloom çeyrek çözünürlükte. Tavan lambalarının gerçek zamanlı gölgesi kapalı (gölgeleri pişmiş shadowmask'tan gelir). `UzakCizim` ekranda çok küçük kalan eşyayı çizmez, avuç içi kadar eşyanın gerçek zamanlı gölgesini kapatır. `DinamikCozunurluk` VR'da ekran kartı süresini izler, 72 Hz bütçesini aşınca göz çözünürlüğünü %70'e kadar düşürür. Yeni bir ayarın maliyetini `ArtciPerf.Olc()` (Editor) ile iki göz çözünürlüğünde ölçün.
 
 ---
 
@@ -372,11 +376,13 @@ Renk haritasını `Doku_Parke.jpg`, normal haritasını `Doku_Parke_Normal.jpg` 
 
 ## 13. Projenin şu anki durumu
 
-Okul, Ev, Enkaz ve Ana Menü kuruldu, ışıkları pişirildi; gerçekçi 3B eller ve VR el etkileşimleri eklendi, doğal asistan sesi onaylandı, masaüstü ve simüle VR modlarında denendi. *(Market bölümü şimdilik duruyor, ileride kaldırılması planlanıyor.)*
+Okul, Ev, Enkaz ve Ana Menü kuruldu, ışıkları pişirildi; gerçekçi 3B eller ve VR el etkileşimleri eklendi, doğal asistan sesi onaylandı. 18.12'de Quest 3S ile denendi; geri bildirimle bölüm kilitleri, can/enerji/süre kaldırıldı, taşınan eşya tek basışla tutulur oldu, tuş ipuçları ve VR optimizasyonu eklendi. *(Market bölümü şimdilik duruyor, ileride kaldırılması planlanıyor.)*
 
 ### Kalan işler
-- [ ] Gerçek VR gözlüğüyle (Quest / OpenXR) uçtan uca test
-- [ ] Gözlükte kare hızı ölçümü, kullanılmayan model temizliği ve son optimizasyon
+- [x] Gerçek VR gözlüğüyle (Quest 3S) ilk test
+- [ ] Optimizasyon sonrası gözlükte yeniden kare hızı ölçümü (hedef 72 FPS) ve exe'de masaüstü FPS ölçümü
+- [ ] Gözlükte doğrulanacaklar: eşyayla yükselme düzeltmesi, otomatik çözünürlük, Okul acil çıkış kapısı
+- [ ] Kullanılmayan model temizliği
 - [ ] Teslim için exe (istendiğinde)
 
 ---
@@ -396,7 +402,7 @@ Okul, Ev, Enkaz ve Ana Menü kuruldu, ışıkları pişirildi; gerçekçi 3B ell
 
 Bu bölüm, projeyi bir yardımcı araca (kod asistanı vb.) anlatırken işe yarar. Bu README'yi ve ilgili `.cs` dosyalarını birlikte verin.
 
-- **Unity 6.6 / URP / XRI 3.6.1.** XRI 3.x isim alanları: `UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable`, `...Interactables.XRGrabInteractable`, `...Locomotion.Teleportation.TeleportationArea`.
+- **Unity 6.7 / URP 17.7 / XRI 3.6.1.** XRI 3.x isim alanları: `UnityEngine.XR.Interaction.Toolkit.Interactables.XRSimpleInteractable`, `...Interactables.XRGrabInteractable`, `...Locomotion.Teleportation.TeleportationArea`.
 - Kurucu XRI tiplerine **yansıma (reflection)** ile ulaşır (`Type.GetType("..., Unity.XR.Interaction.Toolkit")`). Böylece paket olmasa da proje derlenir. Olaylar `UnityEventTools.AddVoidPersistentListener` ile kalıcı bağlanır: `selectEntered`, `selectExited`, `activated`, `deactivated`.
 - Işınlanma alanları **etkileşim katmanı 31**'i ("Teleport") kullanır.
 - Tutulan aletlerde `farAttachMode = Near` ayarlanır (uzaktan tutulunca ele gelsin).
@@ -406,3 +412,70 @@ Bu bölüm, projeyi bir yardımcı araca (kod asistanı vb.) anlatırken işe ya
 - Kaçınılacaklar: `FindObjectOfType` (Unity 6'da eskidi), `Rigidbody.velocity` (yerine `linearVelocity`), kamerayı sarsmak.
 - `Random` → `UnityEngine.Random`. Tekrarlanabilir rastgelelik gerekirse `System.Random(tohum)` kullanılır.
 - Yeni sahne eklenirse `Ilerleme.SahneAdlari`, `Ilerleme.LevelBasliklari` ve `ArtciSahneKurucu.SahneKur` içindeki `switch` güncellenmeli.
+
+---
+
+## 16. Ne kullandık, neden? (teknik tercihler, ışık, optimizasyon)
+
+Bu bölüm sunumda ve raporda "bunu neden böyle yaptınız?" sorusuna cevap olsun diye yazıldı.
+
+### 16.1 Motor ve paketler
+| Ne kullandık | Neden |
+|---|---|
+| **Unity 6 + URP** | VR'da tek geçişli (single pass instanced) çizim, Forward+ ile çok ışık, pişmiş ışık ve post-process aynı paket içinde. HDRP VR'da çok ağır, Built-in RP ise artık geliştirilmiyor. |
+| **Forward+** | Her nesneyi en fazla 8 ışıkla sınırlamadan bütün lambaları doğru gösterir; ışıklar ekran karolarına bölündüğü için ışık sayısı arttıkça maliyet yavaş büyür. |
+| **OpenXR** | Tek standart; Quest, Vive, Index, WMR kumandaları aynı kodla çalışır. Meta'ya özel SDK'ya bağlı kalmayız. |
+| **XR Interaction Toolkit 3 + Starter Assets** | Tutma, ışınlanma, yürüme, dönme, zıplama hazır gelir; biz yalnızca davranışları ayarlarız (`OyuncuSecici.VrDuzenle`). |
+| **Input System** | Kumanda, klavye ve fare aynı eylem sistemiyle okunur; masaüstü modu aynı nesneleri kullanır (bkz. 5.5). |
+| **Sahneleri kodla kurmak** (`ArtciSahneKurucu`) | Sahne dosyaları Git'te birleşmez. Kurucu kod birleşir, sahne her an aynı biçimde yeniden üretilir, ölçüler gerçek dünyaya göre koddan okunur. |
+
+### 16.2 Modeller, karakterler ve sesler
+- **Modeller:** Poly Haven (CC0) ve Sketchfab (CC-BY 4.0) taranmış/gerçekçi modeller; tam liste ve yazarlar `Assets/Models/ARTCI/KAYNAKLAR.txt`. Low poly kullanılmadı, hepsi gerçek ölçüde.
+- **İnsanlar:** Microsoft Rocketbox avatarları (MIT, `Assets/Models/ARTCI/Insan/LISANS_Rocketbox.txt`). İnsan biçimli iskelet olduğu için çömelme, kapanma, el uzatma gibi duruşlar kodla (ters kinematik) yapılabiliyor (`Insan.cs`).
+- **Eller:** Oyuncunun elleri gerçekçi 3B el modeli; parmaklar tutulan nesneye göre kapanır (`ElModeli`, `VrElGorseli`). Kontrolcü yerine el görmek VR'da "oradaymış" hissini artırır.
+- **Ateş:** Vefects "Free Fire VFX URP" (itch.io); ısı dalgası ve parçacık ışıkları VR performansı için çıkarıldı.
+- **Asistan sesi:** Chatterbox Multilingual (Resemble AI, MIT) ile üretilen doğal Türkçe ses, metinler bize ait (`Assets/Audio/KAYNAKLAR.txt`). Robotik Windows sesi kullanıcı testinde anlaşılmıyordu.
+- **Efekt sesleri:** OpenGameArt CC0 kayıtları (`Assets/Resources/Sesler/KAYNAKLAR.txt`).
+
+### 16.3 VR etkileşim tercihleri
+- **Fiziksel etkileşim:** Görevler tuşa basıp geçilmez; çanta elle taşınır, söndürücü iki elle (bir el tüp, bir el hortum) kullanılır, matkapla vida sıkılır, masa ayağına gerçekten tutunulur, baş iki elle korunur. Eğitimde "yaparak öğrenme" için.
+- **Tut / bırak ayrımı (`TutmaModu`):** Taşınan eşya yan tuşa bir basışla elde kalır (çanta uzun süre taşınırken düşmesin); kapı kolu, vana, pim gibi yerinde duran parçalar basılı tutulur (gerçekteki gibi bırakınca bırakılır).
+- **Başarısızlık yok:** Can, enerji, süre, bölüm kilidi yok; yanlış davranış uyarı ve karne notu olur. Sunumda ve eğitimde kişi takılıp kalmasın diye.
+- **İpuçları (`KontrolIpucu`):** 20 saniye ilerleme olmazsa sıradaki iş Quest tuşlarıyla anlatılır.
+- **Mide bulantısına karşı:** Kamera hiç sarsılmaz (deprem eşyaları sarsar, kumandayı titretir), zıplama alçak, ışınlanma seçeneği var.
+
+### 16.4 Işıklandırma
+Hedef: gerçekçi gün ışığı ve iç mekân ışığı, ama VR'da karede çok az gerçek zamanlı ışık hesabı.
+- **Pişmiş ışık (lightmap):** Progressive GPU lightmapper, 22 texel/m, en fazla 2048'lik haritalar, 5 sekme dolaylı ışık (`IsikHaritasiAyari`). Duvarlardan seken ışık, köşe kararmaları önceden hesaplanır; oyunda bedavadır. Her yeniden kurulan sahne `IsikPisir()` ile yeniden pişirilir.
+- **Mixed ışıklar + Shadowmask:** Güneş ve lambalar "Mixed": dolaylı ışık ve durağan nesnelerin gölgesi haritaya pişer, doğrudan ışık gerçek zamanlıdır. **Distance Shadowmask**: oyuncuya 20 m'ye kadar güneş gölgesi gerçek zamanlı (hareket eden eşya ve insanlar da gölge düşürür), ötesi pişmiş.
+- **Tavan lambaları:** Gerçek zamanlı gölgeleri kapalı; gölgeleri tamamen pişmiş shadowmask'tan gelir (URP, ek ışık gölgesi kapalıyken pişmiş gölgeyi tam güçte uygular). Görüntü aynı kalır, çizilen üçgen yarıya iner.
+- **Adaptive Probe Volumes (APV):** Işık haritası olmayan hareketli eşya ve insanlar, 0,45 m aralıklı ışık sondalarından piksel piksel aydınlanır; masanın altına giren eşya kararır, pencere önündeki aydınlanır.
+- **Yansıma sondaları:** Odalara ayrı sonda; parlak yüzeyler (cam, metal, parke) odanın kendisini yansıtır. Sondalar pişmiştir ya da sahne açılışında bir kez çizilir, her karede güncellenmez. Nesne başına tek sonda (karıştırma kapalı): ucuz ve Forward+ ile doğru.
+- **Gökyüzü ve ortam:** Prosedürel gökyüzü, üç renkli ortam ışığı (gök / ufuk / yer), hafif üstel sis; her bölümün saati farklı (Okul gündüz, Ev akşamüstü, Enkaz karanlık boşluk).
+- **Pozlama hacimleri (`Pozlama_*`):** İçeride ve dışarıda göz farklı ışığa alışır; her alana ayrı pozlama hacmi konup arada yumuşak geçiş yapılır (ör. Ev'de elektrik kesilince daire kararır, Enkaz boşluğu ayrı pozlanır).
+- **Post-process:** HDR + ACES tonlama (parlak pencere bembeyaz patlamaz), hafif bloom (çeyrek çözünürlük), renk ayarı, beyaz dengesi, hafif vinyet. VR'da mide bulandırdığı için hareket bulanıklığı, alan derinliği ve renk sapması **yok**.
+
+### 16.5 Optimizasyon (hedef: Quest 3S + RTX 2060 dizüstünde 72 FPS)
+Ölçüm aracı: `ArtciPerf.Olc()` sahneyi iki göz çözünürlüğünde (2 × 1832×1920) çizip süre ölçer. İlk ölçümde oyunun kodu kare başına ~3,5 ms, asıl yük ekran kartının piksel işiydi; ayarlar buna göre seçildi.
+| Yapılan | Neden / kazanç |
+|---|---|
+| Tek geçişli (single pass instanced) stereo | İki göz tek çizimde; işlemci yükü yarıya yakın. |
+| MSAA 4x → **2x** | VR'da kenar yumuşatma şart ama 4x her iki gözde çok pahalı; fark gözle zor seçilir. |
+| Güneş gölgesi 42 m / 4 kademe → **20 m / 2 kademe**, yumuşaklık orta | İlk kademe 4 m (yakın gölge keskin), ötesi pişmiş shadowmask. |
+| Tavan lambalarının gerçek zamanlı gölgesi kapalı | En büyük kazanç: Okul'da çizilen üçgen 2,06 M → 0,92 M, çizim çağrısı 1068 → 544. |
+| Opak doku kopyası kapalı | Hiçbir gölgelendirici kullanmıyordu, her karede boşa kopyalanıyordu. |
+| Bloom çeyrek çözünürlükte | Hafif parlama için yarım çözünürlük gereksiz. |
+| **Mesh LOD** (modellerde açık, 8–9 seviye) | Uzaktaki araba, ağaç, lamba, eşya kendiliğinden basitleşir; aynı köşe verisini kullandığı için ışık haritası bozulmaz. |
+| **`UzakCizim`** | Ekranda çok küçük kalan eşya ve gölgesi çizilmez; avuç içi kadar eşya gerçek zamanlı gölge düşürmez. |
+| **`DinamikCozunurluk`** | VR'da ekran kartı süresini izler; 72 Hz bütçesini aşınca göz çözünürlüğünü %70'e kadar düşürür, rahatlayınca yükseltir. Kare kaçırmak (takılma, mide bulantısı) yerine biraz daha yumuşak görüntü tercih edilir. |
+| Ateşte ısı dalgası ve parçacık ışığı yok | Ekranı kopyalayan bozulma efekti ve her kıvılcıma ışık VR'da çok pahalı. |
+| Her karede güncellenen yansıma sondası yok | Sondalar pişmiş ya da açılışta bir kez çizilir. |
+
+Sonuçlar (aynı bilgisayar, RTX 2060):
+- İki göz çözünürlüğünde ekran kartı payı: Okul 10,2 → 7,8 ms, Ev 7,9 → 5,9 ms (ilk ayar turu); lamba gölgesi kapatılınca bir tur daha düştü.
+- Masaüstü (editör, küçük pencere): Okul 216 → ~230, Ev 201 → 206, Enkaz 251 → 263 FPS. Editörde tavanı editörün kendi yükü (~1,5–2 ms) belirliyor; oyunun işi kare başına ~2,7 ms. Exe'de daha yüksek çıkar.
+
+Gözlükte sunum için: testi editörden değil **exe**'den yapın; Meta Horizon Link uygulamasında 72 Hz seçin, render çözünürlüğünü varsayılanın üstüne çıkarmayın.
+
+Denenip **kullanılmayanlar**: GPU Resident Drawer (VR tek geçişli çizimle uyumu belgelenmemiş, gözlükte denenmeden açılmadı), duvar arkası gizleme / occlusion culling (sarsıntıda değişen yapılarda nesne yanlışlıkla kaybolabilir), tam Shadowmask modu (Distance Shadowmask'a göre kazancı küçük, gözlükte denenmeden değiştirilmedi).
+

@@ -25,7 +25,7 @@ public static class Ilerleme
 
     public static bool LevelAcikMi(int level)
     {
-        return level >= 1 && level <= AcikLevel;
+        return level >= 1 && level <= LevelSayisi;      // kilit yok: her bölüm her zaman seçilebilir
     }
 
     public static void LevelAc(int level)

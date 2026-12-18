@@ -34,12 +34,15 @@ MonoBehaviour:
   highQualityFiltering:
     m_OverrideState: 1
     m_Value: 1
-  downscale:
+  filter:
     m_OverrideState: 0
     m_Value: 0
+  downscale:
+    m_OverrideState: 1
+    m_Value: 1
   maxIterations:
-    m_OverrideState: 0
-    m_Value: 6
+    m_OverrideState: 1
+    m_Value: 4
   dirtTexture:
     m_OverrideState: 0
     m_Value: {fileID: 0}
@@ -114,6 +117,12 @@ MonoBehaviour:
   acesPreset:
     m_OverrideState: 0
     m_Value: 3
+  agxContrast:
+    m_OverrideState: 0
+    m_Value: 1.193
+  agxMidGrey:
+    m_OverrideState: 0
+    m_Value: 0.18
   hueShiftAmount:
     m_OverrideState: 0
     m_Value: 0

@@ -144,6 +144,7 @@ public class OyunYoneticisi : MonoBehaviour
     void Awake()
     {
         Ornek = this;
+        tahliyeSuresi = 0f;      // süre sınırı yok, geri sayım gösterilmez
     }
 
     void Start()
@@ -213,9 +214,7 @@ public class OyunYoneticisi : MonoBehaviour
                 }
             }
 
-            if (oyuncu != null && oyuncu.CanBitti)
-                Bitir(false, "Ağır yaralandın. Sarsıntıda hemen güvenli bir yere geç ve başını koru.");
-            else if (deprem == null || !deprem.depremVar)
+            if (deprem == null || !deprem.depremVar)
                 DepremBitti();
         }
         else if (asama == OyunAsamasi.Tahliye)
@@ -223,12 +222,8 @@ public class OyunYoneticisi : MonoBehaviour
             kalanSure -= Time.deltaTime;
             ArtciGuncelle();
 
-            if (oyuncu != null && oyuncu.CanBitti)
-                Bitir(false, string.IsNullOrEmpty(canBitinceMesaji)
-                    ? "Ağır yaralandın. Deprem sonrası tehlikelere (cam, ateş, duman) dikkat et." : canBitinceMesaji);
-            else if (tahliyeSuresi > 0f && kalanSure <= 0f)
-                Bitir(false, "Süre doldu. Deprem sonrası işleri hızlı ve doğru sırayla yapmalısın.");
-            else if (toplanmaAlani != null && toplanmaAlani.oyuncuIceride)
+            // Can, enerji ve süre yüzünden bölüm bitmez: herkes kendi hızında öğrenir.
+            if (toplanmaAlani != null && toplanmaAlani.oyuncuIceride)
                 ToplanmaAlaninaVarildi();
         }
     }
@@ -421,7 +416,7 @@ public class OyunYoneticisi : MonoBehaviour
         {
             HataYap("Sarsıntı sürerken dışarı kaçtın",
                 "Sarsıntı sırasında koşma, merdivene ya da dışarı çıkmaya çalışma; bulunduğun yerde Çök-Kapan-Tutun yap.");
-            Bitir(false, "Sarsıntı sürerken dışarı kaçtın. Sarsıntı bitene kadar güvenli yerde bekle.");
+            Uyar("Sarsıntı sürerken dışarı kaçma! Sarsıntı bitene kadar güvenli bir yerde çök, kapan, tutun.");
         }
     }
 

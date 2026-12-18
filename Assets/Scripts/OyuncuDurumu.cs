@@ -84,16 +84,15 @@ public class OyuncuDurumu : MonoBehaviour
 
     public void HasarAl(float miktar)
     {
+        // Eğitim simülasyonu: can azalmaz, bölüm yarıda bitmez. Ekran yalnızca kısa bir an kızarır.
         if (miktar <= 0f) return;
-        can = Mathf.Max(0f, can - miktar);
         hasarBirikimi += miktar;
     }
 
     /// Ekranı kızartmayan azalma (enerji harcama gibi).
     public void Harca(float miktar)
     {
-        if (miktar <= 0f) return;
-        can = Mathf.Max(0f, can - miktar);
+        // Enerji kaldırıldı: hiçbir şey azalmaz.
     }
 
     /// Level 2: ayakkabıları giy (cam kırıkları artık zarar vermez).

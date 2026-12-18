@@ -47,7 +47,7 @@ public class Insan : MonoBehaviour
         an = GetComponent<Animator>();
         an.applyRootMotion = false;
         kapsul = GetComponent<CapsuleCollider>();
-        if (kapsul != null) kapsul.excludeLayers = ~(1 << 2);     // yalnız oyuncuya engel olur, sandalyeleri fırlatmaz
+        if (kapsul != null) kapsul.excludeLayers = ~(1 << 2);     // sandalyeleri fırlatmaz; oyuncuyla çarpışması aşağıda kapatılır
         konusma = gameObject.AddComponent<Konusma>();
         yerY = transform.position.y;
         faz = Random.value;
@@ -94,7 +94,7 @@ public class Insan : MonoBehaviour
     /// Eli çevirir: parmaklar "yon"e uzanır, avuç "avuc"a bakar; parmaklar verilen açı kadar kapanır.
     void ElYonu(El e, Vector3 yon, Vector3 avuc, float kapama, float agirlik)
     {
-        if (e.kok == null) return;
+        if (e == null || e.kok == null) return;
         Quaternion hedef = Quaternion.LookRotation(yon, avuc) * Quaternion.Inverse(Quaternion.LookRotation(e.uzun, e.avuc));
         e.kok.rotation = Quaternion.Slerp(e.kok.rotation, hedef, agirlik);
         Vector3 eksen = Vector3.Cross(e.kok.rotation * e.uzun, e.kok.rotation * e.avuc).normalized;
@@ -174,8 +174,28 @@ public class Insan : MonoBehaviour
     public void Bak(Transform t) { bakilan = t; }
 
     // ---------------------------------------------------------------- Hareket
+    static CharacterController[] oyuncular;
+    static float oyuncuAramasi = -10f;
+    float yoksayZamani;
+
+    /// Kişinin gövdesi oyuncuya çarpmaz: yürüyen biri oyuncunun içine girince onu yukarı kaldırıp
+    /// sıkıştırıyordu. Kişiler zaten oyuncudan uzak durur (Itme).
+    void OyuncuyuYoksay()
+    {
+        if (kapsul == null) return;
+        if (oyuncular == null || Time.time - oyuncuAramasi > 2f)
+        {
+            oyuncular = FindObjectsByType<CharacterController>(FindObjectsInactive.Include);
+            oyuncuAramasi = Time.time;
+        }
+        for (int i = 0; i < oyuncular.Length; i++)
+            if (oyuncular[i] != null) Physics.IgnoreCollision(kapsul, oyuncular[i], true);
+    }
+
     void Update()
     {
+        // Kapatılan çarpışma, bir taraf kapanıp açılınca sıfırlanır; ara ara yenilenir.
+        if (Time.time >= yoksayZamani) { yoksayZamani = Time.time + 2f; OyuncuyuYoksay(); }
         float dt = Time.deltaTime;
         if (dt <= 0f) return;
         Vector3 eski = transform.position;
@@ -366,7 +386,7 @@ public class Insan : MonoBehaviour
             float q = Mathf.Sin(Mathf.Clamp01(irkilme / 0.55f) * Mathf.PI);
             Egil(HumanBodyBones.Spine, -5f * q);
             Egil(HumanBodyBones.Chest, -5f * q);
-            for (int i = 0; i < 2; i++) if (eller[i].omuz != null) eller[i].omuz.rotation = Quaternion.AngleAxis((i == 0 ? -9f : 9f) * q, transform.forward) * eller[i].omuz.rotation;
+            for (int i = 0; i < 2; i++) if (eller[i] != null && eller[i].omuz != null) eller[i].omuz.rotation = Quaternion.AngleAxis((i == 0 ? -9f : 9f) * q, transform.forward) * eller[i].omuz.rotation;
             if (irkilme > 0.55f) irkilme = -1f;
         }
         elVerme = Mathf.MoveTowards(elVerme, elVerilen != null && kapan < 0.01f ? 1f : 0f, Time.deltaTime * 2.5f);
@@ -405,7 +425,7 @@ public class Insan : MonoBehaviour
         for (int i = 0; i < 2; i++)
         {
             El e = eller[i];
-            if (e.kok == null) continue;
+            if (e == null || e.kok == null) continue;
             float s = i == 0 ? -1f : 1f;
             if (tutunuyor && tutanSol == (i == 0))
             {

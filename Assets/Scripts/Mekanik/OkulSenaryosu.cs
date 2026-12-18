@@ -405,6 +405,30 @@ public class OkulSenaryosu : MonoBehaviour
         k.Git(hiz, varinca, y.ToArray());
     }
 
+    /// "İterek aç": kapının iç tarafındaki itme koluna el değince ya da oyuncu kapıya yaslanınca kapı açılır.
+    /// Kolu yan tuşla tutup itmek de çalışır (acilKolu).
+    void AcilKapiItildiMi(Vector3 ayak)
+    {
+        if (acilAciliyor || acilKolu == null || !acilKolu.Uygun) return;
+        bool itildi = false;
+        Vector3 g = acilKapi.InverseTransformPoint(ayak);
+        if (g.x > -0.45f && g.x < 0.05f && g.z > -0.95f && g.z < 0f && Mathf.Abs(g.y) < 0.6f) itildi = true;
+        VrElGorseli v = VrElGorseli.Ornek;
+        if (!itildi && v != null && OyuncuSecici.Ornek != null && !OyuncuSecici.Ornek.masaustuAcik)
+            for (int i = 0; i < 2 && !itildi; i++)
+            {
+                v.ElDurusu(i == 0, out Vector3 avuc, out Quaternion _);
+                foreach (Vector3 p in new[] { v.ParmakUcu(i == 0), avuc })
+                {
+                    Vector3 l = acilKapi.InverseTransformPoint(p);
+                    if (l.x > -0.28f && l.x < 0.03f && l.y > 0.65f && l.y < 1.5f && l.z > -0.93f && l.z < -0.02f) { itildi = true; break; }
+                }
+            }
+        if (!itildi) return;
+        OyuncuEli.Titret(OyuncuEli.Yakin(acilKapi.position + Vector3.up), 0.7f, 0.12f);
+        if (acilKolu.bitti != null) acilKolu.bitti();
+    }
+
     void AcilKapiyiAc()
     {
         if (acilAciliyor) return;
@@ -640,6 +664,7 @@ public class OkulSenaryosu : MonoBehaviour
         Vector3 a = Oyuncu.AyakKonumu;
         oyuncuHizi = Mathf.Lerp(oyuncuHizi, Yatay(a, sonAyak) / Time.deltaTime, 0.15f);
         sonAyak = a;
+        AcilKapiItildiMi(a);
         if (oyun.asama == OyunAsamasi.Hazirlik) Hazirlik(a);
         else if (oyun.asama == OyunAsamasi.Deprem) Deprem(a);
         else if (oyun.asama == OyunAsamasi.Tahliye) Tahliye(a);

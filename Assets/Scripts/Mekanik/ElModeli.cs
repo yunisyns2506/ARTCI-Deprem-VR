@@ -72,11 +72,22 @@ public class ElModeli : MonoBehaviour
             Vector3 n = d / Mathf.Max(0.001f, u);
             e = omuz + n * a + Vector3.ProjectOnPlane(dirsekYonu, n).normalized * y;
         }
-        else e = w + (omuz - w).normalized * onBoy;
+        else
+        {
+            // VR: ön kol hem omuza hem elin baktığı yöne yakın durur; bilek en fazla yarı yarıya bükülür.
+            Vector3 t = (w - omuz).normalized, f = transform.forward;
+            if (Vector3.Dot(f, t) < 0f) f = Vector3.ProjectOnPlane(f, t);
+            Vector3 yon = t + f.normalized;
+            if (yon.sqrMagnitude < 1e-4f) yon = t;
+            e = w - yon.normalized * onBoy;
+        }
 
         Vector3 on = (w - e).normalized;
         onKol.position = e;
-        onKol.rotation = Quaternion.LookRotation(on, Vector3.Slerp(transform.up, Vector3.up, 0.25f)) * onCerceve;
+        // Ön kolun dönüşü elin sırtını izler: bilekte burulma (kırık kol görüntüsü) olmaz.
+        Vector3 sirt = Vector3.ProjectOnPlane(transform.up, on);
+        if (sirt.sqrMagnitude < 1e-4f) sirt = Vector3.ProjectOnPlane(Vector3.up, on);
+        onKol.rotation = Quaternion.LookRotation(on, sirt) * onCerceve;
         if (ustGorunur)
         {
             Vector3 us = (e - omuz).normalized;

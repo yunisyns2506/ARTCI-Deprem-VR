@@ -172,6 +172,7 @@ public static partial class ArtciSahneKurucu
         bloom.active = true;
         bloom.highQualityFiltering.Override(false);
         bloom.maxIterations.Override(4);
+        bloom.downscale.Override(BloomDownscaleMode.Quarter);              // VR: parlama çeyrek çözünürlükte yeter
         bloom.threshold.Override(tur == AtmosferTuru.Gece ? 0.95f : 1.08f);
         bloom.intensity.Override(tur == AtmosferTuru.Gece ? 0.36f : (tur == AtmosferTuru.Aksam ? 0.30f : 0.22f));
         bloom.scatter.Override(0.62f);
@@ -239,16 +240,25 @@ public static partial class ArtciSahneKurucu
         UniversalRenderPipelineAsset rp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
         if (rp != null)
         {
-            rp.msaaSampleCount = 4;
+            // 18.12 Quest 3S + RTX 2060 ölçümü: kare süresinin çoğu iki gözün piksel işi. 2x MSAA, iki kademeli gölge ve
+            // orta yumuşaklık, 4x / 4 kademe / yüksek yumuşaklığa göre gözle zor ayrılır ama ekran kartını ~%20 rahatlatır.
+            rp.msaaSampleCount = 2;
             // Nesne başına tek yansıma sondası: Forward+ sonda atlası pişmiş sondaları çizmiyor, bu yol hem doğru hem ucuz.
             SerializedObject so = new SerializedObject(rp);
             so.FindProperty("m_ReflectionProbeBlending").boolValue = false;
             so.FindProperty("m_LightProbeSystem").intValue = 1;     // Adaptive Probe Volumes: eşyalar piksel piksel aydınlanır
             so.FindProperty("m_ColorGradingMode").intValue = 1;     // HDR: parlak yerler bembeyaz patlamaz
             so.FindProperty("m_MainLightShadowmapResolution").intValue = 4096;   // yakın gölgeler eşyanın dibinden başlasın
+            so.FindProperty("m_ShadowCascadeCount").intValue = 2;               // ilk kademe 4 m: yakın gölge yine keskin
+            so.FindProperty("m_Cascade2Split").floatValue = 0.2f;
             so.FindProperty("m_Cascade4Split").vector3Value = new Vector3(0.075f, 0.22f, 0.5f);
+            so.FindProperty("m_SoftShadowQuality").intValue = 2;                 // orta
+            so.FindProperty("m_RequireOpaqueTexture").boolValue = false;        // hiçbir gölgelendirici kullanmıyor; her karede boşa kopyalanıyordu
+            // Tavan lambalarının gerçek zamanlı gölgesi kapalı: duvar/eşya gölgeleri pişmiş shadowmask'tan tam gelir
+            // (URP ek ışık gölgesi kapalıyken bakedShadow'u tam güçte uygular). Çizilen üçgen yarıya iner.
+            so.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
             so.ApplyModifiedProperties();
-            rp.shadowDistance = 42f;
+            rp.shadowDistance = 20f;                                              // ötesi pişmiş gölge (Distance Shadowmask)
             EditorUtility.SetDirty(rp);
         }
     }

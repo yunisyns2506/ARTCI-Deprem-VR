@@ -427,7 +427,7 @@ public static partial class ArtciSahneKurucu
         Tonemapping tm; if (!p.TryGet(out tm)) tm = p.Add<Tonemapping>(true);
         tm.mode.Override(TonemappingMode.ACES);
         Bloom b; if (!p.TryGet(out b)) b = p.Add<Bloom>(true);
-        b.threshold.Override(1.25f); b.intensity.Override(0.28f); b.scatter.Override(0.68f); b.maxIterations.Override(5); b.highQualityFiltering.Override(false); b.clamp.Override(40f);
+        b.threshold.Override(1.25f); b.intensity.Override(0.28f); b.scatter.Override(0.68f); b.maxIterations.Override(4); b.downscale.Override(BloomDownscaleMode.Quarter); b.highQualityFiltering.Override(false); b.clamp.Override(40f);
         ColorAdjustments c; if (!p.TryGet(out c)) c = p.Add<ColorAdjustments>(true);
         c.postExposure.Override(0.0f); c.contrast.Override(4f); c.saturation.Override(-8f);
         WhiteBalance w; if (!p.TryGet(out w)) w = p.Add<WhiteBalance>(true);

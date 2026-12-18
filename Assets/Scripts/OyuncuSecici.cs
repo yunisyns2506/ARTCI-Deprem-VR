@@ -31,6 +31,29 @@ public class OyuncuSecici : MonoBehaviour
             foreach (SphereInteractionCaster c in vrOyuncusu.GetComponentsInChildren<SphereInteractionCaster>(true)) c.physicsTriggerInteraction = QueryTriggerInteraction.Collide;
         bool masaustu = Ilerleme.MasaustuModu || vrOyuncusu == null || (gozlukYoksaMasaustu && !VrCalisiyor);
         ModuAyarla(masaustu);
+        if (vrOyuncusu != null) VrDuzenle(vrOyuncusu);
+        if (GetComponent<KontrolIpucu>() == null) gameObject.AddComponent<KontrolIpucu>();
+        if (GetComponent<DinamikCozunurluk>() == null) gameObject.AddComponent<DinamikCozunurluk>();   // VR'da 72 FPS'i korur
+        if (GetComponent<UzakCizim>() == null) gameObject.AddComponent<UzakCizim>();   // küçük/uzak eşyayı çizmez
+    }
+
+    /// Hazır XR düzeneğinin ayarlarını sunuma uygun hale getirir.
+    static void VrDuzenle(GameObject v)
+    {
+        // Zıplama alçak ve tek seferlik (hazır düzenekte 1,25 m ve havada ikinci zıplama vardı).
+        foreach (UnityEngine.XR.Interaction.Toolkit.Locomotion.Jump.JumpProvider j in v.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Locomotion.Jump.JumpProvider>(true))
+        {
+            j.jumpHeight = 0.3f;
+            j.unlimitedInAirJumps = false;
+            j.inAirJumpCount = 0;
+        }
+        // Taşınan eşyalar bir basışla tutulur, ikinci basışla bırakılır; elde tutulan eşya oyuncuyu kaldırmaz.
+        foreach (UnityEngine.XR.Interaction.Toolkit.Interactors.NearFarInteractor n in v.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Interactors.NearFarInteractor>(true))
+            if (n.GetComponent<TutmaModu>() == null) n.gameObject.AddComponent<TutmaModu>();
+        // Yakın tutma, "Ignore Raycast" katmanındaki tutamakları da görsün: acil çıkış kolu, sandalyeye oturma,
+        // birinin elinden tutma (EylemNoktasi, Oturak). Hazır düzenekte yalnız varsayılan katmana bakıyordu.
+        foreach (SphereInteractionCaster c in v.GetComponentsInChildren<SphereInteractionCaster>(true))
+            c.physicsLayerMask |= 1 << 2;
     }
 
     /// OpenXR açılabildi mi? (Quest Link / SteamVR kapalıysa açılmaz; beklemeden masaüstüne geçilir.)
